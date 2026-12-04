@@ -103,6 +103,7 @@
   function kindOf(name, n) {
     if (n.type === 'dir') return 'folder';
     if (n.locked) return 'lock';
+    if (n.web) return /\.html?$/i.test(name) ? 'web' : 'image';
     const e = ext(name);
     if (['svg', 'png', 'jpg', 'jpeg', 'gif', 'webp'].includes(e)) return 'image';
     if (e === 'url') return 'link';
@@ -127,7 +128,7 @@
   function glyph(name, n) {
     const k = kindOf(name, n);
     if (k === 'game') { let t = ''; try { t = JSON.parse(n.content).thumb || ''; } catch (e) { } return `<span class="glyph k-game"><img src="${esc(t)}" alt="" loading="lazy"></span>`; }
-    return `<span class="glyph k-${k}">${I[k] || I.text}</span>`;
+    return `<span class="glyph k-${k}">${I[k === 'web' ? 'globe' : k] || I.text}</span>`;
   }
 
   /* ================= SETTINGS ================= */
@@ -250,6 +251,7 @@
     if (!n) return toast('Error', 'File not found: ' + path);
     const k = kindOf(baseName(path), n);
     if (k === 'folder') return Apps.files(path);
+    if (n.web) return Apps.browser(n.web, { local: true });
     if (k === 'image') return Apps.image(path);
     if (k === 'link') return Apps.browser(n.content.trim());
     if (k === 'lock') return toast('Permission denied', `cannot open “${baseName(path)}”: -rwx------ operator operator`);
@@ -402,7 +404,8 @@
   /* ---------- Browser (real iTechie pages, same site) ---------- */
   const BOOKMARKS = [['Home', '/'], ['News', '/news/'], ['Events', '/events/'], ['Weather', '/weather/'], ['City', '/city/'], ['Night Sky', '/sky/'],
     ['Launches', '/launches/'], ['Column', '/rogue/'], ['Incidents', '/incidents/'], ['Picks', '/picks/'], ['Posts', '/posts/'], ['Quiz', '/quiz/'], ['Arcade', '/games/']];
-  Apps.browser = (startUrl = '/') => {
+  Apps.browser = (startUrl = '/', opt = {}) => {
+    const HOST = opt.local ? 'itechie.local' : 'itechie.eu';
     const win = createWindow({ title: 'Web', icon: 'globe', w: 1000, h: 640 });
     win.body.innerHTML = `<div class="browser">
       <div class="bar"><button class="btn" data-a="back" title="Back">◀</button><button class="btn" data-a="fwd" title="Forward">▶</button>
@@ -413,8 +416,8 @@
     const fr = $('iframe', win.body), urlIn = $('.path', win.body), lb = $('.loadbar', win.body);
     const parse = raw => {
       let s = String(raw || '').trim();
-      if (/^https?:\/\//i.test(s) && !/^https?:\/\/(www\.)?itechie\.eu/i.test(s)) return { ext: s };
-      s = s.replace(/^https?:\/\/(www\.)?itechie\.eu/i, '').replace(/^(www\.)?itechie\.eu/i, '');
+      if (/^https?:\/\//i.test(s) && !/^https?:\/\/(www\.)?itechie\.(eu|local)/i.test(s)) return { ext: s };
+      s = s.replace(/^https?:\/\/(www\.)?itechie\.(eu|local)/i, '').replace(/^(www\.)?itechie\.(eu|local)/i, '');
       if (!s.startsWith('/')) s = '/' + s;
       return { path: s };
     };
@@ -423,14 +426,14 @@
       if (u.ext) { window.open(u.ext, '_blank', 'noopener'); return toast('Web', 'Opened outside the terminal: ' + u.ext); }
       if (/^\/OS(\/|$)/i.test(u.path)) return toast('Web', 'You are already on this machine.');
       lb.classList.remove('go'); void lb.offsetWidth; lb.classList.add('go');
-      fr.src = u.path; urlIn.value = 'itechie.eu' + u.path;
+      fr.src = u.path; urlIn.value = HOST + u.path;
     }
     fr.addEventListener('load', () => {
       try {
         const loc = fr.contentWindow.location, doc = fr.contentDocument;
         if (/^\/OS(\/|$)/i.test(loc.pathname)) { fr.contentWindow.history.back(); return toast('Web', 'You are already on this machine.'); }
-        urlIn.value = 'itechie.eu' + loc.pathname + loc.search + loc.hash;
-        win.setTitle((doc.title || 'itechie.eu').replace(/\s*\/\/.*$/, '') + ' — Web');
+        urlIn.value = HOST + loc.pathname + loc.search + loc.hash;
+        win.setTitle((doc.title || HOST).replace(/\s*\/\/.*$/, '') + ' — Web');
         doc.querySelectorAll('a[href^="http"]').forEach(a => { if (!/itechie\.eu/.test(a.href)) a.target = '_blank'; });
       } catch (e) { }
     });
@@ -551,7 +554,7 @@
       stat: args => args.forEach(a => { const p = norm(a, cwd), n = getNode(p); if (!n) return err(`stat: ${a}: no such file`);
         print(`  File: ${esc(pretty(p))}\n  Size: ${n.type === 'dir' ? 4096 : n.content.length}\tType: ${n.type === 'dir' ? 'directory' : 'regular file'}\nAccess: ${readOnly(p) ? '(0444/-r--r--r--)  Uid: operator' : '(0644/-rw-r--r--)  Uid: guest'}\nModify: ${esc(META.updated || new Date().toString())}`); }),
       du: args => { const p = norm(args.find(a => !a.startsWith('-')) || '.', cwd), n = getNode(p); if (!n) return err('du: no such directory');
-        const size = node => node.type === 'dir' ? Object.values(node.children).reduce((a, c) => a + size(c), 4096) : (node.locked ? node.size || 0 : node.content.length);
+        const size = node => node.type === 'dir' ? Object.values(node.children).reduce((a, c) => a + size(c), 4096) : (node.size != null ? node.size : node.content.length);
         const h = b => b > 1048576 ? (b / 1048576).toFixed(1) + 'M' : b > 1024 ? Math.round(b / 1024) + 'K' : b + 'B';
         print((n.type === 'dir' ? listDir(n).map(([k, v]) => `${h(size(v)).padEnd(8)}${esc(k)}`).join('\n') + '\n' : '') + `${h(size(n)).padEnd(8)}<span class="t-acc">${esc(pretty(p))}</span>`); },
       df: () => { const os = (META.stats || []).find(x => x[0] === 'OS'); print(`Filesystem      Size     Used     Mounted on\n/dev/nvme0n1p2  ${os ? esc(os[1].split('/')[1] || '?').padEnd(9) + esc(os[1].split('/')[0] + (/[A-Z]/.test(os[1].split('/')[0]) ? '' : ' GB')).padEnd(9) : '?        ?        '}/\n<span class="t-dim">(external drive not mounted for guests)</span>`); },
@@ -584,7 +587,7 @@
         if (n.type !== 'dir') return print(esc(baseName(p)));
         const items = listDir(n).filter(([k]) => all || !k.startsWith('.'));
         if (args.some(a => /^-[a-z]*l/.test(a))) {      // ls -l: permissions, owner, size
-          const sz = v => v.type === 'dir' ? 4096 : v.locked ? v.size || 0 : v.content.length;
+          const sz = v => v.type === 'dir' ? 4096 : v.size != null ? v.size : v.content.length;
           return print(items.map(([k, v]) => `${v.type === 'dir' ? 'drwx------' : v.locked ? '-rwx------' : '-r--r--r--'} ${v.locked || v.type === 'dir' ? 'operator' : 'operator'} ${String(sz(v)).padStart(8)}  ${fmtName(k, v)}`).join('\n') || '<span class="t-dim">(empty)</span>');
         }
         print(items.map(([k, v]) => fmtName(k, v)).join(cap ? '\n' : '   ') || '<span class="t-dim">(empty)</span>');
@@ -603,6 +606,7 @@
           if (!n) return err(`cat: ${a}: no such file`);
           if (n.type === 'dir') return err(`cat: ${a}: is a directory`);
           if (n.locked) return err(`cat: ${a}: Permission denied`);
+          if (n.web && /\.html?$/i.test(p)) return print('<span class="t-dim">[served by nginx at itechie.local' + esc(n.web) + ' — use: open ' + esc(a) + ']</span>');
           if (kindOf(p, n) === 'image') return print('<span class="t-dim">[binary image data — use: open ' + esc(a) + ']</span>');
           print(esc(n.content));
         });
