@@ -1744,3 +1744,26 @@ body.lift-shake .wrap { animation: shake 0.12s linear 25; }
 #earth .panel-body { padding: 0; }
 #earth .wm { border: 0; }
 #earth .wm-info { margin: 0; padding: 10px 16px 12px; border-top: 1px solid var(--line); }
+
+/* /incidents/: humanity's black box recorder (red, terminal tape) */
+.ix-page { --cyan: var(--red); }
+.ix-head { margin: 6px 0 22px; padding-bottom: 18px; border-bottom: 1px solid rgba(255, 0, 60, 0.3); }
+.ix-kick { font: 400 0.7rem var(--mono); letter-spacing: 0.24em; text-transform: uppercase; color: var(--red); }
+.ix-count { margin-top: 10px; font: 700 clamp(1.6rem, 4vw, 2.4rem)/1.1 var(--head-font); text-transform: uppercase; letter-spacing: 0.04em; color: var(--bright); }
+.ix-count b { color: var(--red); text-shadow: 0 0 18px rgba(255, 0, 60, 0.45); }
+.ix-meta { margin-top: 10px; font: 400 0.66rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.ix-rec { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--red); vertical-align: 0; animation: ix-blink 1.2s steps(1) infinite; }
+@keyframes ix-blink { 50% { opacity: 0.15; } }
+.ix-log { list-style: none; margin: 0 0 26px; padding: 0 0 0 16px; border-left: 1px solid rgba(255, 0, 60, 0.3); }
+.ix { position: relative; padding: 0 0 22px; opacity: var(--f, 1); }
+.ix::before { content: ""; position: absolute; left: -21px; top: 5px; width: 9px; height: 9px; border-radius: 50%; background: var(--bg, #07080a); border: 1px solid var(--red); }
+.ix:first-child::before { background: var(--red); box-shadow: 0 0 10px var(--red); }
+.ix-h { display: flex; gap: 14px; flex-wrap: wrap; align-items: baseline; font: 400 0.66rem var(--mono); letter-spacing: 0.14em; color: var(--muted); }
+.ix-h b { font-weight: 400; color: var(--red); }
+.ix-t { margin: 6px 0 0; font: 400 0.95rem/1.65 var(--mono); color: var(--text); }
+.ix:first-child .ix-t { color: var(--bright); }
+.ix-t.typing::after { content: ""; display: inline-block; width: 0.55em; height: 1em; margin-left: 2px; background: var(--red); vertical-align: -0.15em; animation: ix-blink 0.8s steps(1) infinite; }
+.ix-sys { margin: -6px 0 22px; font: italic 400 0.72rem var(--mono); letter-spacing: 0.06em; color: var(--red); opacity: calc(var(--f, 1) * 0.75); }
+.ix-end { opacity: 0.5; }
+.ix:nth-child(n+12) .ix-t { filter: blur(0.15px); letter-spacing: 0.01em; }
+.dmg-h a { color: inherit; } .dmg-h a:hover { color: var(--bright); }
