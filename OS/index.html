@@ -5,18 +5,17 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ITECHIE//OS — the Operator's terminal</title>
   <meta name="description" content="The Operator's survival computer in Zadar. Guest session, read-only: look through his files, logs and live data.">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=564c7244">
 </head>
 <body>
   <!-- Boot screen -->
   <div id="boot">
-    <pre id="boot-log"></pre>
-    <div class="boot-center">
-      <div class="glitch boot-logo" data-text="ITECHIE//OS">ITECHIE//OS</div>
-      <div class="boot-sub">SURVIVAL TERMINAL · ZADAR NODE · 44.12N 15.23E</div>
-      <div class="boot-bar"><span></span></div>
-      <div class="boot-hint">click or press any key to skip</div>
+    <div class="beam" aria-hidden="true"></div>
+    <div class="scan">
+      <div class="scan-t" id="scan-t">RETINA SCAN</div>
+      <div class="scan-s" id="scan-s">hold still</div>
     </div>
+    <div class="boot-hint">click or press any key to skip</div>
   </div>
 
   <!-- Power-off screen -->
@@ -33,9 +32,13 @@
     <div id="startmenu" hidden></div>
     <footer id="taskbar">
       <button id="startbtn" aria-label="Start menu">◢ ITECHIE</button>
+      <div id="dock"></div>
       <div id="tasks"></div>
       <div id="tray">
-        <span class="tray-net" title="Node online">NET<i></i></span>
+        <span class="tray-lang" title="Keyboard: English / Hrvatski">EN</span>
+        <button class="tray-i" id="tray-vol" title="Volume" aria-label="Volume"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+        <span class="tray-i" id="tray-bat" title="Power"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="18" height="10" rx="1"/><path d="M22 10v4"/><rect class="lvl" x="4" y="9" width="12" height="6"/></svg><b></b></span>
+        <span class="tray-net tray-i" title="Wi-Fi: iTechie_Node" aria-label="Wi-Fi"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg></span>
         <span id="clock"></span>
       </div>
     </footer>
@@ -44,8 +47,8 @@
   <div class="scanlines" aria-hidden="true"></div>
   <div class="vignette" aria-hidden="true"></div>
 
-  <script src="js/fs.js"></script>
-  <script src="js/live.js"></script>
-  <script src="js/os.js"></script>
+  <script src="js/fs.js?v=116c4101"></script>
+  <script src="js/live.js?v=5bbb96b8"></script>
+  <script src="js/os.js?v=4a3dc455"></script>
 </body>
 </html>

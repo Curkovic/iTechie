@@ -28,6 +28,7 @@
     return s;
   }
 
+  window.SKYLINE = skyline;   // wallpapers reuse it
   const f = content => ({ type: 'file', content });
   const d = children => ({ type: 'dir', children });
 
@@ -57,6 +58,22 @@ APPS
 
 Data on this machine refreshes about every half hour.`),
           'survival_kit.url': f('/kit.html'),
+          'untitled.txt': f('bura tomorrow?? check before the ferry'),
+          'untitled (2).txt': f(`homepage order:
+headline, local, sky, city hall, word, quiz
+(space news lower?? try it on the phone first)`),
+          'post_ideas_FINAL_v2.txt': f(`- night sky page: write a post when it's live
+- arcade: 16 games, who has time for this. me apparently
+- the Sea Organ sounds different before bura. record it
+- "doomsday" is a better word than "survival". keep it
+- ask Miles to write less about money (he won't)`),
+          'fix_this_css.txt': f(`the quiz button: yellow text on white on hover. unreadable.
+-> fixed. it was the browser cache all along.
+NEVER trust the cache. bump the version.`),
+          'Screenshot 2026-11-28 at 23.41.svg': f(skyline(77, '#0d1014', '#16212b', '#fcee0a')),
+          'homepage_old_backup': d({ 'index_v5.txt': f('the old homepage, before the obsession block and the column.\nkeep it. never look at it again.') }),
+          'New Folder': d({}),
+          'New Folder (2)': d({ 'empty_on_purpose.txt': f('it is not empty. now it is.') }),
         }),
         Documents: d({
           'notes_to_self.txt': f(`- the Sea Organ is louder before bura. listen.
@@ -79,6 +96,18 @@ ZADAR
         Pictures: d({
           'zadar_night.svg': f(skyline(11, '#060a1a', '#5a2140', '#00f0ff')),
           'riva_dusk.svg': f(skyline(29, '#1b1640', '#ff8a3d', '#fcee0a')),
+          Vacation: d({   // the images from /memo/ (AI-generated), shown straight from the site
+            'IMG_0412_corgi_vs_seagull.jpeg': f('/memo/1ca.jpeg'),
+            'IMG_0418_beach_nap_DO_NOT_POST.jpeg': f('/memo/3ca.jpeg'),
+            'IMG_0433_club_night.jpeg': f('/memo/2ca.jpeg'),
+            'IMG_0457_rooftop_guards.jpeg': f('/memo/4ca.jpeg'),
+            'IMG_0502_mars_day_trip_planted_a_tree.jpeg': f('/memo/5ca.jpeg'),
+            'IMG_0519_train_home.jpeg': f('/memo/6ca.jpeg'),
+            'captions.txt': f(`best trip in years. the corgi lost the fight with the seagull.
+the beach nap photo stays OFF the internet.
+mars: overrated, no sea. the tree survived, the robot did not.
+the train home took 11 hours. worth it.`),
+          }),
         }),
         Music: d({
           'bunker_playlist.txt': f(`OFFLINE PLAYLIST (everything here works without internet)
@@ -90,6 +119,18 @@ ZADAR
   06  generator hum, power cut, 3 Dec                     17:40`),
         }),
         Downloads: d({}),
+        Miles: d({
+          'style_rules.txt': f(`MILES — HOUSE RULES (do not show to the Operator)
+1. one sentence the humans skipped, read slowly
+2. no exclamation marks. ever.
+3. numbers beat adjectives
+4. end on the thing nobody wants to say
+5. 600 words. 650 if it's raining.`),
+          'readers.txt': f(`complaints this week: 3
+  "too dark"         -> correct
+  "who is Miles"     -> a column, not a person. probably.
+  "more weather"     -> forwarded to the bura`),
+        }),
       }),
     }),
     system: d({

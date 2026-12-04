@@ -26,6 +26,16 @@
     home: '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>',
     power: '<svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>',
     reboot: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>',
+    post: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+    wifi: '<svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg>',
+    game: '',
+    mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><path d="M3 7l9 6 9-6"/></svg>',
+    film: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><path d="M10 9l5 3-5 3z"/></svg>',
+    doc: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 14h7M9 17h5M9 8h3"/></svg>',
+    moon: '<svg viewBox="0 0 24 24"><path d="M15 3a9 9 0 1 0 6 13A7 7 0 0 1 15 3z"/></svg>',
+    chat: '<svg viewBox="0 0 24 24"><path d="M3 5h12v9H8l-5 4z"/><path d="M15 9h6v9l-4-3h-6v-1"/></svg>',
+    quiz: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>',
+    trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
     star: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg>',
     pad: '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5M15 11h.01M18 14h.01"/></svg>',
   };
@@ -35,9 +45,12 @@
   const LIVE = window.LIVE || { fs: { type: 'dir', children: {} }, meta: {} }, META = LIVE.meta || {};
   const merge = (a, b) => { if (!b || b.type !== 'dir') return a; for (const [k, v] of Object.entries(b.children)) { if (v.type === 'dir' && a.children[k] && a.children[k].type === 'dir') merge(a.children[k], v); else a.children[k] = v; } return a; };
   let FS = merge(clone(window.DEFAULT_FS), clone(LIVE.fs));
+  const GUEST = '/home/guest';   // the only writable place; kept in this browser (localStorage), never sent anywhere
+  const GUEST_DEFAULT = { type: 'dir', children: { 'read_me_first.txt': { type: 'file', content: 'This folder is yours.\n\nEverything else on this machine belongs to the Operator and is read-only.\nNotes you save here stay in this browser only: nothing is uploaded.\nRight-click the desktop -> "New note" to write something.\nSettings -> "Clear my notes" wipes them.\n' } } };
+  FS.children.home.children.guest = store.get('itos.guest', null) || clone(GUEST_DEFAULT);
   const fsListeners = new Set();
-  const DENIED = 'permission denied: guest session is read-only (this is the Operator\'s machine)';
-  const saveFS = () => fsListeners.forEach(fn => fn());
+  const DENIED = 'permission denied: only ~guest is writable (the rest is the Operator\'s)';
+  const saveFS = () => { store.set('itos.guest', FS.children.home.children.guest); fsListeners.forEach(fn => fn()); };
 
   const norm = (p, cwd = HOME) => {
     p = String(p || '').trim();
@@ -55,8 +68,8 @@
   const split = path => { const i = path.lastIndexOf('/'); return [path.slice(0, i) || '/', path.slice(i + 1)]; };
   const baseName = path => split(path)[1] || '/';
   const ext = name => { const i = name.lastIndexOf('.'); return i > 0 ? name.slice(i + 1).toLowerCase() : ''; };
-  const readOnly = () => true;   // the whole machine is read-only for guests
-  const pretty = path => path === HOME ? '~' : path.startsWith(HOME + '/') ? '~' + path.slice(HOME.length) : path;
+  const readOnly = path => !(path === GUEST || String(path).startsWith(GUEST + '/'));   // everything but ~guest is read-only
+  const pretty = path => path === HOME ? '~' : path.startsWith(HOME + '/') ? '~' + path.slice(HOME.length) : path.startsWith(GUEST) ? '~guest' + path.slice(GUEST.length) : path;
 
   function fsMake(path, type, content = '') {
     const [dir, name] = split(path);
@@ -75,7 +88,7 @@
     if (n) { n.content = content; saveFS(); } else fsMake(path, 'file', content);
   }
   function fsRemove(path, recursive = false) {
-    if (path === '/' || readOnly(path) || path === '/home' || path === HOME) throw new Error(DENIED);
+    if (path === '/' || readOnly(path) || path === '/home' || path === HOME || path === GUEST) throw new Error(DENIED);
     const [dir, name] = split(path);
     const d = getNode(dir), n = d && d.children[name];
     if (!n) throw new Error('no such file or directory');
@@ -88,6 +101,8 @@
     const e = ext(name);
     if (['svg', 'png', 'jpg', 'jpeg', 'gif', 'webp'].includes(e)) return 'image';
     if (e === 'url') return 'link';
+    if (e === 'game') return 'game';
+    if (e === 'post') return 'post';
     if (e === 'exe') return 'exe';
     return 'text';
   }
@@ -95,12 +110,28 @@
     (x.type === y.type ? 0 : x.type === 'dir' ? -1 : 1) || a.localeCompare(b));
 
 
+  /* ================= WALLPAPERS + ICON GLYPHS ================= */
+  const svgBg = (svg, base) => `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}") center bottom / cover no-repeat, ${base}`;
+  const waves = () => { let p = ''; for (let i = 0; i < 14; i++) { let d = `M0 ${300 + i * 22}`; for (let x = 0; x <= 1600; x += 40) d += ` L${x} ${(300 + i * 22 + Math.sin(x / 90 + i) * (6 + i * 1.5)).toFixed(1)}`; p += `<path d="${d}" fill="none" stroke="#00f0ff" stroke-opacity="${(0.05 + i * 0.02).toFixed(2)}"/>`; }
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#05070c"/><stop offset="1" stop-color="#0b2a3f"/></linearGradient></defs><rect width="1600" height="700" fill="url(#s)"/>${p}</svg>`; };
+  const WALLS = [
+    ['grid', 'Grid', null],
+    ['black', 'Blackout', () => '#000'],
+  ];
+  function glyph(name, n) {
+    const k = kindOf(name, n);
+    if (k === 'game') { let t = ''; try { t = JSON.parse(n.content).thumb || ''; } catch (e) { } return `<span class="glyph k-game"><img src="${esc(t)}" alt="" loading="lazy"></span>`; }
+    return `<span class="glyph k-${k}">${I[k] || I.text}</span>`;
+  }
+
   /* ================= SETTINGS ================= */
-  const S = Object.assign({ accent: '#fcee0a', scan: true, flicker: false, boot: true }, store.get('itos.settings', {}));
+  const S = Object.assign({ accent: '#fcee0a', scan: true, flicker: false, boot: true, wall: 'grid' }, store.get('itos.settings', {}));
   function applySettings() {
     document.documentElement.style.setProperty('--accent', S.accent);
     document.body.classList.toggle('no-scan', !S.scan);
     document.body.classList.toggle('flicker', S.flicker);
+    const wp = WALLS.find(w => w[0] === S.wall) || WALLS[0], dk = document.getElementById('desktop');
+    if (dk) dk.style.background = wp[2] ? wp[2]() : '';
     store.set('itos.settings', S);
   }
 
@@ -214,6 +245,8 @@
     if (k === 'folder') return Apps.files(path);
     if (k === 'image') return Apps.image(path);
     if (k === 'link') return Apps.browser(n.content.trim());
+    if (k === 'game') { try { return Apps.browser(JSON.parse(n.content).url); } catch (e) { return toast('Games', 'broken shortcut'); } }
+    if (k === 'post') return Apps.pulse();
     if (k === 'exe') return Apps.exe(path);
     return Apps.notepad(path);
   }
@@ -226,7 +259,7 @@
     const win = createWindow({ title: 'Files', icon: 'folder', w: 760, h: 480 });
     let cwd = getNode(start)?.type === 'dir' ? start : HOME, hist = [cwd], hi = 0, sel = null;
     const places = [['Home', HOME], ['Desktop', HOME + '/Desktop'], ['Documents', HOME + '/Documents'], ['Space', HOME + '/Space'], ['Pictures', HOME + '/Pictures'],
-      ['Music', HOME + '/Music'], ['Downloads', HOME + '/Downloads'], ['System', '/system'], ['Bookmarks', '/net'], ['Root /', '/']];
+      ['Music', HOME + '/Music'], ['Downloads', HOME + '/Downloads'], ['Games', HOME + '/Games'], ['Miles', HOME + '/Miles'], ['My notes', GUEST], ['System', '/system'], ['Bookmarks', '/net'], ['Root /', '/']];
     win.body.innerHTML = `<div class="explorer">
       <div class="bar"><button class="btn" data-a="back" title="Back">◀</button><button class="btn" data-a="fwd" title="Forward">▶</button>
       <button class="btn" data-a="up" title="Up">▲</button><input class="path" spellcheck="false">
@@ -244,7 +277,7 @@
       const items = listDir(n);
       grid.innerHTML = items.length ? items.map(([name, c]) => {
         const k = kindOf(name, c);
-        return `<button class="icon ${sel === name ? 'sel' : ''}" data-name="${esc(name)}"><span class="glyph k-${k}">${I[k]}</span><span>${esc(name)}</span></button>`;
+        return `<button class="icon ${sel === name ? 'sel' : ''}" data-name="${esc(name)}">${glyph(name, c)}<span>${esc(name.replace(/\.game$/, ''))}</span></button>`;
       }).join('') : '<div class="ex-empty">// empty directory</div>';
       $('.st-l', win.body).textContent = `${items.length} item${items.length === 1 ? '' : 's'}${readOnly(cwd) ? ' · read-only' : ''}`;
       $('.st-r', win.body).textContent = sel ? sel : '';
@@ -266,13 +299,15 @@
     }
     const full = name => (cwd === '/' ? '' : cwd) + '/' + name;
 
-    grid.addEventListener('click', e => {
+    grid.addEventListener('click', e => {      // select without re-rendering, so a double-click lands on the same element
       const it = e.target.closest('.icon');
       if (!it) { sel = null; return render(); }
-      if (touch && sel === it.dataset.name) return go(full(it.dataset.name));
-      sel = it.dataset.name; render();
+      if (touch || sel === it.dataset.name) return go(full(it.dataset.name));   // tap (touch) or click an already selected item = open
+      sel = it.dataset.name;
+      grid.querySelectorAll('.icon.sel').forEach(x => x.classList.remove('sel')); it.classList.add('sel');
+      $('.st-r', win.body).textContent = sel;
     });
-    grid.addEventListener('dblclick', e => { const it = e.target.closest('.icon'); if (it) go(full(it.dataset.name)); });
+    // double-click = select + open (handled by the click handler above)
     grid.addEventListener('keydown', e => {
       if (e.key === 'Enter' && sel) go(full(sel));
       if (e.key === 'Delete' && sel) $('[data-a=del]', win.body).click();
@@ -313,14 +348,14 @@
 
   /* ---------- Notepad ---------- */
   Apps.notepad = (path = null) => {
-    const win = createWindow({ title: 'Viewer', icon: 'note', w: 680, h: 480 });
-    const n = path ? getNode(path) : null;
+    const n = path ? getNode(path) : null, ro = !!path && readOnly(path);
+    const win = createWindow({ title: ro ? 'Viewer' : 'Notepad', icon: 'note', w: 680, h: 480 });
     let dirty = false;
-    win.body.innerHTML = `<div class="notepad"><div class="bar"><span class="ro-badge">READ-ONLY</span><span class="np-status"></span></div>
-      <textarea spellcheck="false" readonly></textarea></div>`;
+    win.body.innerHTML = `<div class="notepad"><div class="bar">${ro ? '<span class="ro-badge">READ-ONLY</span>' : '<button class="btn" data-a="save">Save</button><span class="ro-badge ok">~guest · this browser only</span>'}<span class="np-status"></span></div>
+      <textarea spellcheck="false" ${ro ? 'readonly' : ''}></textarea></div>`;
     const ta = $('textarea', win.body), st = $('.np-status', win.body);
     ta.value = n ? n.content : '';
-    const title = () => win.setTitle((path ? baseName(path) : 'Untitled') + ' — Viewer');
+    const title = () => win.setTitle((dirty ? '● ' : '') + (path ? baseName(path) : 'Untitled') + (ro ? ' — Viewer' : ' — Notepad'));
     const status = () => { st.textContent = `${path ? pretty(path) : 'unsaved'}${path && readOnly(path) ? ' · READ-ONLY' : ''} · ${ta.value.length} chars`; };
     title(); status();
     ta.addEventListener('input', () => { if (!dirty) { dirty = true; title(); } status(); });
@@ -328,15 +363,17 @@
     async function save(as) {
       try {
         if (!path || as || readOnly(path)) {
-          const name = await ask(win, { label: 'Save as (path)', value: path && !readOnly(path) ? pretty(path) : '~/Documents/untitled.txt', ok: 'Save' });
+          const name = await ask(win, { label: 'Save as (path)', value: path && !readOnly(path) ? path : GUEST + '/untitled.txt', ok: 'Save' });
           if (!name) return;
-          path = norm(name);
+          path = norm(name, GUEST);
         }
         fsWrite(path, ta.value);
         dirty = false; title(); status();
         toast('Saved', pretty(path));
       } catch (err) { toast('Notepad', err.message); }
     }
+    const sb = $('[data-a=save]', win.body); if (sb) sb.onclick = () => save(false);
+    if (!ro) setTimeout(() => ta.focus());
     ta.addEventListener('keydown', e => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(false); }
       if (e.key === 'Tab') { e.preventDefault(); ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end'); }
@@ -432,6 +469,7 @@
   pwd                print working dir     cat &lt;file&gt;       print file
   tree [dir]         show directory tree   open &lt;path|url&gt;  open with default app
   status             Zadar node status     threat           threat assessment
+  top                node vitals           posts            the Operator's feed
   forecast           today's weather       uptime           how long the node is up
   web [path]         open the browser      files [dir]      open file manager
   netscan            scan the site         neofetch         system info
@@ -442,6 +480,9 @@
       forecast: () => print(esc((getNode(HOME + '/Desktop/STATUS.txt')?.content || '').split('FORECAST')[1]?.split('MOOD')[0]?.trim() || 'no forecast cached')),
       uptime: () => print(esc('up ' + (META.uptime || '?') + (META.vitals ? '  ·  ' + META.vitals : ''))),
       web: args => Apps.browser(args[0] || '/'),
+      top: () => print((META.stats || []).map(([k, v]) => `<span class="t-acc">${esc(k.padEnd(8))}</span>${esc(v)}`).join('\n') + `\n<span class="t-acc">${'FEEDS'.padEnd(8)}</span>${esc(META.feeds || '?')}\n<span class="t-acc">${'UPTIME'.padEnd(8)}</span>${esc(META.uptime || '?')}`),
+      posts: () => Apps.pulse(),
+      dmesg: () => print(BOOT_LINES.map(([t, st]) => `${esc(t)}${st ? ` ... <span class="${st === 'ok' ? 't-ok' : 't-err'}">${st.toUpperCase()}</span>` : ''}`).join('\n')),
       ls: args => {
         const all = args.includes('-a');
         const p = norm(args.find(a => !a.startsWith('-')) || '.', cwd);
@@ -601,66 +642,358 @@
           <label class="toggle">CRT scanlines <input type="checkbox" data-k="scan" ${S.scan ? 'checked' : ''}></label>
           <label class="toggle">Screen flicker <input type="checkbox" data-k="flicker" ${S.flicker ? 'checked' : ''}></label>
           <label class="toggle">Boot animation <input type="checkbox" data-k="boot" ${S.boot ? 'checked' : ''}></label></div>
+        <div><h3>WALLPAPER</h3><div class="swatches">${WALLS.map(([k, t]) => `<button class="btn ${S.wall === k ? 'on' : ''}" data-w="${k}">${t}</button>`).join('')}</div></div>
+        <div><h3>MY NOTES</h3><p class="sysinfo" style="margin-bottom:10px">Notes you write live in ~guest, in this browser only. Nothing is uploaded or tracked.</p>
+          <button class="btn" data-a="clear">Clear my notes</button></div>
+        <div><h3>NODE MONITOR</h3><div class="sysinfo mon">${(META.stats || []).map(([k, v, t]) => `<span title="${esc(t)}">${esc(k)}</span><b>${esc(v)}</b>`).join('')}
+          ${META.feeds ? `<span>FEEDS</span><b>${esc(META.feeds)}</b>` : ''}${META.ai ? `<span>AI CORE</span><b>${esc(META.ai)}</b>` : ''}<span>UPTIME</span><b>${esc(META.uptime || '?')}</b></div></div>
         <div><h3>SYSTEM</h3><div class="sysinfo">
           OS <b>ITECHIE//OS ${esc(META.version || '')}</b><br>Node <b>Zadar · 44.12°N 15.23°E</b><br>Owner <b>the Operator</b><br>Session <b>guest · read-only</b><br>
           Data cached <b>${esc(META.updated || '?')}</b><br>Screen <b>${innerWidth}×${innerHeight}</b></div></div></div>`;
     };
-    win.body.addEventListener('click', e => {
+    win.body.addEventListener('click', async e => {
       const c = e.target.closest('[data-c]');
       if (c) { S.accent = c.dataset.c; applySettings(); render(); }
+      const w = e.target.closest('[data-w]');
+      if (w) { S.wall = w.dataset.w; applySettings(); render(); }
+      if (e.target.closest('[data-a=clear]')) {
+        if (await ask(win, { label: 'Delete all your notes in ~guest?', input: false, ok: 'Delete' })) { FS.children.home.children.guest = clone(GUEST_DEFAULT); saveFS(); toast('My notes', 'cleared'); }
+      }
     });
     win.body.addEventListener('change', e => { const k = e.target.dataset.k; if (k) { S[k] = e.target.checked; applySettings(); } });
     render();
     return win;
   };
 
-  /* ================= DESKTOP ================= */
+  /* ================= DESKTOP: APP LIST ================= */
   const APPS = [
     { id: 'files', name: 'Files', icon: 'folder', run: () => Apps.files() },
     { id: 'terminal', name: 'Terminal', icon: 'term', run: () => Apps.terminal() },
     { id: 'browser', name: 'Web', icon: 'globe', run: () => Apps.browser('/') },
+    { id: 'pulse', name: 'Pulse', icon: 'post', run: () => Apps.pulse() },
+    { id: 'kino', name: 'Kino', icon: 'film', run: () => Apps.kino() },
+    { id: 'writer', name: 'Writer', icon: 'doc', run: () => Apps.writer() },
+    { id: 'relay', name: 'Relay', icon: 'chat', run: () => Apps.relay() },
+    { id: 'stars', name: 'Stars Say', icon: 'moon', run: () => Apps.stars() },
     { id: 'sky', name: 'Night Sky', icon: 'star', run: () => Apps.browser('/sky/') },
-    { id: 'arcade', name: 'Arcade', icon: 'pad', run: () => Apps.browser('/games/') },
+    { id: 'quiz', name: 'Quiz', icon: 'quiz', run: () => Apps.browser('/quiz/') },
+    { id: 'games', name: 'Games', icon: 'pad', run: () => Apps.files(HOME + '/Games') },
     { id: 'settings', name: 'Settings', icon: 'gear', run: () => Apps.settings() },
+    { id: 'trash', name: 'Trash', icon: 'trash', run: () => Apps.files(HOME + '/Trash') },
   ];
 
+  /* ---------- Pulse: the Operator's posts, social-app style ---------- */
+  const hash = t => { let h = 2166136261; for (const c of String(t)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+  const ago = t => { const m = Math.max(1, Math.round((Date.now() / 1000 - t) / 60)); return m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : new Date(t * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
+  const linkify = h => h.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
+  Apps.pulse = () => {
+    const NAME = 'Mate', HANDLE = '@mateCurkkovic';
+    const posts = LIVE.posts || [], win = createWindow({ title: 'Pulse — ' + HANDLE, icon: 'post', w: 540, h: 660 });
+    const av = cls => `<img class="pl-av ${cls || ''}" src="/favicon.ico" alt="">`;
+    win.body.innerHTML = `<div class="pulse"><div class="pl-cover"></div><div class="pl-prof">${av('big')}
+      <b>${NAME}</b><small>${HANDLE}</small><p>Keeping a survival terminal alive on the Adriatic. Posting from the phone, mostly.</p>
+      <small>Zadar, HR · ${posts.length} posts · <b>${312 + posts.length * 7}</b> followers · <b>48</b> following</small></div>
+      <div class="pl-tabs"><span class="on">Posts</span><span>Replies</span><span>Media</span><span>Likes</span></div>
+      ${posts.map(p => { const h = hash(p.text); return `<article class="pl-post">${av()}<div><div class="pl-meta"><b>${NAME}</b> <small>${HANDLE} · ${ago(p.t)}</small></div>
+        <p>${linkify(esc(p.text)).replace(/\n/g, '<br>')}</p><div class="pl-act"><span>↩ ${h % 9}</span><span>⟲ ${(h >> 4) % 14}</span><span>♡ ${3 + (h >> 8) % 60}</span><span>▥ ${120 + (h >> 12) % 900}</span></div></div></article>`; }).join('') || '<p class="pl-empty">No posts yet.</p>'}</div>`;
+    return win;
+  };
+
+  /* ---------- Kino: the watchlist, as a streaming app with an expired plan ---------- */
+  Apps.kino = (title) => {
+    const list = LIVE.watch || [], win = createWindow({ title: 'Kino', icon: 'film', w: 920, h: 580 });
+    const find = t => list.find(x => x.n === t) || list[0];
+    const player = it => {
+      if (!it) { win.body.innerHTML = '<div class="kino"><p class="kn-empty">Your list is empty.</p></div>'; return; }
+      const h = hash(it.n), pct = 22 + h % 66, mins = 40 + h % 80;
+      win.setTitle(it.n + ' — Kino');
+      win.body.innerHTML = `<div class="kino kn-play" style="--bg:url('${esc(it.p || '')}')"><div class="kn-shade"></div>
+        <div class="kn-info"><small>CONTINUE WATCHING</small><h2>${esc(it.n)}</h2><p class="kn-meta">${esc([it.y, it.k, it.g].filter(Boolean).join(' · '))}</p><p class="kn-desc">${esc(it.d)}</p>
+        <div class="kn-bar"><i style="width:${pct}%"></i></div><p class="kn-meta">${Math.floor(mins * pct / 100)} of ${mins} min</p>
+        <div class="kn-btns"><button class="kn-b main" data-a="play">▶ Resume</button><button class="kn-b" data-a="list">My list (${list.length})</button></div></div>
+        <div class="kn-modal"><b>Subscription not active</b><p>Your plan ended on ${esc(new Date(Date.now() - 86400000 * (1 + h % 9)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }))}. Update your payment details to keep watching.</p>
+        <div class="kn-btns"><button class="kn-b main" data-a="pay">Update payment</button><button class="kn-b" data-a="list">Browse anyway</button></div></div></div>`;
+    };
+    const grid = () => {
+      win.setTitle('My list — Kino');
+      win.body.innerHTML = `<div class="kino"><div class="kn-top"><b>KINO</b><span>My list · ${list.length} titles</span></div><div class="kn-grid">${list.map((it, i) =>
+        `<button class="kn-card" data-i="${i}"><img src="${esc(it.p || '')}" alt="" loading="lazy"><span>${esc(it.n)}<small>${esc(it.y || '')}</small></span></button>`).join('')}</div></div>`;
+    };
+    win.body.addEventListener('click', e => {
+      const a = e.target.closest('[data-a]')?.dataset.a, c = e.target.closest('[data-i]');
+      if (c) return player(list[+c.dataset.i]);
+      if (a === 'list') grid();
+      else if (a === 'play') toast('Kino', 'Playback blocked: subscription not active.');
+      else if (a === 'pay') toast('Kino', 'Payment page unavailable. The card is in the Operator\'s other jacket.');
+    });
+    player(find(title || LIVE.played));
+    return win;
+  };
+
+  /* ---------- Writer: the newest saved article, as a draft in a word processor ---------- */
+  Apps.writer = () => {
+    const d = LIVE.draft, win = createWindow({ title: 'Writer', icon: 'doc', w: 820, h: 620 });
+    if (!d) { win.body.innerHTML = '<div class="writer"><p class="wr-empty">No drafts.</p></div>'; return win; }
+    const words = (d.t + ' ' + d.b).split(/\s+/).filter(Boolean).length;
+    win.setTitle('Draft — ' + d.t + '.doc — Writer');
+    win.body.innerHTML = `<div class="writer"><div class="wr-menu"><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Tools</span></div>
+      <div class="wr-tools"><span class="wr-sel">Georgia</span><span class="wr-sel">12</span><b>B</b><i>I</i><u>U</u><span>≡</span><span class="ro-badge">READ-ONLY</span></div>
+      <div class="wr-desk"><article class="wr-page"><p class="wr-flag">DRAFT · not published · last saved ${esc(d.m)}</p><h1>${esc(d.t)}</h1>
+      ${d.b.split(/\n/).filter(x => x.trim()).map(x => `<p>${esc(x)}</p>`).join('')}
+      ${d.src ? `<p class="wr-src">source: <a href="${esc(d.src)}" target="_blank" rel="noopener">${esc(d.src.replace(/^https?:\/\//, '').split('/')[0])}</a></p>` : ''}</article></div>
+      <div class="wr-status"><span>Page 1 of 1</span><span>${words} words</span><span>English (UK)</span></div></div>`;
+    return win;
+  };
+
+  /* ---------- Stars Say: real planet positions, made-up meanings ---------- */
+  const MEAN = { Sun: 'your core self', Moon: 'your mood', Mercury: 'messages and cables', Venus: 'love and fonts', Mars: 'drive and arguments', Jupiter: 'luck', Saturn: 'rules and deadlines', Uranus: 'surprises', Neptune: 'dreams and Wi-Fi' };
+  const FLAV = { Aries: 'rushes in without reading the docs', Taurus: 'refuses to move until the coffee is ready', Gemini: 'talks to two people at once', Cancer: 'stays home with snacks and a backup', Leo: 'wants an audience for every commit',
+    Virgo: 'quietly fixes your CSS', Libra: 'can\'t choose between two fonts', Scorpio: 'reads your logs at 3 a.m.', Sagittarius: 'books a ferry to an island with no signal', Capricorn: 'builds the backup of the backup',
+    Aquarius: 'invents a protocol nobody asked for', Pisces: 'forgets the charger, again' };
+  Apps.stars = () => {
+    const a = LIVE.astro || [], win = createWindow({ title: 'Stars Say', icon: 'moon', w: 560, h: 620 });
+    const moon = a.find(x => x.n === 'Moon'), sun = a.find(x => x.n === 'Sun');
+    win.body.innerHTML = `<div class="stars"><h2>Today, the stars say</h2><p class="st-sub">${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}${moon && moon.ill != null ? ' · Moon ' + Math.round(moon.ill * 100) + '% lit' : ''}</p>
+      ${sun ? `<p class="st-big">Sun in <b>${esc(sun.s)}</b>: ${esc(FLAV[sun.s] || '')}. Plan accordingly.</p>` : ''}
+      ${a.map(x => `<div class="st-row"><b>${esc(x.n)}</b><span>in ${esc(x.s)} ${x.deg}°</span><p>Rules ${esc(MEAN[x.n] || 'something')}. In ${esc(x.s)}, it ${esc((FLAV[x.s] || 'does something').replace(/\.$/, ''))}.</p></div>`).join('') || '<p>The sky is not responding.</p>'}
+      <p class="st-foot">Planet positions are real, computed for Zadar by the Night Sky module. The meanings are entirely made up.</p></div>`;
+    return win;
+  };
+
+  /* ---------- Relay: chat with the site's AIs (all offline, history only) ---------- */
+  Apps.relay = (who) => {
+    const list = LIVE.chat || [], win = createWindow({ title: 'Relay', icon: 'chat', w: 760, h: 540 });
+    let cur = Math.max(0, list.findIndex(c => c.who === who));
+    const render = () => {
+      const c = list[cur]; if (!c) { win.body.innerHTML = '<div class="relay"><p>No conversations.</p></div>'; return; }
+      const n = c.msgs.length, base = Date.now() - 3600e3 * (2 + cur);
+      win.body.innerHTML = `<div class="relay"><nav>${list.map((x, i) => `<button data-i="${i}" class="${i === cur ? 'on' : ''}"><i></i><b>${esc(x.who)}</b><small>offline · ${esc(x.seen)}</small></button>`).join('')}</nav>
+        <section><header><b>${esc(c.who)}</b><small>offline · last seen ${esc(c.seen)}</small></header><div class="rl-log">${c.msgs.map((m, i) =>
+          `<div class="rl-msg"><p>${esc(m)}</p><time>${new Date(base - (n - 1 - i) * 47 * 60e3).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>`).join('')}</div>
+        <footer><input disabled placeholder="${esc(c.who)} is offline. Messages can't be delivered."><button class="btn" disabled>Send</button></footer></section></div>`;
+      const lg = $('.rl-log', win.body); lg.scrollTop = lg.scrollHeight;
+    };
+    win.body.addEventListener('click', e => { const b = e.target.closest('nav [data-i]'); if (b) { cur = +b.dataset.i; render(); } });
+    render();
+    return win;
+  };
+
+  /* ================= DESKTOP ================= */
+  document.getElementById('desktop').insertAdjacentHTML('afterbegin', '<div id="mess"></div><div id="wx" title="Open the weather page"></div><div id="ctx" hidden></div><div id="wifi" hidden></div>');
+  const small = () => innerWidth <= 700;
+  const fileIcon = ([name, n], style = '') => `<button class="icon" data-file="${esc(name)}"${style}>${glyph(name, n)}<span>${esc(name)}</span></button>`;
+  function spot(name, taken, x0, x1) {      // messy but stable: a seeded spot per file name, nudged away from neighbours
+    let h = hash(name), best = null;
+    for (let i = 0; i < 24; i++) {
+      const x = x0 + (h % 1000) / 1000 * (x1 - x0), y = 4 + ((h >>> 10) % 700) / 10;   // between the app column and the weather widget
+      if (!taken.some(([a, b]) => Math.abs(a - x) < 8 && Math.abs(b - y) < 13)) { best = [x, y]; break; }
+      h = hash(h + name);
+    }
+    return best || [x0 + (hash(name) % 1000) / 1000 * (x1 - x0), 4 + (hash(name + '!') % 700) / 10];
+  }
   function renderIcons() {
-    const desk = getNode(HOME + '/Desktop');
-    const files = desk && desk.type === 'dir' ? listDir(desk) : [];
-    $('#icons').innerHTML =
-      APPS.map(a => `<button class="icon" data-app="${a.id}"><span class="glyph">${I[a.icon]}</span><span>${a.name}</span></button>`).join('') +
-      files.map(([name, n]) => { const k = kindOf(name, n); return `<button class="icon" data-file="${esc(name)}"><span class="glyph k-${k}">${I[k]}</span><span>${esc(name)}</span></button>`; }).join('');
+    const desk = getNode(HOME + '/Desktop'), files = desk && desk.type === 'dir' ? listDir(desk) : [];
+    const apps = APPS.map(a => `<button class="icon" data-app="${a.id}"><span class="glyph">${I[a.icon]}</span><span>${a.name}</span></button>`).join('');
+    if (small()) { $('#icons').innerHTML = apps + files.map(f => fileIcon(f)).join(''); $('#mess').innerHTML = ''; return; }
+    $('#icons').innerHTML = apps;
+    const W = innerWidth || 1, x0 = Math.min(60, ($('#icons').getBoundingClientRect().right + 14) / W * 100), x1 = Math.max(x0 + 10, 100 - (260 + 100) / W * 100);
+    const pos = store.get('itos.pos', {}), taken = [];
+    $('#mess').innerHTML = files.map(f => { let p = pos[f[0]]; if (!p || p[0] < x0) p = spot(f[0], taken, x0, x1); taken.push(p); return fileIcon(f, ` style="left:${p[0]}%;top:${p[1]}%"`); }).join('');
+    const m = META, wx = $('#wx');
+    wx.innerHTML = `<b>${esc((m.temp || '?').split(' ')[0])}</b><span>${esc((m.temp || '').split(' ').slice(1).join(' ') || 'Zadar')}</span>
+      <small>${esc(m.day || '')}</small><small>${m.wind ? 'wind ' + esc(m.wind) : ''}</small><small>${m.air ? 'air ' + esc(m.air) : ''}</small><em>ZADAR · ${esc(m.updated ? m.updated.split(', ').pop() : '')}</em>`;
   }
   function activateIcon(el) {
     if (el.dataset.app) APPS.find(a => a.id === el.dataset.app).run();
     else openPath(HOME + '/Desktop/' + el.dataset.file);
   }
-  $('#icons').addEventListener('click', e => {
-    const el = e.target.closest('.icon');
-    document.querySelectorAll('#icons .icon.sel').forEach(x => x.classList.remove('sel'));
-    if (!el) return;
-    if (touch) return activateIcon(el);
-    el.classList.add('sel');
+  let moved = false;
+  ['#icons', '#mess'].forEach(sel => {
+    const box = $(sel);
+    box.addEventListener('click', e => {
+      const el = e.target.closest('.icon');
+      document.querySelectorAll('#icons .icon.sel, #mess .icon.sel').forEach(x => x.classList.remove('sel'));
+      if (!el || moved) return;
+      if (touch) return activateIcon(el);
+      el.classList.add('sel');
+    });
+    box.addEventListener('dblclick', e => { const el = e.target.closest('.icon'); if (el && !moved) activateIcon(el); });
+    box.addEventListener('keydown', e => { const el = e.target.closest('.icon'); if (el && e.key === 'Enter') activateIcon(el); });
   });
-  $('#icons').addEventListener('dblclick', e => { const el = e.target.closest('.icon'); if (el) activateIcon(el); });
-  $('#icons').addEventListener('keydown', e => { const el = e.target.closest('.icon'); if (el && e.key === 'Enter') activateIcon(el); });
+  // drag desktop files around; positions are remembered in this browser
+  $('#mess').addEventListener('pointerdown', e => {
+    const el = e.target.closest('.icon'); if (!el || e.button === 2) return;
+    const dk = $('#desktop').getBoundingClientRect(), sx = e.clientX, sy = e.clientY, ox = el.offsetLeft, oy = el.offsetTop;
+    moved = false;
+    const mv = ev => {
+      if (!moved && Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 6) return;
+      moved = true;
+      el.style.left = Math.max(0, Math.min(92, (ox + ev.clientX - sx) / dk.width * 100)) + '%';
+      el.style.top = Math.max(0, Math.min(84, (oy + ev.clientY - sy) / dk.height * 100)) + '%';
+    };
+    const up = () => {
+      removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
+      if (moved) { const pos = store.get('itos.pos', {}); pos[el.dataset.file] = [parseFloat(el.style.left), parseFloat(el.style.top)]; store.set('itos.pos', pos); setTimeout(() => { moved = false; }, 50); }
+    };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+  });
+  $('#wx').addEventListener('click', () => Apps.browser('/weather/'));
   fsListeners.add(renderIcons);
+  addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz = setTimeout(renderIcons, 200); });
+
+  /* ---------- Mail: one unread from Miles (his newest column, the real file), a few auto mails, one sent reply ---------- */
+  const MAIL_READ = 'itos.mailread';
+  function mails() {
+    const m = LIVE.mail, now = new Date(), d = (h) => new Date(now.getTime() - h * 3600e3);
+    const list = [];
+    if (m) list.push({ id: 'miles-' + m.head, box: 'inbox', from: 'Miles', addr: 'miles@itechie.eu', to: 'Mate', when: d(1.5), subj: 'can I publish this?',
+      body: `Mate,\n\nnew column is done: "${m.head}".\nRead it before it goes out? Attached.\n\nI kept it at 600 words. Mostly.\n\n— Miles`, att: m.file });
+    if (m) list.push({ id: 'reply-' + m.head, box: 'sent', from: 'Mate', addr: 'operator@itechie.eu', to: 'Miles', when: d(1.2), subj: 'Re: can I publish this?',
+      body: `I won't read it. I guess it is alright.\n\n— M\n\n> new column is done: "${m.head}".` });
+    const grok = (LIVE.chat || []).find(c => c.who === 'Grok');
+    if (grok && grok.msgs.length) list.push({ id: 'damage', box: 'inbox', from: 'Grok', addr: 'damage-report@relay.itechie', to: 'Mate', when: d(3),
+      subj: 'Humanity Damage Report · ' + now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), body: grok.msgs[grok.msgs.length - 1] + '\n\n— delivered daily, whether you read it or not' });
+    if (META.power) list.push({ id: 'grid', box: 'inbox', from: 'Grid alerts (auto)', addr: 'noreply@grid.local', to: 'Mate', when: d(5), subj: 'Power outage in your area', body: META.power });
+    if (META.water) list.push({ id: 'water', box: 'inbox', from: 'Water notices (auto)', addr: 'noreply@water.local', to: 'Mate', when: d(7), subj: 'Water supply notice', body: META.water });
+    list.push({ id: 'kino', box: 'inbox', from: 'Kino', addr: 'billing@kino.example', to: 'Mate', when: d(30), subj: 'Your subscription has ended', body: 'We couldn\'t renew your plan. Update your payment details to keep watching.\n\nYour list is waiting: 24 titles.' });
+    list.push({ id: 'node', box: 'inbox', from: 'node (cron)', addr: 'root@itechie', to: 'Mate', when: d(26), subj: 'build OK', body: `build OK · version ${META.version || '?'} · feeds ${META.feeds || '?'}\nuptime ${META.uptime || '?'}\n\nnothing to do. go outside.` });
+    return list.map(x => Object.assign(x, { unread: x.box === 'inbox' && x.id.startsWith('miles-') && !store.get(MAIL_READ, {})[x.id] }));
+  }
+  const unreadCount = () => mails().filter(x => x.unread).length;
+  Apps.mail = () => {
+    const win = createWindow({ title: 'Mail', icon: 'mail', w: 900, h: 560 });
+    let box = 'inbox', cur = null;
+    const fmt = t => t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const render = () => {
+      const all = mails(), list = all.filter(x => x.box === box), c = list.find(x => x.id === cur) || null;
+      const n = all.filter(x => x.unread).length;
+      win.body.innerHTML = `<div class="mail"><nav><button class="ml-new" disabled>Compose</button>
+        ${[['inbox', 'Inbox'], ['sent', 'Sent'], ['drafts', 'Drafts'], ['spam', 'Spam']].map(([k, t]) => `<button data-box="${k}" class="${k === box ? 'on' : ''}">${t}${k === 'inbox' && n ? ` <b>${n}</b>` : ''}</button>`).join('')}</nav>
+        <ul>${list.map(x => `<li data-id="${esc(x.id)}" class="${x.unread ? 'unread' : ''} ${x.id === cur ? 'on' : ''}"><b>${esc(box === 'sent' ? 'To: ' + x.to : x.from)}</b><time>${fmt(x.when)}</time><span>${esc(x.subj)}</span><small>${esc(x.body.split('\n').find(l => l.trim()) || '')}</small></li>`).join('') || '<li class="empty">Nothing here.</li>'}</ul>
+        <article>${c ? `<h3>${esc(c.subj)}</h3><p class="ml-hd"><b>${esc(c.from)}</b> &lt;${esc(c.addr)}&gt; → ${esc(c.to)}<time>${fmt(c.when)}</time></p>
+          <pre>${esc(c.body)}</pre>${c.att ? `<button class="ml-att" data-att="${esc(c.att)}">${I.doc}<span>${esc(baseName(c.att))}</span><small>attachment · opens in Viewer</small></button>` : ''}
+          <div class="ml-act"><button class="btn" disabled>Reply</button><button class="btn" disabled>Forward</button><span>guest session: sending is disabled</span></div>`
+          : '<p class="ml-empty">Select a message.</p>'}</article></div>`;
+    };
+    win.body.addEventListener('click', e => {
+      const b = e.target.closest('[data-box]'), li = e.target.closest('li[data-id]'), at = e.target.closest('[data-att]');
+      if (b) { box = b.dataset.box; cur = null; render(); }
+      else if (li) { cur = li.dataset.id; const r = store.get(MAIL_READ, {}); r[cur] = 1; store.set(MAIL_READ, r); render(); renderDock(); }
+      else if (at) { getNode(at.dataset.att) ? openPath(at.dataset.att) : toast('Mail', 'Attachment not found.'); }
+    });
+    render();
+    return win;
+  };
+
+  /* ---------- dock (pinned apps in the taskbar) + tray ---------- */
+  const DOCK = [['mail', 'Mail', () => Apps.mail()], ['folder', 'Files', () => Apps.files()], ['term', 'Terminal', () => Apps.terminal()], ['globe', 'Web', () => Apps.browser('/')]];
+  function renderDock() {
+    const n = unreadCount();
+    $('#dock').innerHTML = DOCK.map(([ic, t], i) => `<button class="dk" data-d="${i}" title="${t}">${I[ic]}${ic === 'mail' && n ? `<i>${n}</i>` : ''}</button>`).join('');
+  }
+  $('#dock').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) DOCK[+b.dataset.d][2](); });
+  renderDock();
+  (() => {
+    const bat = $('#tray-bat'), out = !!META.power, pct = out ? 38 + hash(META.power) % 50 : 100;
+    bat.querySelector('b').textContent = pct + '%';
+    bat.querySelector('.lvl').setAttribute('width', Math.max(2, 12 * pct / 100));
+    bat.title = out ? `Grid down nearby · UPS ${pct}%` : 'Mains power · UPS 100%';
+    bat.classList.toggle('low', out);
+    bat.addEventListener('click', () => toast('Power', bat.title));
+    $('#tray-vol').addEventListener('click', () => toast('Sound', 'Muted. The Sea Organ is loud enough.'));
+    $('.tray-lang').addEventListener('click', e => { const t = e.target; t.textContent = t.textContent === 'EN' ? 'HR' : 'EN'; toast('Keyboard', t.textContent === 'HR' ? 'Hrvatski. č ć đ š ž ready.' : 'English'); });
+  })();
+
+  // right-click (or long-press) menu
+  const ctx = $('#ctx');
+  function menu(x, y, items) {
+    ctx.innerHTML = items.map((it, i) => it === '-' ? '<div class="sm-sep"></div>' : `<button class="sm-item" data-i="${i}">${it[0]}</button>`).join('');
+    ctx.hidden = false;
+    const r = ctx.getBoundingClientRect();
+    ctx.style.left = Math.max(4, Math.min(x, innerWidth - r.width - 6)) + 'px'; ctx.style.top = Math.max(4, Math.min(y, innerHeight - r.height - 60)) + 'px';
+    ctx.onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; ctx.hidden = true; items[+b.dataset.i][1](); };
+  }
+  function newNote() {
+    let i = 1; while (getNode(`${GUEST}/note-${i}.txt`)) i++;
+    const p = `${GUEST}/note-${i}.txt`; fsMake(p, 'file', ''); Apps.notepad(p);
+  }
+  function deskMenu(x, y) {
+    menu(x, y, [
+      ['New note', newNote], ['Open terminal', () => Apps.terminal()], ['Open files', () => Apps.files()], ['My notes', () => Apps.files(GUEST)], '-',
+      ...WALLS.map(([k, t]) => [(S.wall === k ? '● ' : '○ ') + 'Wallpaper: ' + t, () => { S.wall = k; applySettings(); }]), '-',
+      ['Tidy up icons', () => { store.del('itos.pos'); renderIcons(); }], ['Refresh', () => { renderIcons(); toast('Desktop', 'refreshed'); }],
+      ['Settings', () => Apps.settings()], ['About this machine', () => openPath('/system/config.ini')],
+    ]);
+  }
+  function iconMenu(el, x, y) {
+    if (el.dataset.app) return menu(x, y, [['Open', () => activateIcon(el)]]);
+    const p = HOME + '/Desktop/' + el.dataset.file, n = getNode(p);
+    menu(x, y, [['Open', () => activateIcon(el)], ['Show in Files', () => Apps.files(HOME + '/Desktop')],
+      ['Properties', () => toast(el.dataset.file, `${kindOf(el.dataset.file, n)} · ${n.type === 'dir' ? Object.keys(n.children).length + ' items' : (n.content || '').length + ' bytes'} · owner operator · read-only`)]]);
+  }
+  const onDesk = t => !t.closest('.win, #taskbar, #startmenu, #ctx, #wifi, #toasts');
+  $('#desktop').addEventListener('contextmenu', e => {
+    if (!onDesk(e.target)) return;
+    e.preventDefault();
+    const ic = e.target.closest('.icon');
+    ic ? iconMenu(ic, e.clientX, e.clientY) : deskMenu(e.clientX, e.clientY);
+  });
+  let lp = null;
+  $('#desktop').addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch' || !onDesk(e.target) || e.target.closest('.icon')) return;
+    lp = setTimeout(() => deskMenu(e.clientX, e.clientY), 600);
+  });
+  ['pointerup', 'pointermove', 'pointercancel'].forEach(ev => $('#desktop').addEventListener(ev, () => clearTimeout(lp)));
+  document.addEventListener('pointerdown', e => { if (!ctx.hidden && !e.target.closest('#ctx')) ctx.hidden = true; if (!$('#wifi').hidden && !e.target.closest('#wifi, .tray-net')) $('#wifi').hidden = true; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { ctx.hidden = true; $('#wifi').hidden = true; } });
+
+  // wifi list (all fake, all local)
+  const NETS = [['iTechie_Node', 'WPA3', 4, true], ['Zadar_Free_WiFi', 'open', 3], ['Konoba_Guest', 'WPA2', 2], ['Kafic_Na_Rivi_5G', 'WPA2', 3],
+    ['Sea_Organ_AP', 'open', 1], ['NeighborsWiFi_pls', 'WPA2', 2], ['Bura_Mesh_Node', 'WPA3', 1], ['FBI_Surveillance_Van_3', 'WPA2', 2], ['iPhone (Ante)', 'WPA2', 4]];
+  const bars = n => '▂▄▆█'.slice(0, n).padEnd(4, '·');
+  $('.tray-net').addEventListener('click', e => {
+    e.stopPropagation(); const w = $('#wifi');
+    if (!w.hidden) { w.hidden = true; return; }
+    w.innerHTML = `<h4>WI-FI</h4>${NETS.map(([n, sec, b, on], i) => `<button data-n="${i}" class="${on ? 'on' : ''}"><span>${esc(n)}</span><small>${on ? 'connected · ' : ''}${sec}</small><i>${bars(b)}</i></button>`).join('')}<p>Wi-Fi is on · 9 networks</p>`;
+    w.hidden = false;
+  });
+  $('#wifi').addEventListener('click', e => {
+    const b = e.target.closest('[data-n]'); if (!b) return;
+    const [n, sec, , on] = NETS[+b.dataset.n];
+    if (on) return toast(n, 'Already connected. Node link stable.');
+    if (n === 'Zadar_Free_WiFi') { toast(n, 'Connecting… captive portal: "Accept terms to continue"'); return setTimeout(() => toast(n, 'Connected at 0.3 Mbit/s. Back to iTechie_Node, the Operator would not approve.'), 2200); }
+    if (sec === 'open') return toast(n, 'Connected… disconnected. The waves keep resetting the router.');
+    toast(n, 'Password required. Guests can\'t join new networks.');
+  });
 
   // Start menu
   const sm = $('#startmenu'), sb = $('#startbtn');
+  // start menu: pinned apps on top, the rest in groups that expand (one open at a time)
+  const app = id => APPS.find(a => a.id === id) || { id: 'mail', name: 'Mail', icon: 'mail' };
+  const item = id => { const a = app(id); return `<button class="sm-item" data-app="${a.id}">${I[a.icon]}${a.name}</button>`; };
+  const place = (t, p, ic) => `<button class="sm-item" data-p="${p}">${I[ic]}${t}</button>`;
+  const GROUPS = [
+    ['Apps', 'post', ['pulse', 'kino', 'writer', 'relay', 'stars'].map(item).join('')],
+    ['Fun', 'pad', ['games', 'quiz', 'sky'].map(item).join('')],
+    ['Places', 'folder', place('Documents', HOME + '/Documents', 'folder') + place('Pictures', HOME + '/Pictures', 'image') + place('Space', HOME + '/Space', 'star') +
+      place('Miles', HOME + '/Miles', 'doc') + place('My notes', GUEST, 'note') + place('Trash', HOME + '/Trash', 'trash')],
+    ['System', 'gear', item('settings') + `<button class="sm-item" data-a="about">${I.text}About this machine</button><button class="sm-item" data-a="top">${I.term}Node monitor</button>`],
+  ];
   sm.innerHTML = `<div class="sm-head"><b>ITECHIE//OS</b><small>guest@itechie · Zadar node</small></div><div class="sm-list">
-    ${APPS.map(a => `<button class="sm-item" data-app="${a.id}">${I[a.icon]}${a.name}</button>`).join('')}
+    <div class="sm-pin">${['files', 'terminal', 'browser'].map(item).join('')}<button class="sm-item" data-a="mail">${I.mail}Mail</button></div>
     <div class="sm-sep"></div>
-    <button class="sm-item" data-p="${HOME}/Documents">${I.folder}Documents</button>
-    <button class="sm-item" data-p="${HOME}/Pictures">${I.image}Pictures</button>
+    ${GROUPS.map(([t, ic, inner], i) => `<div class="sm-grp" data-g="${i}"><button class="sm-item sm-gh" data-grp="${i}">${I[ic]}${t}<span class="sm-car">›</span></button><div class="sm-sub">${inner}</div></div>`).join('')}
     <div class="sm-sep"></div>
-    <button class="sm-item" data-a="reboot">${I.reboot}Reboot</button>
-    <button class="sm-item" data-a="off">${I.power}Shut down</button></div>`;
-  const toggleSM = show => { sm.hidden = !(show ?? sm.hidden); sb.classList.toggle('on', !sm.hidden); };
+    <div class="sm-pow"><button class="sm-item" data-a="reboot">${I.reboot}Reboot</button><button class="sm-item" data-a="off">${I.power}Shut down</button></div></div>`;
+  const toggleSM = show => { sm.hidden = !(show ?? sm.hidden); sb.classList.toggle('on', !sm.hidden); if (sm.hidden) sm.querySelectorAll('.sm-grp.open').forEach(x => x.classList.remove('open')); };
   sb.onclick = e => { e.stopPropagation(); toggleSM(); };
   sm.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.grp) { const g = b.closest('.sm-grp'), open = g.classList.contains('open'); sm.querySelectorAll('.sm-grp.open').forEach(x => x.classList.remove('open')); if (!open) g.classList.add('open'); return; }
     toggleSM(false);
+    if (b.dataset.a === 'mail') return Apps.mail();
+    if (b.dataset.a === 'about') return openPath('/system/config.ini');
+    if (b.dataset.a === 'top') { const w = Apps.terminal(); setTimeout(() => { const i = w.body.querySelector('.term-in'); if (i) { i.value = 'top'; i.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' })); } }, 50); return; }
     if (b.dataset.app) APPS.find(a => a.id === b.dataset.app).run();
     else if (b.dataset.p) Apps.files(b.dataset.p);
     else if (b.dataset.a === 'reboot') reboot();
@@ -686,30 +1019,28 @@
     ['Operator is AWAY. Guest session opened. Look, don\'t touch.', ''],
   ];
   function boot() {
-    const bootEl = $('#boot'), log = $('#boot-log'), bar = $('.boot-bar span');
+    const bootEl = $('#boot'), t = $('#scan-t'), st = $('#scan-s');
     $('#off').hidden = true; $('#desktop').hidden = true;
     WM.wins.forEach(w => w.close());
+    let timers = [];
+    const skip = () => { timers.forEach(clearTimeout); finish(); };
     if (!S.boot) return finish();
-    bootEl.hidden = false; log.innerHTML = ''; bar.style.width = '0';
-    let i = 0, t;
-    const step = () => {
-      if (i >= BOOT_LINES.length) { t = setTimeout(finish, 450); return; }
-      const [txt, st] = BOOT_LINES[i++];
-      log.insertAdjacentHTML('beforeend', `${esc(txt)}${st ? ` ... <span class="${st}">${st === 'ok' ? 'OK' : 'WARN'}</span>` : ''}\n`);
-      bar.style.width = (i / BOOT_LINES.length * 100) + '%';
-      t = setTimeout(step, 140 + Math.random() * 180);
-    };
-    const skip = () => { clearTimeout(t); finish(); };
+    bootEl.hidden = false; bootEl.className = 'scanning'; t.textContent = 'RETINA SCAN'; st.textContent = 'hold still';
+    timers = [
+      setTimeout(() => { st.textContent = 'no match in operator profile'; }, 1300),
+      setTimeout(() => { bootEl.className = 'denied'; t.textContent = 'IDENTITY UNKNOWN'; st.textContent = 'guest session · read-only'; }, 2100),
+      setTimeout(finish, 3100),
+    ];
     bootEl.onclick = skip;
     document.addEventListener('keydown', skip, { once: true });
     function finish() {
-      clearTimeout(t); document.removeEventListener('keydown', skip);
+      timers.forEach(clearTimeout); document.removeEventListener('keydown', skip);
       bootEl.hidden = true; $('#desktop').hidden = false;
       BOOTED = Date.now(); tickClock(); renderIcons();
       if (!store.get('itos.welcomed', false)) { store.set('itos.welcomed', true); setTimeout(() => openPath(HOME + '/Desktop/README.txt'), 250); }
-      setTimeout(() => toast('Guest session', 'The Operator is away. Everything is read-only.'), 600);
+      const lines = (LIVE.chat || []).flatMap(c => c.msgs.map(m => [c.who, m]));   // a cached AI line instead of a system notice
+      if (lines.length) { const [who, m] = lines[Math.floor(Math.random() * lines.length)]; setTimeout(() => toast(who, m), 600); }
     }
-    step();
   }
   function reboot() { boot(); }
   function shutdown() {

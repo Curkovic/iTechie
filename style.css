@@ -1859,3 +1859,9 @@ body.lift-shake .wrap { animation: shake 0.12s linear 25; }
 .ga-card small { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font: 400 0.68rem var(--mono); color: var(--muted); }
 .ga-card small em { font-style: normal; color: var(--yellow); }
 #game .ga-card { max-width: 420px; }
+
+/* easter egg: the logo's blinking cursor is a real link to /OS/ (replaces the .brand::after cursor; same size and spot) */
+.brand::after { display: none; }
+.egg { display: inline-block; width: 3px; height: 1.14rem; margin-left: -13px; background: var(--cyan); align-self: center; animation: crumb-blink 1.06s steps(1) infinite; }
+.egg:hover { background: var(--yellow); animation: none; }
+@media (prefers-reduced-motion: reduce) { .egg { animation: none; } }
