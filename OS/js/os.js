@@ -1048,16 +1048,95 @@
   }
   $('#dock').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) DOCK[+b.dataset.d][2](); });
   renderDock();
-  (() => {
-    const bat = $('#tray-bat'), out = !!META.power, pct = out ? 38 + hash(META.power) % 50 : 100;
-    bat.querySelector('b').textContent = pct + '%';
-    bat.querySelector('.lvl').setAttribute('width', Math.max(2, 12 * pct / 100));
-    bat.title = out ? `Grid down nearby · UPS ${pct}%` : 'Mains power · UPS 100%';
-    bat.classList.toggle('low', out);
-    bat.addEventListener('click', () => toast('Power', bat.title));
-    $('#tray-vol').addEventListener('click', () => toast('Sound', 'Muted. The Sea Organ is loud enough.'));
-    $('.tray-lang').addEventListener('click', e => { const t = e.target; t.textContent = t.textContent === 'EN' ? 'HR' : 'EN'; toast('Keyboard', t.textContent === 'HR' ? 'Hrvatski. č ć đ š ž ready.' : 'English'); });
-  })();
+  /* ---------- tray: volume, solar battery, clock — each opens a small panel ---------- */
+  const LAT = 44.12, LON = 15.23;
+  function sunTimes(date) {          // NOAA approximation, Zadar; returns local Date objects (±1–2 min)
+    const rad = Math.PI / 180, day = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+    const n = Math.ceil((day - Date.UTC(2000, 0, 1, 12)) / 864e5), Js = n - LON / 360;
+    const M = (357.5291 + 0.98560028 * Js) % 360, C = 1.9148 * Math.sin(M * rad) + 0.02 * Math.sin(2 * M * rad) + 0.0003 * Math.sin(3 * M * rad);
+    const L = (M + C + 180 + 102.9372) % 360, Jt = 2451545 + Js + 0.0053 * Math.sin(M * rad) - 0.0069 * Math.sin(2 * L * rad);
+    const dec = Math.asin(Math.sin(L * rad) * Math.sin(23.44 * rad));
+    const w = Math.acos((Math.sin(-0.833 * rad) - Math.sin(LAT * rad) * Math.sin(dec)) / (Math.cos(LAT * rad) * Math.cos(dec))) / rad;
+    const toDate = j => new Date((j - 2440587.5) * 864e5);
+    return { rise: toDate(Jt - w / 360), set: toDate(Jt + w / 360), noon: toDate(Jt) };
+  }
+  // the node's UPS is solar: it charges from sunrise to two hours after noon, then holds, and drains through the night.
+  // Real input: today's sunrise/sunset in Zadar and the city's live power-outage notice. Longer nights = lower mornings.
+  function battery(now = new Date()) {
+    const t = sunTimes(now), y = sunTimes(new Date(now.getTime() - 864e5)), nightH = (t.rise - y.set) / 36e5;
+    const low = Math.round(100 - nightH * 5), full = new Date(t.noon.getTime() + 2 * 36e5);
+    let pct, state;
+    if (now < t.rise) { pct = 100 - (100 - low) * (now - y.set) / (t.rise - y.set); state = 'on battery · night'; }
+    else if (now < full) { pct = low + (100 - low) * (now - t.rise) / (full - t.rise); state = 'charging · solar'; }
+    else if (now < t.set) { pct = 100; state = 'full · solar'; }
+    else { const tm = sunTimes(new Date(now.getTime() + 864e5)); pct = 100 - (100 - Math.round(100 - (tm.rise - t.set) / 36e5 * 5)) * (now - t.set) / (tm.rise - t.set); state = 'on battery · night'; }
+    if (META.power) { pct -= 12; state = 'grid down nearby · ' + state; }
+    return { pct: Math.max(3, Math.min(100, Math.round(pct))), state, t, low, full, nightH };
+  }
+  const hm = d => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  const tp = document.createElement('div'); tp.id = 'trayp'; tp.hidden = true; document.body.appendChild(tp);
+  let tpOwner = null;
+  const openTP = (owner, html, wire) => {
+    if (!tp.hidden && tpOwner === owner) { tp.hidden = true; tpOwner = null; return; }
+    $('#wifi').hidden = true; tp.innerHTML = html; tp.hidden = false; tpOwner = owner; wire && wire(tp);
+  };
+  document.addEventListener('pointerdown', e => { if (!tp.hidden && !e.target.closest('#trayp, #tray-vol, #tray-bat, #clock')) { tp.hidden = true; tpOwner = null; } });
+  // battery
+  const bat = $('#tray-bat');
+  const paintBat = () => {
+    const b = battery();
+    bat.querySelector('b').textContent = b.pct + '%';
+    bat.querySelector('.lvl').setAttribute('width', Math.max(1, 12 * b.pct / 100));
+    bat.title = 'UPS ' + b.pct + '% · ' + b.state;
+    bat.classList.toggle('low', b.pct < 30 || !!META.power);
+    bat.classList.toggle('chg', /charging/.test(b.state));
+    return b;
+  };
+  paintBat(); setInterval(paintBat, 60000);
+  bat.addEventListener('click', e => {
+    e.stopPropagation(); const b = paintBat();
+    openTP('bat', `<h4>POWER</h4><div class="tp-big">${b.pct}%<small>${esc(b.state)}</small></div><div class="tp-bar"><i style="width:${b.pct}%"></i></div>
+      <dl><dt>Source</dt><dd>solar panel on the roof · 48 V UPS</dd><dt>Sunrise</dt><dd>${hm(b.t.rise)}</dd><dt>Sunset</dt><dd>${hm(b.t.set)}</dd>
+      <dt>Full by</dt><dd>${hm(b.full)}</dd><dt>Last night</dt><dd>${b.nightH.toFixed(1)} h of darkness → woke at ${b.low}%</dd><dt>Grid</dt><dd>${META.power ? esc(META.power) : 'stable'}</dd></dl>
+      <p>Charge follows the real sun over Zadar. Long winter nights cost more.</p>`);
+  });
+  // volume
+  const VOLS = [[0, 'muted'], [1, 'the Riva at 3 a.m.'], [25, 'konoba background'], [50, 'Friday on Kalelarga'], [75, 'bura on the window'], [100, 'Sea Organ, high tide']];
+  const volName = v => VOLS.filter(([k]) => v >= k).pop()[1];
+  const vbtn = $('#tray-vol'), paintVol = v => { vbtn.classList.toggle('muted', v === 0); vbtn.title = 'Volume ' + v + '% · ' + volName(v); };
+  let vol = store.get('itos.vol', 35); paintVol(vol);
+  let actx = null;
+  const tick = v => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = 520 + v * 4; g.gain.value = (v / 100) * 0.08; o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.06); } catch (e) { } };
+  vbtn.addEventListener('click', e => {
+    e.stopPropagation();
+    openTP('vol', `<h4>SOUND</h4><div class="tp-vol"><button class="tp-mute">${vol ? '🔈' : '🔇'}</button><input type="range" min="0" max="100" value="${vol}"><b>${vol}</b></div>
+      <p class="tp-vn">${esc(volName(vol))}</p><dl><dt>Output</dt><dd>desk speakers (one works)</dd><dt>Playing</dt><dd>nothing · the Operator is out</dd></dl>`, p => {
+      const r = $('input', p), set = v => { vol = v; store.set('itos.vol', v); $('b', p).textContent = v; $('.tp-vn', p).textContent = volName(v); $('.tp-mute', p).textContent = v ? '🔈' : '🔇'; paintVol(v); };
+      r.addEventListener('input', () => set(+r.value));
+      r.addEventListener('change', () => tick(vol));
+      $('.tp-mute', p).addEventListener('click', () => { const v = vol ? 0 : store.get('itos.vol.last', 35); if (vol) store.set('itos.vol.last', vol); r.value = v; set(v); tick(v); });
+    });
+  });
+  // clock + date
+  $('#clock').addEventListener('click', e => {
+    e.stopPropagation();
+    const d = new Date(), t = sunTimes(d), y = d.getFullYear(), m = d.getMonth(), off = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+    const pad = n => String(n).padStart(2, '0'), has = new Set((LIVE.cal || []).filter(x => !x.x).map(x => x.d));
+    const wk = (() => { const u = new Date(Date.UTC(y, m, d.getDate())); u.setUTCDate(u.getUTCDate() + 4 - (u.getUTCDay() || 7)); return Math.ceil(((u - Date.UTC(u.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7); })();
+    let cells = '<span></span>'.repeat(off);
+    for (let i = 1; i <= days; i++) { const k = `${y}-${pad(m + 1)}-${pad(i)}`; cells += `<span class="${i === d.getDate() ? 'td' : ''}${has.has(k) ? ' ev' : ''}">${i}</span>`; }
+    const len = (t.set - t.rise) / 6e4;
+    openTP('clock', `<div class="tp-time">${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</div>
+      <p class="tp-date">${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · week ${wk}</p>
+      <div class="tp-cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<b>${x}</b>`).join('')}${cells}</div>
+      <dl><dt>Sunrise</dt><dd>${hm(t.rise)}</dd><dt>Sunset</dt><dd>${hm(t.set)}</dd><dt>Daylight</dt><dd>${Math.floor(len / 60)} h ${Math.round(len % 60)} min</dd>${META.day ? `<dt>Today</dt><dd>${esc(META.day)}</dd>` : ''}</dl>
+      <button class="tp-open">Open Calendar ›</button>`, p => {
+      const iv = setInterval(() => { if (tp.hidden || tpOwner !== 'clock') return clearInterval(iv); $('.tp-time', p).textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }, 1000);
+      $('.tp-open', p).addEventListener('click', () => { tp.hidden = true; Apps.calendar(); });
+    });
+  });
+  $('.tray-lang').addEventListener('click', e => { const t = e.target; t.textContent = t.textContent === 'EN' ? 'HR' : 'EN'; toast('Keyboard', t.textContent === 'HR' ? 'Hrvatski. č ć đ š ž ready.' : 'English'); });
 
   // right-click (or long-press) menu
   const ctx = $('#ctx');
