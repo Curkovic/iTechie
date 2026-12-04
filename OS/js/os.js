@@ -29,6 +29,8 @@
     post: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
     wifi: '<svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg>',
     game: '',
+    lock: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><rect x="9" y="12" width="7" height="6"/><path d="M10.5 12v-2a2 2 0 0 1 4 0v2"/></svg>',
+    bin: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 13h1M12 13h1M9 16h1M12 16h3"/></svg>',
     mail: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><path d="M3 7l9 6 9-6"/></svg>',
     film: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14"/><path d="M10 9l5 3-5 3z"/></svg>',
     doc: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 14h7M9 17h5M9 8h3"/></svg>',
@@ -37,6 +39,7 @@
     quiz: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>',
     trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
     star: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg>',
+    cal: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/></svg>',
     pad: '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5M15 11h.01M18 14h.01"/></svg>',
   };
 
@@ -99,10 +102,12 @@
   }
   function kindOf(name, n) {
     if (n.type === 'dir') return 'folder';
+    if (n.locked) return 'lock';
     const e = ext(name);
     if (['svg', 'png', 'jpg', 'jpeg', 'gif', 'webp'].includes(e)) return 'image';
     if (e === 'url') return 'link';
     if (e === 'game') return 'game';
+    if (['pdf', 'iso', 'zip', 'mkv', 'part', 'heic', 'mp3', 'docx'].includes(e) || name.startsWith('~$')) return 'bin';
     if (e === 'post') return 'post';
     if (e === 'exe') return 'exe';
     return 'text';
@@ -137,12 +142,13 @@
   }
 
   /* ================= TOASTS ================= */
-  function toast(title, msg) {
+  function toast(title, msg, sticky) {      // sticky: stays until its x is clicked
     const t = document.createElement('div');
-    t.className = 'toast';
-    t.innerHTML = `<b>${esc(title)}</b>${esc(msg)}`;
+    t.className = 'toast' + (sticky ? ' sticky' : '');
+    t.innerHTML = `${sticky ? '<button class="toast-x" aria-label="Dismiss">\u2715</button>' : ''}<b>${esc(title)}</b>${esc(msg)}`;
     $('#toasts').append(t);
-    setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 300); }, 3200);
+    const close = () => { t.classList.add('out'); setTimeout(() => t.remove(), 300); };
+    if (sticky) t.querySelector('.toast-x').onclick = close; else setTimeout(close, 3200);
   }
 
   /* ================= WINDOW MANAGER ================= */
@@ -246,6 +252,8 @@
     if (k === 'folder') return Apps.files(path);
     if (k === 'image') return Apps.image(path);
     if (k === 'link') return Apps.browser(n.content.trim());
+    if (k === 'lock') return toast('Permission denied', `cannot open “${baseName(path)}”: -rwx------ operator operator`);
+    if (k === 'bin') return toast('Open', `No application is installed to open “${baseName(path)}”.`);
     if (k === 'game') { try { return Apps.browser(JSON.parse(n.content).url); } catch (e) { return toast('Games', 'broken shortcut'); } }
     if (k === 'post') return Apps.pulse();
     if (k === 'exe') return Apps.exe(path);
@@ -260,7 +268,7 @@
     const win = createWindow({ title: 'Files', icon: 'folder', w: 760, h: 480 });
     let cwd = getNode(start)?.type === 'dir' ? start : HOME, hist = [cwd], hi = 0, sel = null;
     const places = [['Home', HOME], ['Desktop', HOME + '/Desktop'], ['Documents', HOME + '/Documents'], ['Space', HOME + '/Space'], ['Pictures', HOME + '/Pictures'],
-      ['Music', HOME + '/Music'], ['Downloads', HOME + '/Downloads'], ['Games', HOME + '/Games'], ['Miles', HOME + '/Miles'], ['My notes', GUEST], ['System', '/system'], ['Bookmarks', '/net'], ['Root /', '/']];
+      ['Music', HOME + '/Music'], ['Downloads', HOME + '/Downloads'], ['Games', HOME + '/Games'], ['Miles', HOME + '/Miles'], ['scripts', HOME + '/scripts'], ['My notes', GUEST], ['System', '/system'], ['Bookmarks', '/net'], ['Root /', '/']];
     win.body.innerHTML = `<div class="explorer">
       <div class="bar"><button class="btn" data-a="back" title="Back">◀</button><button class="btn" data-a="fwd" title="Forward">▶</button>
       <button class="btn" data-a="up" title="Up">▲</button><input class="path" spellcheck="false">
@@ -448,7 +456,7 @@
   Apps.terminal = () => {
     const win = createWindow({ title: 'Terminal', icon: 'term', w: 700, h: 440 });
     let cwd = HOME;
-    const history = store.get('itos.history', []);
+    const history = store.get('itos.history', null) || ['ls', 'cd ~/Documents', 'cat todo.txt', 'nano ideas.md', 'git status', 'git commit -m "fix quiz hover, again"', 'git push', 'ping itechie.eu', 'df -h', 'sudo apt upgrade', 'top', 'clear', 'exit'];
     let hp = history.length;
     win.body.innerHTML = `<div class="term"><div class="term-out"></div><div class="term-line"><span class="ps"></span>
       <input class="term-in" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Command"></div></div>`;
@@ -463,7 +471,7 @@
     const walkFiles = (p, n, fn) => listDir(n).forEach(([k, v]) => { const q = (p === '/' ? '' : p) + '/' + k; v.type === 'dir' ? walkFiles(q, v, fn) : fn(q, v); });
     const nVal = args => { const i = args.indexOf('-n'); if (i >= 0) return +args[i + 1] || 10; const m = args.find(a => /^-\d+$/.test(a)); return m ? +m.slice(1) : 10; };
     const fileArgs = args => args.filter((a, i) => !a.startsWith('-') && args[i - 1] !== '-n');
-    const readArgs = args => fileArgs(args).map(a => { const p = norm(a, cwd), n = getNode(p); if (!n) throw new Error(`${a}: no such file`); if (n.type === 'dir') throw new Error(`${a}: is a directory`); return n.content; }).join('\n');
+    const readArgs = args => fileArgs(args).map(a => { const p = norm(a, cwd), n = getNode(p); if (!n) throw new Error(`${a}: no such file`); if (n.type === 'dir') throw new Error(`${a}: is a directory`); if (n.locked) throw new Error(`${a}: Permission denied`); return n.content; }).join('\n');
     function filt(name, args, text) {
       let L = text.replace(/\n$/, '').split('\n');
       if (name === 'head') return L.slice(0, nVal(args)).join('\n');
@@ -524,7 +532,7 @@
         targets.forEach(t => {
           const p = norm(t, cwd), n = getNode(p);
           if (!n) return err(`grep: ${t}: no such file or directory`);
-          if (n.type === 'dir') { if (!flags.includes('r') && t !== '.') return err(`grep: ${t}: is a directory (use -r)`); walkFiles(p, n, (fp, fn) => { if (kindOf(fp, fn) !== 'image') scan(fp, fn, true); }); }
+          if (n.type === 'dir') { if (!flags.includes('r') && t !== '.') return err(`grep: ${t}: is a directory (use -r)`); let den = 0; walkFiles(p, n, (fp, fn) => { if (fn.locked) den++; else if (kindOf(fp, fn) !== 'image') scan(fp, fn, true); }); if (den) out.push(`<span class="t-err">grep: ${den} files: Permission denied</span>`); }
           else scan(p, n, targets.length > 1);
         });
         print(out.join('\n') || '<span class="t-dim">(no matches)</span>');
@@ -543,7 +551,7 @@
       stat: args => args.forEach(a => { const p = norm(a, cwd), n = getNode(p); if (!n) return err(`stat: ${a}: no such file`);
         print(`  File: ${esc(pretty(p))}\n  Size: ${n.type === 'dir' ? 4096 : n.content.length}\tType: ${n.type === 'dir' ? 'directory' : 'regular file'}\nAccess: ${readOnly(p) ? '(0444/-r--r--r--)  Uid: operator' : '(0644/-rw-r--r--)  Uid: guest'}\nModify: ${esc(META.updated || new Date().toString())}`); }),
       du: args => { const p = norm(args.find(a => !a.startsWith('-')) || '.', cwd), n = getNode(p); if (!n) return err('du: no such directory');
-        const size = node => node.type === 'dir' ? Object.values(node.children).reduce((a, c) => a + size(c), 4096) : node.content.length;
+        const size = node => node.type === 'dir' ? Object.values(node.children).reduce((a, c) => a + size(c), 4096) : (node.locked ? node.size || 0 : node.content.length);
         const h = b => b > 1048576 ? (b / 1048576).toFixed(1) + 'M' : b > 1024 ? Math.round(b / 1024) + 'K' : b + 'B';
         print((n.type === 'dir' ? listDir(n).map(([k, v]) => `${h(size(v)).padEnd(8)}${esc(k)}`).join('\n') + '\n' : '') + `${h(size(n)).padEnd(8)}<span class="t-acc">${esc(pretty(p))}</span>`); },
       df: () => { const os = (META.stats || []).find(x => x[0] === 'OS'); print(`Filesystem      Size     Used     Mounted on\n/dev/nvme0n1p2  ${os ? esc(os[1].split('/')[1] || '?').padEnd(9) + esc(os[1].split('/')[0] + (/[A-Z]/.test(os[1].split('/')[0]) ? '' : ' GB')).padEnd(9) : '?        ?        '}/\n<span class="t-dim">(external drive not mounted for guests)</span>`); },
@@ -569,12 +577,16 @@
       fortune: () => { const l = (LIVE.chat || []).flatMap(c => c.msgs.map(m => [c.who, m])); if (!l.length) return print('no fortunes cached.'); const [w, m] = l[Math.floor(Math.random() * l.length)]; print(`${esc(m)}\n<span class="t-dim">    — ${esc(w)}</span>`); },
       guide: () => C.cat(['~/Documents/linux_terminal_guide.txt']),
       ls: args => {
-        const all = args.includes('-a');
+        const all = args.some(a => /^-[a-z]*a/.test(a));
         const p = norm(args.find(a => !a.startsWith('-')) || '.', cwd);
         const n = getNode(p);
         if (!n) return err(`ls: ${p}: no such file or directory`);
         if (n.type !== 'dir') return print(esc(baseName(p)));
         const items = listDir(n).filter(([k]) => all || !k.startsWith('.'));
+        if (args.some(a => /^-[a-z]*l/.test(a))) {      // ls -l: permissions, owner, size
+          const sz = v => v.type === 'dir' ? 4096 : v.locked ? v.size || 0 : v.content.length;
+          return print(items.map(([k, v]) => `${v.type === 'dir' ? 'drwx------' : v.locked ? '-rwx------' : '-r--r--r--'} ${v.locked || v.type === 'dir' ? 'operator' : 'operator'} ${String(sz(v)).padStart(8)}  ${fmtName(k, v)}`).join('\n') || '<span class="t-dim">(empty)</span>');
+        }
         print(items.map(([k, v]) => fmtName(k, v)).join(cap ? '\n' : '   ') || '<span class="t-dim">(empty)</span>');
       },
       cd: args => {
@@ -590,6 +602,7 @@
           const p = norm(a, cwd), n = getNode(p);
           if (!n) return err(`cat: ${a}: no such file`);
           if (n.type === 'dir') return err(`cat: ${a}: is a directory`);
+          if (n.locked) return err(`cat: ${a}: Permission denied`);
           if (kindOf(p, n) === 'image') return print('<span class="t-dim">[binary image data — use: open ' + esc(a) + ']</span>');
           print(esc(n.content));
         });
@@ -738,7 +751,7 @@
         <div><h3>DISPLAY</h3>
           <label class="toggle">CRT scanlines <input type="checkbox" data-k="scan" ${S.scan ? 'checked' : ''}></label>
           <label class="toggle">Screen flicker <input type="checkbox" data-k="flicker" ${S.flicker ? 'checked' : ''}></label>
-          <label class="toggle">Boot animation <input type="checkbox" data-k="boot" ${S.boot ? 'checked' : ''}></label></div>
+          <label class="toggle">Login screen <input type="checkbox" data-k="boot" ${S.boot ? 'checked' : ''}></label></div>
         <div><h3>WALLPAPER</h3><div class="swatches">${WALLS.map(([k, t]) => `<button class="btn ${S.wall === k ? 'on' : ''}" data-w="${k}">${t}</button>`).join('')}</div></div>
         <div><h3>MY NOTES</h3><p class="sysinfo" style="margin-bottom:10px">Notes you write live in ~guest, in this browser only. Nothing is uploaded or tracked.</p>
           <button class="btn" data-a="clear">Clear my notes</button></div>
@@ -771,6 +784,7 @@
     { id: 'kino', name: 'Kino', icon: 'film', run: () => Apps.kino() },
     { id: 'writer', name: 'Writer', icon: 'doc', run: () => Apps.writer() },
     { id: 'relay', name: 'Relay', icon: 'chat', run: () => Apps.relay() },
+    { id: 'calendar', name: 'Calendar', icon: 'cal', run: () => Apps.calendar() },
     { id: 'stars', name: 'Stars Say', icon: 'moon', run: () => Apps.stars() },
     { id: 'sky', name: 'Night Sky', icon: 'star', run: () => Apps.browser('/sky/') },
     { id: 'quiz', name: 'Quiz', icon: 'quiz', run: () => Apps.browser('/quiz/') },
@@ -854,6 +868,44 @@
       ${sun ? `<p class="st-big">Sun in <b>${esc(sun.s)}</b>: ${esc(FLAV[sun.s] || '')}. Plan accordingly.</p>` : ''}
       ${a.map(x => `<div class="st-row"><b>${esc(x.n)}</b><span>in ${esc(x.s)} ${x.deg}°</span><p>Rules ${esc(MEAN[x.n] || 'something')}. In ${esc(x.s)}, it ${esc((FLAV[x.s] || 'does something').replace(/\.$/, ''))}.</p></div>`).join('') || '<p>The sky is not responding.</p>'}
       <p class="st-foot">Planet positions are real, computed for Zadar by the Night Sky module. The meanings are entirely made up.</p></div>`;
+    return win;
+  };
+
+  /* ---------- Calendar: Zadar events from the site's events cache ---------- */
+  Apps.calendar = () => {
+    const ev = LIVE.cal || [], win = createWindow({ title: 'Calendar', icon: 'cal', w: 820, h: 560 });
+    const pad = n => String(n).padStart(2, '0'), ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+    const today = ymd(new Date()), oneDay = ev.filter(e => !e.x), shows = ev.filter(e => e.x);
+    const on = d => oneDay.filter(e => e.d === d), running = d => shows.filter(e => e.d <= d && d <= e.e);
+    let sel = oneDay.find(e => e.d >= today)?.d || today, month = new Date(sel.slice(0, 7) + '-01T12:00');
+    if (!on(today).length && sel.slice(0, 7) !== today.slice(0, 7)) sel = today, month = new Date(today.slice(0, 7) + '-01T12:00');
+    const render = () => {
+      const y = month.getFullYear(), m = month.getMonth(), first = new Date(y, m, 1), off = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+      let cells = '';
+      for (let i = 0; i < off; i++) cells += '<span class="cl-c cl-x"></span>';
+      for (let d = 1; d <= days; d++) {
+        const k = y + '-' + pad(m + 1) + '-' + pad(d), n = on(k);
+        cells += `<button class="cl-c${k === today ? ' cl-today' : ''}${k === sel ? ' cl-sel' : ''}${k < today ? ' cl-past' : ''}" data-d="${k}"><b>${d}</b>${n.length ? `<i>${n.slice(0, 3).map(e => `<em class="${e.top ? 'top' : ''}"></em>`).join('')}${n.length > 3 ? '+' : ''}</i>` : ''}</button>`;
+      }
+      const list = on(sel), ex = running(sel), sd = new Date(sel + 'T12:00');
+      win.body.innerHTML = `<div class="cal"><section><header><button data-m="-1">‹</button><h2>${month.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</h2><button data-m="1">›</button><button data-m="0" class="cl-now">Today</button></header>
+        <div class="cl-wd">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(w => `<span>${w}</span>`).join('')}</div><div class="cl-grid">${cells}</div>
+        <p class="cl-foot">Zadar events · from the site's events cache · ${ev.length} listed</p></section>
+        <aside><h3>${sd.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</h3>
+        ${list.map(e => `<div class="cl-ev${e.top ? ' top' : ''}"><time>${esc(e.t || 'all day')}${e.te && e.te !== e.t ? '–' + esc(e.te) : ''}</time><b>${esc(e.n)}</b>${e.p ? `<small>@ ${esc(e.p)}</small>` : ''}</div>`).join('') || '<p class="cl-none">Nothing on. Good day to fix something.</p>'}
+        ${ex.length ? `<h4>Exhibitions on</h4>${ex.map(e => `<div class="cl-ev cl-exh"><b>${esc(e.n.replace(/^Exhibition \| /, ''))}</b><small>until ${esc(new Date(e.e + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }))}${e.p ? ' · ' + esc(e.p) : ''}</small></div>`).join('')}` : ''}
+        <button class="cl-web">Full calendar on the site ›</button></aside></div>`;
+    };
+    win.body.addEventListener('click', ev2 => {
+      const b = ev2.target.closest('button'); if (!b) return;
+      if (b.dataset.d) sel = b.dataset.d;
+      else if (b.dataset.m === '0') { sel = today; month = new Date(today.slice(0, 7) + '-01T12:00'); }
+      else if (b.dataset.m) month = new Date(month.getFullYear(), month.getMonth() + +b.dataset.m, 1, 12);
+      else if (b.classList.contains('cl-web')) return Apps.browser('/events/');
+      else return;
+      render();
+    });
+    render();
     return win;
   };
 
@@ -1070,7 +1122,7 @@
   const item = id => { const a = app(id); return `<button class="sm-item" data-app="${a.id}">${I[a.icon]}${a.name}</button>`; };
   const place = (t, p, ic) => `<button class="sm-item" data-p="${p}">${I[ic]}${t}</button>`;
   const GROUPS = [
-    ['Apps', 'post', ['pulse', 'kino', 'writer', 'relay', 'stars'].map(item).join('')],
+    ['Apps', 'post', ['pulse', 'kino', 'writer', 'relay', 'calendar', 'stars'].map(item).join('')],
     ['Fun', 'pad', ['games', 'quiz', 'sky'].map(item).join('')],
     ['Places', 'folder', place('Documents', HOME + '/Documents', 'folder') + place('Pictures', HOME + '/Pictures', 'image') + place('Space', HOME + '/Space', 'star') +
       place('Miles', HOME + '/Miles', 'doc') + place('My notes', GUEST, 'note') + place('Trash', HOME + '/Trash', 'trash')],
@@ -1115,28 +1167,53 @@
     [(META.crew || '?') + ' humans in orbit, tracking', 'ok'], ['Last transmission: ' + (META.tx || '...'), 'ok'], ['Starting window manager', 'ok'],
     ['Operator is AWAY. Guest session opened. Look, don\'t touch.', ''],
   ];
+  /* login: a boring display-manager screen that auto-logs in as guest. Clicking "operator" earns the retina scan (denied). */
   function boot() {
-    const bootEl = $('#boot'), t = $('#scan-t'), st = $('#scan-s');
-    $('#off').hidden = true; $('#desktop').hidden = true;
+    const lg = $('#login'), pw = $('#lg-pw'), msg = $('#lg-msg');
+    $('#off').hidden = true; $('#desktop').hidden = true; $('#boot').hidden = true;
     WM.wins.forEach(w => w.close());
     let timers = [];
-    const skip = () => { timers.forEach(clearTimeout); finish(); };
+    const clear = () => { timers.forEach(clearTimeout); timers = []; };
+    const later = (f, ms) => timers.push(setTimeout(f, ms));
     if (!S.boot) return finish();
-    bootEl.hidden = false; bootEl.className = 'scanning'; t.textContent = 'RETINA SCAN'; st.textContent = 'hold still';
-    timers = [
-      setTimeout(() => { st.textContent = 'no match in operator profile'; }, 1300),
-      setTimeout(() => { bootEl.className = 'denied'; t.textContent = 'IDENTITY UNKNOWN'; st.textContent = 'guest session · read-only'; }, 2100),
-      setTimeout(finish, 3100),
-    ];
-    bootEl.onclick = skip;
-    document.addEventListener('keydown', skip, { once: true });
+    lg.hidden = false; pw.value = ''; msg.textContent = 'Logging in\u2026'; msg.className = '';
+    const clk = () => { const d = new Date(); $('#lg-clock').textContent = d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }) + '  ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
+    clk();
+    const guest = () => {
+      clear(); lg.querySelectorAll('.lg-user').forEach(x => x.classList.toggle('on', x.dataset.u === 'guest'));
+      pw.value = ''; msg.textContent = 'Select a user or wait to log in as guest'; msg.className = '';
+      later(() => { msg.textContent = 'Logging in\u2026'; }, 2500);
+      for (let i = 1; i <= 7; i++) later(() => { pw.value = '\u2022'.repeat(i); }, 2600 + i * 260);
+      later(() => { msg.textContent = 'Welcome'; msg.className = 'ok'; }, 5000);
+      later(finish, 6000);
+    };
+    lg.onclick = e => {
+      const u = e.target.closest('.lg-user'); if (!u) return;
+      if (u.dataset.u === 'guest') { clear(); finish(); }
+      else operator();
+    };
+    function operator() {       // the old retina scan, now an easter egg inside the easter egg
+      clear(); lg.hidden = true;
+      const bootEl = $('#boot'), t = $('#scan-t'), st = $('#scan-s');
+      bootEl.hidden = false; bootEl.className = 'scanning'; t.textContent = 'RETINA SCAN'; st.textContent = 'operator account · hold still';
+      later(() => { st.textContent = 'no match in operator profile'; }, 1300);
+      later(() => { bootEl.className = 'denied'; t.textContent = 'IDENTITY UNKNOWN'; st.textContent = 'nice try'; }, 2100);
+      later(() => { bootEl.hidden = true; lg.hidden = false; guest(); }, 3300);
+    }
+    guest();
     function finish() {
-      timers.forEach(clearTimeout); document.removeEventListener('keydown', skip);
-      bootEl.hidden = true; $('#desktop').hidden = false;
+      clear(); lg.hidden = true; $('#boot').hidden = true; $('#desktop').hidden = false;
       BOOTED = Date.now(); tickClock(); renderIcons();
       if (!store.get('itos.welcomed', false)) { store.set('itos.welcomed', true); setTimeout(() => openPath(HOME + '/Desktop/README.txt'), 250); }
+      setTimeout(() => { try { Apps.writer().minimize(); Apps.files(HOME + '/Downloads').minimize(); } catch (e) { } }, 120);   // the owner's last session, still open
+      clearInterval(window.__nag); window.__nag = setInterval(() => {
+        if (document.hidden || Math.random() < 0.4) return;
+        const N = [['Software Updater', `${12 + Math.floor(Math.random() * 30)} updates are available. Remind me later.`], ['Backup', 'Last backup: 3 days ago. Plug in the backup drive.'], ['UPS', 'Self-test passed.'],
+          ['Downloads', 'movie.mkv.part: download paused (network changed).'], ['Relay', 'Miles is typing… Miles went offline.'], ['Calendar', 'Reminder: renew the domain (in 26 days).'], ['Disk', 'Downloads folder is using 4.1 GB.']];
+        const [t, m] = N[Math.floor(Math.random() * N.length)]; toast(t, m);
+      }, 95000);
       const lines = (LIVE.chat || []).flatMap(c => c.msgs.map(m => [c.who, m]));   // a cached AI line instead of a system notice
-      if (lines.length) { const [who, m] = lines[Math.floor(Math.random() * lines.length)]; setTimeout(() => toast(who, m), 600); }
+      if (lines.length) { const [who, m] = lines[Math.floor(Math.random() * lines.length)]; setTimeout(() => toast(who, m, true), 600); }
     }
   }
   function reboot() { boot(); }

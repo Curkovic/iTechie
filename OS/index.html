@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ITECHIE//OS — the Operator's terminal</title>
   <meta name="description" content="The Operator's survival computer in Zadar. Guest session, read-only: look through his files, logs and live data.">
-  <link rel="stylesheet" href="css/style.css?v=a8d81d1e">
+  <link rel="stylesheet" href="css/style.css?v=5ab2608a">
 </head>
 <body>
   <!-- Boot screen -->
@@ -16,6 +16,19 @@
       <div class="scan-s" id="scan-s">hold still</div>
     </div>
     <div class="boot-hint">click or press any key to skip</div>
+  </div>
+
+  <!-- Login: plain on purpose; the weird starts after it -->
+  <div id="login" hidden>
+    <div class="lg-top"><span id="lg-host">itechie</span><span id="lg-clock"></span></div>
+    <div class="lg-box">
+      <div class="lg-users">
+        <button class="lg-user" data-u="operator" type="button"><span class="lg-av">O</span><b>operator</b><small>&#128274; locked</small></button>
+        <button class="lg-user on" data-u="guest" type="button"><span class="lg-av">G</span><b>guest</b><small>no password</small></button>
+      </div>
+      <div class="lg-pass"><input id="lg-pw" type="password" readonly tabindex="-1" aria-label="Password"><span id="lg-msg">Logging in&hellip;</span></div>
+    </div>
+    <div class="lg-foot">itechie 24.04 LTS &middot; tty7</div>
   </div>
 
   <!-- Small-screen notice -->
@@ -57,8 +70,8 @@
   <div class="scanlines" aria-hidden="true"></div>
   <div class="vignette" aria-hidden="true"></div>
 
-  <script src="js/fs.js?v=b118268b"></script>
-  <script src="js/live.js?v=6037a065"></script>
-  <script src="js/os.js?v=00438b3e"></script>
+  <script src="js/fs.js?v=1e28052f"></script>
+  <script src="js/live.js?v=47e966d9"></script>
+  <script src="js/os.js?v=d4474bd3"></script>
 </body>
 </html>

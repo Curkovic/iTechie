@@ -73,9 +73,26 @@ NEVER trust the cache. bump the version.`),
           'Screenshot 2026-11-28 at 23.41.svg': f(skyline(77, '#0d1014', '#16212b', '#fcee0a')),
           'homepage_old_backup': d({ 'index_v5.txt': f('the old homepage, before the obsession block and the column.\nkeep it. never look at it again.') }),
           'New Folder': d({}),
+          'passwords.txt': f('nice try.\nuse a password manager. like a normal person.\n\n(this file is a reminder to myself. it has been here since 2023.)'),
+          '~$aft_column_notes.docx': f('LOCK FILE: owned by operator. Writer did not close cleanly.'),
+          'Untitled-1.png': f(skyline(5, '#0d1014', '#1f4a66', '#ff003c')),
+          'Shortcut to Shortcut to Files.url': f('/'),
           'New Folder (2)': d({ 'empty_on_purpose.txt': f('it is not empty. now it is.') }),
         }),
         Documents: d({
+          'taxes_2025': d({ 'DO_THIS_BEFORE_MARCH.txt': f('receipts are in the shoebox.\nwhich shoebox: the other one.'), 'receipts_scan_01.pdf': f('%PDF'), 'receipts_scan_02.pdf': f('%PDF') }),
+          'recipes': d({ 'peka.txt': f(`PEKA (for 4, or 2 hungry people)
+- lamb or veal, potatoes, onions, rosemary, olive oil, salt
+- under the bell, embers on top, 2 hours
+- do not lift the lid every 10 minutes. you know who you are.`), 'fritule_mum.txt': f('ask again. the version I wrote down is wrong.') }),
+          'manuals': d({ 'router_manual_v3.pdf': f('%PDF'), 'ups_quickstart.pdf': f('%PDF'), 'generator_DO_NOT_RUN_INDOORS.pdf': f('%PDF') }),
+          'ideas.md': f(`# ideas
+- a page that tells you if tonight is good for stargazing  (done: /sky/)
+- a quiz for every topic                                    (24. too many?)
+- an OS. nobody will find it.                               (you found it)
+- weather for the Sea Organ: loud / quiet / concert
+- bura alert as a push notification
+- learn rust (2024, 2025, 2026...)`),
           'notes_to_self.txt': f(`- the Sea Organ is louder before bura. listen.
 - 4 L of water per person per day is the minimum. plan 5 if you cook.
 - keep one radio that does not need the grid
@@ -152,6 +169,12 @@ ZADAR
         Pictures: d({
           'zadar_night.svg': f(skyline(11, '#060a1a', '#5a2140', '#00f0ff')),
           'riva_dusk.svg': f(skyline(29, '#1b1640', '#ff8a3d', '#fcee0a')),
+          Screenshots: d({
+            'Screenshot 2026-11-02 at 01.12.svg': f(skyline(91, '#0d1014', '#16212b', '#00f0ff')),
+            'Screenshot 2026-11-02 at 01.13.svg': f(skyline(92, '#0d1014', '#16212b', '#00f0ff')),
+            'Screenshot 2026-11-19 at 22.07.svg': f(skyline(93, '#0d1014', '#1b1640', '#fcee0a')),
+            'Screenshot 2026-11-30 at 03.58.svg': f(skyline(94, '#0d1014', '#3a0010', '#ff003c')),
+          }),
           Vacation: d({   // the images from /memo/ (AI-generated), shown straight from the site
             'IMG_0412_corgi_vs_seagull.jpeg': f('/memo/1ca.jpeg'),
             'IMG_0418_beach_nap_DO_NOT_POST.jpeg': f('/memo/3ca.jpeg'),
@@ -174,7 +197,16 @@ the train home took 11 hours. worth it.`),
   05  seagulls arguing over a sardine                     02:31
   06  generator hum, power cut, 3 Dec                     17:40`),
         }),
-        Downloads: d({}),
+        Downloads: d({
+          'ubuntu-24.04.1-desktop-amd64.iso': f('ISO'),
+          'setup (1).exe': f('installer for something I no longer remember'),
+          'setup (2).exe': f('the same installer. downloaded again.'),
+          'movie.mkv.part': f('PART'),
+          'IMG_2041.HEIC': f('HEIC'),
+          'archive_old_site.zip': f('ZIP'),
+          'song_draft_final_FINAL.mp3': f('MP3'),
+          'wallpaper_4k (2).jpg': f('/memo/4ca.jpeg'),
+        }),
         Miles: d({
           'style_rules.txt': f(`MILES — HOUSE RULES (do not show to the Operator)
 1. one sentence the humans skipped, read slowly
