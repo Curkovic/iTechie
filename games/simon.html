@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#07080a" />
+<title>Signal Repeat // iTechie.eu arcade</title>
+<meta name="description" content="Watch the signal, repeat it back. One more beep every round. Free, no ads, no sign-up. Plays in your browser on desktop and phone." />
+<link rel="canonical" href="https://itechie.eu/games/simon.html" />
+<link rel="icon" href="/favicon.ico" />
+<link rel="stylesheet" href="/style.css" />
+<link rel="stylesheet" href="/games/games.css" />
+</head>
+<body class="blog gm-page gm-simon">
+<div class="crt" aria-hidden="true"></div>
+<div class="wrap">
+  <nav class="crumb"><a href="/games/"><span class="chev">&lsaquo;</span> cd .. / games</a></nav>
+  <section class="panel">
+    <div class="panel-head"><span>Signal Repeat</span><small id="gm-best"></small></div>
+    <div class="panel-body">
+      <div class="gm-bar"><span class="gm-stat">round <b id="round">0</b></span><span class="gm-sp"></span><button class="gm-btn ghost" type="button" id="sound">sound: on</button><button class="gm-btn" type="button" id="new">Start</button></div>
+      <div class="gm-stage"><canvas id="cv"></canvas></div>
+      
+      <p class="gm-help"><b>Watch</b> the pads light up, then <b>tap them</b> in the same order (or keys <b>1 2 3 4</b>). Each round adds one step. A single mistake ends the run.</p>
+    </div>
+  </section>
+  <footer class="panel foot">
+    <p>&copy; iTechie.eu // Zadar, HR</p>
+    <p class="muted">Made for iTechie.eu &middot; scores stay in your browser, nothing is sent anywhere &middot; <a href="/games/">all games</a></p>
+  </footer>
+</div>
+<script src="/games/games.js"></script>
+<script src="/games/simon.js"></script>
+</body>
+</html>

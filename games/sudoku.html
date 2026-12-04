@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#07080a" />
+<title>Sudoku // iTechie.eu arcade</title>
+<meta name="description" content="Fresh puzzles every time, each with exactly one solution. Four difficulty levels. Free, no ads, no sign-up. Plays in your browser on desktop and phone." />
+<link rel="canonical" href="https://itechie.eu/games/sudoku.html" />
+<link rel="icon" href="/favicon.ico" />
+<link rel="stylesheet" href="/style.css" />
+<link rel="stylesheet" href="/games/games.css" />
+<style>
+.sd-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+.sd-pad { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; width: min(100%, 480px); }
+.sd-pad button { aspect-ratio: 1; font: 700 1.1rem var(--mono); color: var(--cyan); background: var(--panel); border: 1px solid var(--line-strong); cursor: pointer; touch-action: manipulation; }
+.sd-pad button:hover { background: var(--panel-2); color: var(--bright); }
+.sd-pad button.dn { opacity: .3; }
+</style>
+</head>
+<body class="blog gm-page gm-sudoku">
+<div class="crt" aria-hidden="true"></div>
+<div class="wrap">
+  <nav class="crumb"><a href="/games/"><span class="chev">&lsaquo;</span> cd .. / games</a></nav>
+  <section class="panel">
+    <div class="panel-head"><span>Sudoku</span><small id="gm-best"></small></div>
+    <div class="panel-body">
+      <div class="gm-bar"><select class="gm-sel" id="lvl"><option value="easy">easy</option><option value="medium">medium</option><option value="hard">hard</option><option value="expert">expert</option></select><span class="gm-stat">time <b id="time">0:00</b></span><span class="gm-stat">mistakes <b id="mistakes">0</b></span><span class="gm-sp"></span><button class="gm-btn ghost" type="button" id="notes">notes: off</button><button class="gm-btn" type="button" id="new">New puzzle</button></div>
+      <div class="gm-stage"><div class="sd-wrap"><canvas id="cv"></canvas><div class="sd-pad" id="sdpad"></div></div></div>
+      
+      <p class="gm-help"><b>Tap a square</b>, then a number (or type 1&ndash;9). <b>Notes</b> mode writes small pencil marks. Wrong numbers turn red and count as mistakes. <b>0 / Backspace</b> clears.</p>
+    </div>
+  </section>
+  <footer class="panel foot">
+    <p>&copy; iTechie.eu // Zadar, HR</p>
+    <p class="muted">Made for iTechie.eu &middot; scores stay in your browser, nothing is sent anywhere &middot; <a href="/games/">all games</a></p>
+  </footer>
+</div>
+<script src="/games/games.js"></script>
+<script src="/games/sudoku.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#07080a" />
+<title>Memory Grid // iTechie.eu arcade</title>
+<meta name="description" content="Flip two cards at a time and find every matching pair in as few moves as you can. Free, no ads, no sign-up. Plays in your browser on desktop and phone." />
+<link rel="canonical" href="https://itechie.eu/games/memory.html" />
+<link rel="icon" href="/favicon.ico" />
+<link rel="stylesheet" href="/style.css" />
+<link rel="stylesheet" href="/games/games.css" />
+<style>
+.mm-board { display: grid; gap: 8px; width: min(100%, 560px); }
+.mm-card { position: relative; aspect-ratio: 1; border: 0; padding: 0; background: none; cursor: pointer; perspective: 600px; }
+.mm-in { position: absolute; inset: 0; transition: transform .35s; transform-style: preserve-3d; }
+.mm-card.up .mm-in, .mm-card.done .mm-in { transform: rotateY(180deg); }
+.mm-f, .mm-b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: 1px solid var(--line-strong); }
+.mm-b { background: repeating-linear-gradient(45deg, #0f161d 0 6px, #121c25 6px 12px); }
+.mm-b::after { content: ""; width: 26%; aspect-ratio: 1; border: 1px solid rgba(0,240,255,.5); transform: rotate(45deg); }
+.mm-f { transform: rotateY(180deg); background: #070a0e; }
+.mm-f svg { width: 62%; height: 62%; }
+.mm-card.done .mm-f { border-color: var(--green); box-shadow: inset 0 0 0 1px rgba(0,255,102,.35); }
+</style>
+</head>
+<body class="blog gm-page gm-memory">
+<div class="crt" aria-hidden="true"></div>
+<div class="wrap">
+  <nav class="crumb"><a href="/games/"><span class="chev">&lsaquo;</span> cd .. / games</a></nav>
+  <section class="panel">
+    <div class="panel-head"><span>Memory Grid</span><small id="gm-best"></small></div>
+    <div class="panel-body">
+      <div class="gm-bar"><select class="gm-sel" id="size"><option value="16">16 cards</option><option value="24">24 cards</option><option value="36">36 cards</option></select><span class="gm-stat">moves <b id="moves">0</b></span><span class="gm-stat">pairs <b id="pairs">0</b></span><span class="gm-stat">time <b id="time">0:00</b></span><span class="gm-sp"></span><button class="gm-btn" type="button" id="new">New game</button></div>
+      <div class="gm-stage"><div id="board" class="mm-board"></div></div>
+      
+      <p class="gm-help"><b>Tap a card</b> to flip it, then a second one. A match stays open, a miss flips back. Best score is the fewest moves for each size.</p>
+    </div>
+  </section>
+  <footer class="panel foot">
+    <p>&copy; iTechie.eu // Zadar, HR</p>
+    <p class="muted">Made for iTechie.eu &middot; scores stay in your browser, nothing is sent anywhere &middot; <a href="/games/">all games</a></p>
+  </footer>
+</div>
+<script src="/games/games.js"></script>
+<script src="/games/memory.js"></script>
+</body>
+</html>

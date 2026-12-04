@@ -1,6 +1,5 @@
-/* NEON//OS — default virtual filesystem.
-   Edit this file to change what ships in the OS. User changes are saved in
-   the browser (localStorage) on top of it; Settings → "Reset filesystem" restores this. */
+/* ITECHIE//OS — the Operator's static files. Live files (status, logs, news...) come from js/live.js,
+   which the os_live cron regenerates from cached site data and merges on top of this tree. */
 (() => {
   // Small seeded RNG so generated images look the same every load
   const rng = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -29,114 +28,95 @@
     return s;
   }
 
-  const portrait = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
-<rect width="400" height="400" fill="#0b0b14"/>
-<g stroke="#00f0ff" stroke-width="2" fill="none" opacity=".9">
-<circle cx="200" cy="170" r="80"/><path d="M90 380c10-90 60-130 110-130s100 40 110 130"/>
-<path d="M150 160h30M220 160h30" stroke="#ff003c" stroke-width="5"/>
-<path d="M120 170h-30v-40M280 170h30v-40M200 90v-40" opacity=".5"/>
-<path d="M245 205l30 20h40" stroke="#fcee0a"/><circle cx="318" cy="225" r="5" fill="#fcee0a"/></g>
-<text x="20" y="34" font-family="monospace" font-size="14" fill="#fcee0a">ID://RUNNER-0x7F</text>
-<text x="20" y="390" font-family="monospace" font-size="11" fill="#6c7b88">NEURAL SCAN · 98.2% MATCH</text></svg>`;
-
   const f = content => ({ type: 'file', content });
   const d = children => ({ type: 'dir', children });
 
   window.DEFAULT_FS = d({
     home: d({
-      runner: d({
+      operator: d({
         Desktop: d({
-          'README.txt': f(`NEON//OS — QUICK START
-======================
+          'README.txt': f(`IF YOU ARE READING THIS
+=======================
 
-Welcome to the grid, runner.
+You are on the Operator's terminal. He is away, out on the Riva,
+checking the water or asleep. Guest session, read-only: look around,
+touch nothing.
 
-  • Double-click icons to open them (single tap on touch screens).
-  • Drag windows by the title bar, resize from the bottom-right corner.
-  • Double-click a title bar to maximize.
-  • Everything you create is saved in this browser.
+This machine keeps Zadar's survival data up to date:
+  STATUS.txt          what is going on right now
+  Documents/          journal, survival notes, city and world logs
+  Space/              launches, people in orbit, asteroid watch
+  /system             the node itself
 
 APPS
-  FILES      browse the filesystem, make files and folders
-  TERMINAL   type 'help' for commands
-  NETWALKER  browse the NightNet (bookmarks are in the bar)
-  NOTEPAD    edit any text file, Ctrl+S to save
+  FILES       browse everything (double-click to open)
+  TERMINAL    type 'help'  (try: status, threat, neofetch)
+  WEB         the iTechie site, inside this machine
+  NIGHT SKY   what is above Zadar right now
+  ARCADE      for when the power is out and the battery is not
 
-Check mission.txt if you want something to do.`),
-          'mission.txt': f(`>> ENCRYPTED MESSAGE // SENDER: [FIXER]
-
-Job's simple. Helix Dynamics is hiding something on their
-internal page. Their ICE keeps everyone out.
-
-1. Get an icebreaker from the Dark Bazaar  (darkbazaar.void)
-2. Run it from your Downloads folder
-3. Read what falls out, then check helix-dynamics.corp/internal
-
-Don't get flatlined.`),
+Data on this machine refreshes about every half hour.`),
+          'survival_kit.url': f('/kit.html'),
         }),
         Documents: d({
-          'notes.txt': f(`- buy coffee (real, not synth)
-- fix the left optic, it keeps flickering blue
-- pay the clinic before they repossess my arm
-- learn more terminal commands`),
-          'contacts.db': f(`NAME            HANDLE        NODE              STATUS
---------------------------------------------------------
-Rook            @rook         fixer.relay.07    ONLINE
-Dr. Ilse Vane   @vane         chromeclinic.med  ONLINE
-Nomad Kai       @kai          [unlisted]        OFFLINE
-Echo            @echo         darkbazaar.void   ???`),
-          Logs: d({
-            'run_0412.log': f(`[23:02] entered sector 4, rain heavy
-[23:17] contact made, package swapped
-[23:40] trace detected, dropped off grid
-[00:05] safe.`),
-            'run_0419.log': f(`[01:12] netrunning session started
-[01:13] ICE: black, class 3. aborted.
-[01:14] note to self: need a better icebreaker`),
-          }),
+          'notes_to_self.txt': f(`- the Sea Organ is louder before bura. listen.
+- 4 L of water per person per day is the minimum. plan 5 if you cook.
+- keep one radio that does not need the grid
+- canned figs last longer than you think
+- never trust a forecast that says "light breeze" in December
+- back up the node. then back up the backup.`),
+          'contacts.txt': f(`EMERGENCY (HR)
+  112   all emergencies
+  192   police
+  193   fire
+  194   ambulance
+  195   sea rescue (MRCC Rijeka)
+
+ZADAR
+  power outages   check STATUS.txt (HEP notices)
+  water notices   check STATUS.txt (Vodovod)`),
         }),
         Pictures: d({
-          'night_city.svg': f(skyline(7, '#2a0a3a', '#ff2a6d', '#00f0ff')),
-          'docks_dawn.svg': f(skyline(42, '#06122a', '#00a3b0', '#ff003c')),
-          'id_scan.svg': f(portrait),
+          'zadar_night.svg': f(skyline(11, '#060a1a', '#5a2140', '#00f0ff')),
+          'riva_dusk.svg': f(skyline(29, '#1b1640', '#ff8a3d', '#fcee0a')),
         }),
         Music: d({
-          'playlist.txt': f(`NIGHT DRIVE MIX
-  01  Chrome Rain — Static Hearts
-  02  Lower Docks — Neon Choir
-  03  Overclocked — VOLTA
-  04  Flatline Lullaby — Ghost Signal
-  05  Last Train to Sector 9 — The Ice Breakers`),
+          'bunker_playlist.txt': f(`OFFLINE PLAYLIST (everything here works without internet)
+  01  Sea Organ, recorded on the Riva, bura day          41:12
+  02  Sea Organ, same spot, flat calm                     38:05
+  03  rain on the roof, Poluotok                          60:00
+  04  ferry horn, Jazine to Ugljan, 06:00                 00:09
+  05  seagulls arguing over a sardine                     02:31
+  06  generator hum, power cut, 3 Dec                     17:40`),
         }),
-        Downloads: d({
-          'readme_first.txt': f(`Downloads from NetWalker land here.
-Files ending in .exe can be run by double-clicking them.`),
-        }),
+        Downloads: d({}),
       }),
     }),
     system: d({
-      'kernel.log': f(`[0.000000] NEON kernel 7.7.2-neural #1 SMP PREEMPT
-[0.004211] CPU: Synapse-X 16 cores @ 9.2GHz
-[0.112983] neural-link: interface detected on bus 0x7F
-[0.553004] ice-fw: firewall loaded, 128 rules
-[1.002710] netd: connected to NightNet relay
-[1.204551] wm: compositor online`),
-      'config.ini': f(`[system]
-hostname = neon
-user     = runner
-shell    = /bin/nsh
+      'config.ini': f(`[node]
+hostname = itechie
+location = Zadar, Croatia
+coords   = 44.12N 15.23E
+owner    = operator
+session  = guest (read-only)
 
-[net]
-relay    = nightnet.relay.7f
-ice      = active
-proxy    = none`),
-      'diag.exe': f(`binary: system diagnostics (requires root)`),
+[refresh]
+site     = hourly
+this_os  = every 30 minutes, from cached data`),
+      'diag.exe': f('binary: node diagnostics (operator only)'),
     }),
     net: d({
-      'netsearch.url': f('netsearch.nc'),
-      'nightnet_news.url': f('nightnet.news'),
-      'helix.url': f('helix-dynamics.corp'),
-      'chrome_clinic.url': f('chromeclinic.med'),
+      'itechie_home.url': f('/'),
+      'news.url': f('/news/'),
+      'events.url': f('/events/'),
+      'weather.url': f('/weather/'),
+      'city_hall.url': f('/city/'),
+      'night_sky.url': f('/sky/'),
+      'launches.url': f('/launches/'),
+      'rogue_ai_column.url': f('/rogue/'),
+      'incidents.url': f('/incidents/'),
+      'quiz.url': f('/quiz/'),
+      'arcade.url': f('/games/'),
     }),
   });
 })();

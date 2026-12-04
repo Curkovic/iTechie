@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#07080a" />
+<title>Pong // iTechie.eu arcade</title>
+<meta name="description" content="The original: first to seven against a computer that gets sharper as you score. Free, no ads, no sign-up. Plays in your browser on desktop and phone." />
+<link rel="canonical" href="https://itechie.eu/games/pong.html" />
+<link rel="icon" href="/favicon.ico" />
+<link rel="stylesheet" href="/style.css" />
+<link rel="stylesheet" href="/games/games.css" />
+</head>
+<body class="blog gm-page gm-pong">
+<div class="crt" aria-hidden="true"></div>
+<div class="wrap">
+  <nav class="crumb"><a href="/games/"><span class="chev">&lsaquo;</span> cd .. / games</a></nav>
+  <section class="panel">
+    <div class="panel-head"><span>Pong</span><small id="gm-best"></small></div>
+    <div class="panel-body">
+      <div class="gm-bar"><span class="gm-stat">you <b id="you">0</b></span><span class="gm-stat">cpu <b id="cpu">0</b></span><span class="gm-sp"></span><select class="gm-sel" id="lvl"><option value="1">normal</option><option value="2">hard</option><option value="0">easy</option></select><button class="gm-btn" type="button" id="new">Start</button></div>
+      <div class="gm-stage"><canvas id="cv"></canvas></div>
+      
+      <p class="gm-help"><b>Mouse / finger</b> or <b>&uarr; &darr; / W S</b> moves your paddle on the left. First to 7 wins. The ball speeds up on every hit.</p>
+    </div>
+  </section>
+  <footer class="panel foot">
+    <p>&copy; iTechie.eu // Zadar, HR</p>
+    <p class="muted">Made for iTechie.eu &middot; scores stay in your browser, nothing is sent anywhere &middot; <a href="/games/">all games</a></p>
+  </footer>
+</div>
+<script src="/games/games.js"></script>
+<script src="/games/pong.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#07080a" />
+<title>Block Drop // iTechie.eu arcade</title>
+<meta name="description" content="Falling blocks: complete full rows to clear them before the stack hits the top. Free, no ads, no sign-up. Plays in your browser on desktop and phone." />
+<link rel="canonical" href="https://itechie.eu/games/blocks.html" />
+<link rel="icon" href="/favicon.ico" />
+<link rel="stylesheet" href="/style.css" />
+<link rel="stylesheet" href="/games/games.css" />
+</head>
+<body class="blog gm-page gm-blocks">
+<div class="crt" aria-hidden="true"></div>
+<div class="wrap">
+  <nav class="crumb"><a href="/games/"><span class="chev">&lsaquo;</span> cd .. / games</a></nav>
+  <section class="panel">
+    <div class="panel-head"><span>Block Drop</span><small id="gm-best"></small></div>
+    <div class="panel-body">
+      <div class="gm-bar"><span class="gm-stat">score <b id="score">0</b></span><span class="gm-stat">lines <b id="lines">0</b></span><span class="gm-stat">level <b id="level">1</b></span><span class="gm-sp"></span><button class="gm-btn" type="button" id="new">Start</button></div>
+      <div class="gm-stage"><canvas id="cv"></canvas></div>
+      <div class="gm-pad" id="pad"><button data-k="ArrowLeft">&larr;</button><button data-k="ArrowUp">&#10227;</button><button data-k="ArrowDown">&darr;</button><button data-k="ArrowRight">&rarr;</button><button data-k=" ">&#10515;</button></div>
+      <p class="gm-help"><b>&larr; &rarr;</b> move &middot; <b>&uarr;</b> or <b>X</b> rotate &middot; <b>&darr;</b> soft drop &middot; <b>Space</b> hard drop &middot; <b>P</b> pause. On touch: buttons below, or tap to rotate and swipe.</p>
+    </div>
+  </section>
+  <footer class="panel foot">
+    <p>&copy; iTechie.eu // Zadar, HR</p>
+    <p class="muted">Made for iTechie.eu &middot; scores stay in your browser, nothing is sent anywhere &middot; <a href="/games/">all games</a></p>
+  </footer>
+</div>
+<script src="/games/games.js"></script>
+<script src="/games/blocks.js"></script>
+</body>
+</html>

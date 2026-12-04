@@ -1847,3 +1847,15 @@ body.lift-shake .wrap { animation: shake 0.12s linear 25; }
 .ob-label-mid { padding: 0 0 4px; white-space: nowrap; }
 @media (max-width: 700px) { .ob-label-top { display: flex; } }
 .ob-label-top, .ob-label-mid, .ob-label { display: none !important; }   /* no "Today's obsession" label at all */
+
+/* ---------- arcade card (games hub + homepage Game of the Day) ---------- */
+.ga-card { display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); color: var(--text); text-decoration: none; transition: border-color .15s, transform .15s; }
+.ga-card:hover { border-color: var(--cyan); color: var(--text); transform: translateY(-2px); }
+.ga-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--line); background: #05070a; }
+.ga-card span { display: block; padding: 10px 12px 12px; }
+.ga-card b { display: block; font: 700 1rem var(--head-font); letter-spacing: 0.06em; color: var(--bright); text-transform: uppercase; }
+.ga-card:hover b { color: var(--cyan); }
+.ga-card i { display: block; margin-top: 4px; font: 500 0.92rem/1.35 "Rajdhani", sans-serif; font-style: normal; color: var(--text); }
+.ga-card small { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font: 400 0.68rem var(--mono); color: var(--muted); }
+.ga-card small em { font-style: normal; color: var(--yellow); }
+#game .ga-card { max-width: 420px; }

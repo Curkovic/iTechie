@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#07080a" />
+<title>Lights Out // iTechie.eu arcade</title>
+<meta name="description" content="Every switch flips its neighbours too. Turn the whole grid dark. Free, no ads, no sign-up. Plays in your browser on desktop and phone." />
+<link rel="canonical" href="https://itechie.eu/games/lights.html" />
+<link rel="icon" href="/favicon.ico" />
+<link rel="stylesheet" href="/style.css" />
+<link rel="stylesheet" href="/games/games.css" />
+</head>
+<body class="blog gm-page gm-lights">
+<div class="crt" aria-hidden="true"></div>
+<div class="wrap">
+  <nav class="crumb"><a href="/games/"><span class="chev">&lsaquo;</span> cd .. / games</a></nav>
+  <section class="panel">
+    <div class="panel-head"><span>Lights Out</span><small id="gm-best"></small></div>
+    <div class="panel-body">
+      <div class="gm-bar"><select class="gm-sel" id="size"><option value="5">5&times;5</option><option value="4">4&times;4</option><option value="6">6&times;6</option></select><span class="gm-stat">moves <b id="moves">0</b></span><span class="gm-stat">par <b id="par">?</b></span><span class="gm-sp"></span><button class="gm-btn ghost" type="button" id="hint">Hint</button><button class="gm-btn" type="button" id="new">New puzzle</button></div>
+      <div class="gm-stage"><canvas id="cv"></canvas></div>
+      
+      <p class="gm-help"><b>Tap a light</b> to toggle it and the four next to it. Switch them all off. Every puzzle is guaranteed solvable; <b>par</b> is the fewest moves that does it. <b>Hint</b> shows one switch from that solution.</p>
+    </div>
+  </section>
+  <footer class="panel foot">
+    <p>&copy; iTechie.eu // Zadar, HR</p>
+    <p class="muted">Made for iTechie.eu &middot; scores stay in your browser, nothing is sent anywhere &middot; <a href="/games/">all games</a></p>
+  </footer>
+</div>
+<script src="/games/games.js"></script>
+<script src="/games/lights.js"></script>
+</body>
+</html>

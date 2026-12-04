@@ -1,0 +1,40 @@
+/* iTechie arcade — shared styles for /games/ (hub + every game page). Loaded after /style.css. */
+.gm-page .wrap { width: min(1160px, calc(100% - 24px)); }
+.gm-page .panel-head small b { color: var(--yellow); font-weight: 400; }
+
+/* ---------- hub ---------- */
+.ga-lead { margin: 0 0 4px; font: 400 0.8rem var(--mono); color: var(--muted); }
+.ga-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.ga-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.ga-tags button { font: 600 0.8rem "Rajdhani", sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cyan); background: transparent; border: 1px solid var(--line-strong); padding: 4px 12px; cursor: pointer; }
+.ga-tags button.on, .ga-tags button:hover { color: var(--bg); background: var(--cyan); }
+
+/* ---------- game page ---------- */
+.gm-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 14px; font: 400 0.78rem var(--mono); color: var(--muted); }
+.gm-bar .gm-stat b { color: var(--bright); font-weight: 500; }
+.gm-bar .gm-sp { flex: 1; }
+.gm-btn { font: 700 0.85rem "Rajdhani", sans-serif; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bg); background: var(--cyan); border: 0; padding: 8px 16px; min-height: 38px; cursor: pointer;
+  clip-path: polygon(0 0, 92% 0, 100% 30%, 100% 100%, 8% 100%, 0 70%); }
+.gm-btn:hover { background: var(--bright); color: var(--bg); }
+.gm-btn.ghost { background: transparent; color: var(--cyan); outline: 1px solid var(--line-strong); outline-offset: -1px; clip-path: none; }
+.gm-btn.ghost:hover, .gm-btn.ghost.on { background: var(--cyan); color: var(--bg); }
+.gm-sel { font: 400 0.78rem var(--mono); color: var(--text); background: var(--bg); border: 1px solid var(--line-strong); padding: 7px 8px; min-height: 38px; }
+.gm-stage { position: relative; display: flex; justify-content: center; align-items: flex-start; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.gm-stage canvas { display: block; max-width: 100%; height: auto; background: #04060a; border: 1px solid var(--line-strong); }
+.gm-help { margin: 14px 0 0; font: 400 0.74rem/1.6 var(--mono); color: var(--muted); }
+.gm-help b { color: var(--text); font-weight: 400; }
+.gm-over { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 20px; text-align: center; background: rgba(4, 6, 10, 0.86); z-index: 5; }
+.gm-over.on { display: flex; }
+.gm-over h2 { margin: 0; font: 900 clamp(1.3rem, 4vw, 2rem) var(--head-font); letter-spacing: 0.08em; color: var(--cyan); text-transform: uppercase; }
+.gm-over p { margin: 0; max-width: 40ch; font: 400 0.82rem/1.5 var(--mono); color: var(--text); }
+.gm-over p.gm-new { color: var(--yellow); }
+.gm-pad { display: none; gap: 8px; justify-content: center; margin-top: 12px; }
+.gm-pad button { width: 58px; height: 52px; font: 700 1.2rem var(--mono); color: var(--cyan); background: var(--panel); border: 1px solid var(--line-strong); touch-action: manipulation; }
+.gm-pad button:active { background: var(--cyan); color: var(--bg); }
+@media (pointer: coarse) { .gm-pad { display: flex; flex-wrap: wrap; } }
+@media (max-width: 560px) {
+  .ga-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ga-card span { padding: 8px 9px 10px; }
+  .ga-card b { font-size: 0.82rem; }
+  .ga-card i { display: none; }
+}
