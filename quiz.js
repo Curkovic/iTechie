@@ -14,6 +14,8 @@
   var data = [];
   try { data = JSON.parse(document.getElementById("quiz-data").textContent || "[]"); } catch (e) { data = []; }
   data = data.filter(function (x) { return x && x.q && Array.isArray(x.a) && x.a.length >= 2 && typeof x.c === "number" && x.a[x.c] != null; });
+  var POOL = data.length;   // bigger pools: every play draws 10 random questions
+  if (data.length > 10) { for (var s = data.length - 1; s > 0; s--) { var r = Math.floor(Math.random() * (s + 1)); var tmp = data[s]; data[s] = data[r]; data[r] = tmp; } data = data.slice(0, 10); }
 
   var ICONS = {
     space: '<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-20 12 12)"/>',
@@ -88,7 +90,7 @@
       var back = el("a", "qz-btn ghost", "Back to iTechie"); back.href = "/#quiz"; card.appendChild(back);
       stage.innerHTML = ""; stage.appendChild(card); onKey(null); return;
     }
-    card.appendChild(el("p", "qz-meta", data.length + " questions · about " + Math.max(1, Math.round(data.length * 0.3)) + " minutes"));
+    card.appendChild(el("p", "qz-meta", data.length + " questions" + (POOL > data.length ? " (drawn from " + POOL + ", new set every time)" : "") + " · about " + Math.max(1, Math.round(data.length * 0.3)) + " minutes"));
     var go = el("button", "qz-btn", "Start"); go.type = "button";
     go.addEventListener("click", function () { state.started = true; ask(); });
     card.appendChild(go);

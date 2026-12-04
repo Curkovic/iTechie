@@ -1,0 +1,48 @@
+<!doctype html>
+<!--
+  Quiz page. New quiz = copy this file as the next number, fill in the
+  4 quiz-* meta tags and the questions. Icons: space, telescope, biology,
+  nutrition, survival, tech, ai, internet, globe, history, body, animals,
+  film, weather, croatia, sea (anything else = generic icon).
+  Question: {"q": "question", "a": ["4 answers"], "c": index of the correct answer (0-3), "e": "short explanation"}
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#07080a" />
+<meta name="quiz-title" content="Computers &amp; Video Games Quiz" />
+<meta name="quiz-topic" content="Gaming" />
+<meta name="quiz-icon" content="bulb" />
+<meta name="quiz-description" content="Arcades, consoles and the machines that started it all." />
+<title>Computers &amp; Video Games Quiz // iTechie.eu</title>
+<meta name="description" content="Arcades, consoles and the machines that started it all. 10 questions." />
+<link rel="icon" href="/favicon.ico" />
+<link rel="stylesheet" href="/style.css" />
+<link rel="stylesheet" href="/quiz.css" />
+</head>
+<body class="quiz-page">
+<div class="crt" aria-hidden="true"></div>
+<div class="qz" id="quiz-app">
+  <noscript><p class="qz-meta">This quiz needs JavaScript. <a href="/">Back to iTechie.eu</a></p></noscript>
+</div>
+<script id="quiz-data" type="application/json">
+[
+ {"q": "In which year did Atari release the arcade game Pong?", "a": ["1972", "1990", "1962", "1982"], "c": 0, "e": "Its success helped launch the video game industry."},
+ {"q": "Pac-Man was created in which country?", "a": ["Japan", "South Korea", "United Kingdom", "USA"], "c": 0, "e": "Released by Namco in 1980."},
+ {"q": "What was Mario called in his first appearance, in Donkey Kong (1981)?", "a": ["Mr. Video", "Luigi", "Jumpman", "Plumber Pete"], "c": 2, "e": "He got the name Mario soon after."},
+ {"q": "Tetris was invented in…", "a": ["USA", "Japan", "Finland", "The Soviet Union"], "c": 3, "e": "Alexey Pajitnov wrote it in Moscow in 1984."},
+ {"q": "Who co-founded Apple with Steve Jobs and designed the Apple I computer?", "a": ["Steve Wozniak", "Linus Torvalds", "Bill Gates", "Paul Allen"], "c": 0, "e": "Apple was founded in 1976."},
+ {"q": "In 1947, a moth found inside the Harvard Mark II computer was taped into the logbook as the first real case of a…", "a": ["Virus", "Glitch", "Crash", "Bug"], "c": 3, "e": "Grace Hopper's team kept the page. The word 'bug' itself was older."},
+ {"q": "Which is the best-selling video game of all time?", "a": ["Minecraft", "Pac-Man", "Tetris (1984 original)", "Pong"], "c": 0, "e": "It has sold well over 300 million copies."},
+ {"q": "How much data did a standard 3.5-inch high-density floppy disk hold?", "a": ["1.44 MB", "144 MB", "14.4 KB", "1.44 GB"], "c": 0, "e": "That's less than a single phone photo today."},
+ {"q": "Which 1989 Nintendo handheld came bundled with Tetris in many countries?", "a": ["Game Gear", "Game Boy", "Nintendo DS", "Switch"], "c": 1, "e": "Over 118 million Game Boy and Game Boy Color units were sold."},
+ {"q": "Moore's law predicted that the number of transistors on a chip would…", "a": ["Double about every two years", "Grow by one each year", "Halve every year", "Stay the same"], "c": 0, "e": "Named after Intel co-founder Gordon Moore."},
+ {"q": "Which company made Sonic the Hedgehog?", "a": ["Sony", "Nintendo", "Sega", "Atari"], "c": 2, "e": "Sonic debuted in 1991 as Sega's answer to Mario."},
+ {"q": "In 2014, diggers in the New Mexico desert dug up buried cartridges of which famous Atari flop?", "a": ["Pong", "Asteroids", "Space Invaders", "E.T. the Extra-Terrestrial"], "c": 3, "e": "The 1983 game was so disliked that unsold copies were dumped in a landfill."}
+]
+</script>
+<script src="/quiz.js"></script>
+</body>
+</html>

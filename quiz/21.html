@@ -1,0 +1,67 @@
+<!doctype html>
+<!--
+  Quiz page. New quiz = copy this file as the next number, fill in the
+  4 quiz-* meta tags and the questions. Icons: space, telescope, biology,
+  nutrition, survival, tech, ai, internet, globe, history, body, animals,
+  film, weather, croatia, sea (anything else = generic icon).
+  Question: {"q": "question", "a": ["4 answers"], "c": index of the correct answer (0-3), "e": "short explanation"}
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#07080a" />
+<meta name="quiz-title" content="Modern Physics Quiz" />
+<meta name="quiz-topic" content="Physics" />
+<meta name="quiz-icon" content="space" />
+<meta name="quiz-description" content="Black holes, quantum weirdness and the physics that runs the universe." />
+<title>Modern Physics Quiz // iTechie.eu</title>
+<meta name="description" content="Black holes, quantum weirdness and the physics that runs the universe. 10 questions." />
+<link rel="icon" href="/favicon.ico" />
+<link rel="stylesheet" href="/style.css" />
+<link rel="stylesheet" href="/quiz.css" />
+</head>
+<body class="quiz-page">
+<div class="crt" aria-hidden="true"></div>
+<div class="qz" id="quiz-app">
+  <noscript><p class="qz-meta">This quiz needs JavaScript. <a href="/">Back to iTechie.eu</a></p></noscript>
+</div>
+<script id="quiz-data" type="application/json">
+[
+ {"q": "What is the primary reason a black hole's event horizon is considered a point of no return?", "a": ["Gravity becomes infinitely strong at the horizon.", "Escape velocity reaches the speed of light.", "Time completely stops inside the horizon.", "The black hole emits radiation that prevents escape."], "c": 1, "e": "At the horizon the escape velocity equals the speed of light, and nothing can travel faster. In relativity terms, inside it every path, even light's, leads inward."},
+ {"q": "What happens when two particles become quantum entangled?", "a": ["They exchange information faster than light.", "Measuring one reveals correlated properties of the other, even at great distances.", "They become physically connected by an invisible energy field.", "They lose their individual quantum properties permanently."], "c": 1, "e": "Their measurement results are correlated no matter how far apart they are, but no usable information travels between them, so nothing breaks the speed of light."},
+ {"q": "What does E = mc² say?", "a": ["Mass and energy are equivalent", "Matter can travel at the speed of light", "Light has no energy", "Energy equals mass times acceleration"], "c": 0, "e": "A small amount of mass corresponds to a huge amount of energy, because c² is enormous."},
+ {"q": "Roughly how fast does light travel in a vacuum?", "a": ["About 300 km per second", "About 300,000 km per second", "About 30,000 km per second", "About 3,000 km per second"], "c": 1, "e": "Exactly 299,792,458 metres per second."},
+ {"q": "Heisenberg's uncertainty principle says you cannot know both of these precisely at the same time:", "a": ["Mass and charge", "Position and momentum", "Colour and size", "Temperature and pressure"], "c": 1, "e": "The more precisely one is known, the less precisely the other can be."},
+ {"q": "What was Schrödinger's cat thought experiment meant to show?", "a": ["That only conscious beings can observe", "How radioactive decay heats a box", "How strange quantum superposition would be for everyday objects", "That cats survive radiation"], "c": 2, "e": "Schrödinger proposed it in 1935 to show how odd it is to apply superposition to big, everyday things."},
+ {"q": "What is a photon?", "a": ["A particle of light", "A heavy subatomic particle", "A unit of temperature", "A type of atom"], "c": 0, "e": "Light comes in packets of energy called photons."},
+ {"q": "Albert Einstein's 1921 Nobel Prize was awarded mainly for explaining…", "a": ["General relativity", "E = mc²", "Black holes", "The photoelectric effect"], "c": 3, "e": "His explanation that light comes in quanta, not relativity, won him the prize."},
+ {"q": "What is quantum tunnelling?", "a": ["Electrons orbiting in perfect circles", "A particle crossing a barrier it classically could not get over", "Light bending around a planet", "A tunnel dug by particle accelerators"], "c": 1, "e": "It makes nuclear fusion in the Sun possible and is used in some electronics."},
+ {"q": "Which force holds protons and neutrons together in an atomic nucleus?", "a": ["The strong nuclear force", "Gravity", "Magnetism", "Friction"], "c": 0, "e": "It is the strongest of the four fundamental forces, but works only over tiny distances."},
+ {"q": "In which year was the Higgs boson discovered at CERN?", "a": ["2005", "1998", "2012", "2019"], "c": 2, "e": "Announced on 4 July 2012 by the ATLAS and CMS experiments at the Large Hadron Collider."},
+ {"q": "The Higgs field is linked to which property of particles?", "a": ["Their colour", "Their mass", "Their temperature", "Their age"], "c": 1, "e": "Particles that interact with the Higgs field acquire mass."},
+ {"q": "What is antimatter?", "a": ["Matter with no mass at all", "Matter frozen at absolute zero", "Particles with the same mass as normal matter but opposite charge", "Another name for dark matter"], "c": 2, "e": "When matter and antimatter meet, they annihilate into energy."},
+ {"q": "According to special relativity, a clock moving very fast relative to you…", "a": ["Ticks faster than yours", "Stops completely", "Runs backwards", "Ticks slower than yours"], "c": 3, "e": "This is time dilation, and it has been measured with atomic clocks on planes."},
+ {"q": "Why must GPS satellites correct their clocks for relativity?", "a": ["Radio waves slow down in space", "They orbit faster than light", "Their clocks tick at a slightly different rate than clocks on the ground", "The Sun's light confuses them"], "c": 2, "e": "Without the correction, GPS positions would drift by kilometres every day."},
+ {"q": "What is a neutron star?", "a": ["A newborn star", "The collapsed core of a massive star, made mostly of neutrons", "A star made of antimatter", "A planet without an atmosphere"], "c": 1, "e": "A teaspoon of neutron-star material would weigh billions of tonnes on Earth."},
+ {"q": "How do scientists know dark matter exists?", "a": ["From samples collected on Earth", "From its gravitational pull on galaxies and light", "From radio signals it sends", "From the light it glows with"], "c": 1, "e": "Galaxies spin as if they contain far more mass than we can see."},
+ {"q": "Roughly how much of the universe's energy is dark energy?", "a": ["About 5%", "About 27%", "About 68%", "About 95%"], "c": 2, "e": "Ordinary matter is only about 5%; dark matter about 27%."},
+ {"q": "What is the cosmic microwave background?", "a": ["Light from the first black holes", "The glow of the Milky Way", "Leftover light from about 380,000 years after the Big Bang", "Radiation leaking from microwave ovens"], "c": 2, "e": "It is the oldest light we can observe."},
+ {"q": "About how old is the universe?", "a": ["100 billion years", "4.6 billion years", "1.4 billion years", "13.8 billion years"], "c": 3, "e": "4.6 billion years is the age of the Solar System."},
+ {"q": "Hawking radiation suggests that black holes…", "a": ["Shine brightly like stars", "Grow forever", "Slowly lose mass and can eventually evaporate", "Turn into white dwarfs"], "c": 2, "e": "For any real black hole the process is far too slow to have been observed."},
+ {"q": "The first image of a black hole's shadow, published in 2019, showed the black hole in which galaxy?", "a": ["M87", "The Triangulum Galaxy", "The Large Magellanic Cloud", "Andromeda"], "c": 0, "e": "The Event Horizon Telescope imaged it; the Milky Way's own black hole followed in 2022."},
+ {"q": "In which year did LIGO first detect gravitational waves directly?", "a": ["2015", "2021", "1916", "1999"], "c": 0, "e": "The waves came from two black holes merging; Einstein had predicted them in 1916."},
+ {"q": "A qubit in a quantum computer can be…", "a": ["In a superposition of 0 and 1", "Only 1", "Only 0", "Exactly 2"], "c": 0, "e": "That is what lets quantum computers explore many possibilities at once for some problems."},
+ {"q": "The Pauli exclusion principle says two electrons in an atom cannot…", "a": ["Exist at the same time", "Share exactly the same quantum state", "Have the same charge", "Be near a proton"], "c": 1, "e": "It is why electrons fill shells, and why chemistry works the way it does."},
+ {"q": "Planck's constant links a photon's energy to its…", "a": ["Temperature", "Mass", "Colour name", "Frequency"], "c": 3, "e": "E = hf: higher frequency light carries more energy per photon."},
+ {"q": "Which of these particles has no electric charge?", "a": ["The electron", "The positron", "The proton", "The neutron"], "c": 3, "e": "Neutrons are neutral, hence the name."},
+ {"q": "What is a positron?", "a": ["The antimatter partner of the electron", "A neutron without mass", "A particle of light", "A heavy proton"], "c": 0, "e": "It has the electron's mass but a positive charge; PET scans use them."},
+ {"q": "In the double-slit experiment, electrons fired one at a time…", "a": ["Always form exactly two stripes", "Bounce back from the slits", "Turn into photons", "Still build up an interference pattern"], "c": 3, "e": "Each electron behaves like a wave passing through both slits, a core puzzle of quantum mechanics."},
+ {"q": "Absolute zero, the lowest possible temperature, is…", "a": ["−273.15 °C", "0 °C", "−100 °C", "−459.67 °C"], "c": 0, "e": "That is 0 kelvin; −459.67 is the value in °F, not °C."},
+ {"q": "Whose 1929 observations showed that distant galaxies are moving away from us?", "a": ["Albert Einstein", "Isaac Newton", "Edwin Hubble", "Galileo Galilei"], "c": 2, "e": "It was key evidence that the universe is expanding."}
+]
+</script>
+<script src="/quiz.js"></script>
+</body>
+</html>

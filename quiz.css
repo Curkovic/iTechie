@@ -83,3 +83,7 @@ body.quiz-page { margin: 0; overflow-x: hidden; }
   .qz-stage { justify-content: flex-start; padding-top: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .qz-opt { transition: none; } }
+
+/* link buttons (Random quiz): keep dark text on hover, the site-wide a:hover yellow made it unreadable */
+a.qz-btn:hover { color: var(--bg); }
+a.qz-btn.ghost:hover { color: var(--bright); }

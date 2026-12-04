@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark" />
+<title>Zadar Night Sky, live star map // iTechie.eu</title>
+<meta name="description" content="Live view of the sky above Zadar: stars, constellations, the Moon and planets exactly where they are right now, and when they rise and set." />
+<link rel="canonical" href="https://itechie.eu/sky/" />
+<link rel="icon" href="/favicon.ico" />
+<link rel="stylesheet" href="/style.css?v=1796389852" />
+<style>
+.sk-page .wrap { padding-bottom: 0; }
+.sk-stage { position: relative; width: 100%; margin: 14px 0 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.sk-stage canvas { display: block; width: 100%; cursor: grab; }
+.sk-stage.drag canvas { cursor: grabbing; }
+.sk-title { padding: 6px 10px; background: rgba(7, 8, 10, 0.55); position: absolute; left: max(16px, calc((100% - 1200px) / 2 + 16px)); top: 14px; margin: 0; pointer-events: none; font: 700 0.8rem var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--cyan); }
+.sk-title small { display: block; margin-top: 4px; font-weight: 400; letter-spacing: 0.04em; text-transform: none; color: var(--muted); font-size: 0.68rem; }
+.sk-face { position: absolute; right: max(16px, calc((100% - 1200px) / 2 + 16px)); top: 12px; display: flex; gap: 4px; }
+.sk-face button { font: 700 0.7rem var(--mono); width: 32px; height: 30px; color: var(--cyan); background: rgba(7, 8, 10, 0.7); border: 1px solid var(--line-strong); cursor: pointer; }
+.sk-face button.on, .sk-face button:hover { color: var(--bg); background: var(--cyan); }
+.sk-tip { position: absolute; pointer-events: none; background: var(--bg); border: 1px solid var(--line-strong); padding: 6px 9px; font: 400 0.72rem var(--mono); color: var(--bright); white-space: nowrap; display: none; z-index: 2; }
+.sk-tip small { display: block; color: var(--muted); font-size: 0.66rem; }
+.sk-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 14px 0 18px; font: 400 0.72rem var(--mono); color: var(--muted); }
+.sk-ctl input[type=range] { flex: 1 1 200px; accent-color: var(--cyan); }
+.sk-time { color: var(--bright); min-width: 13ch; }
+.sk-btn { font: 700 0.72rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--bg); background: var(--cyan); border: 0; padding: 7px 12px; cursor: pointer; }
+.sk-btn:hover { background: var(--bright); }
+.sk-btn.ghost { background: transparent; color: var(--cyan); outline: 1px solid var(--line-strong); outline-offset: -1px; }
+.sk-btn.ghost:hover { background: var(--panel-2); color: var(--bright); }
+.sk-ctl label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.sk-ctl input[type=checkbox] { accent-color: var(--cyan); }
+.sk-info { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px 28px; }
+.sk-state { margin: 0 0 12px; font: 400 0.8rem var(--mono); color: var(--bright); }
+.sk-state small { display: block; margin-top: 4px; color: var(--muted); font-size: 0.7rem; }
+.sk-list { list-style: none; margin: 0; padding: 0; }
+.sk-list li { display: grid; grid-template-columns: 14px 1fr; gap: 0 9px; padding: 8px 0; border-bottom: 1px solid var(--line); font: 400 0.74rem var(--mono); color: var(--text); }
+.sk-list li:last-child { border-bottom: 0; }
+.sk-list i { width: 10px; height: 10px; border-radius: 50%; margin-top: 3px; }
+.sk-list b { color: var(--bright); font-weight: 700; }
+.sk-list small { display: block; color: var(--muted); font-size: 0.68rem; margin-top: 2px; }
+.sk-list li.down { opacity: 0.55; }
+.sk-how { margin: 0; font: 400 0.72rem var(--mono); color: var(--muted); line-height: 1.7; }
+.sk-how b { color: var(--text); font-weight: 400; }
+@media (max-width: 760px) { .sk-info { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="blog sk-page">
+<div class="crt" aria-hidden="true"></div>
+<div class="wrap">
+  <nav class="crumb"><a href="/"><span class="chev">&lsaquo;</span> cd .. / return_to_root</a></nav>
+</div>
+<div class="sk-stage" id="sk-stage">
+  <canvas id="sk-c" aria-label="View of the sky above Zadar"></canvas>
+  <p class="sk-title">Zadar Night Sky<small id="sk-sub">live &middot; 44.1&deg;N 15.2&deg;E</small></p>
+  <div class="sk-face" id="sk-face"><button type="button" data-a="0">N</button><button type="button" data-a="90">E</button><button type="button" data-a="180">S</button><button type="button" data-a="270">W</button></div>
+  <div class="sk-tip" id="sk-tip"></div>
+</div>
+<div class="wrap">
+  <div class="sk-ctl">
+    <button class="sk-btn" id="sk-now" type="button">Now</button>
+    <input type="range" id="sk-t" min="0" max="1440" step="10" value="0" aria-label="Time ahead" />
+    <span class="sk-time" id="sk-time"></span>
+    <label><input type="checkbox" id="sk-lines" checked /> constellations</label>
+    <label><input type="checkbox" id="sk-names" checked /> names</label>
+    <button class="sk-btn ghost" id="sk-mode" type="button">all-sky view</button>
+  </div>
+  <section class="panel">
+    <div class="panel-body sk-info">
+      <div>
+        <p class="sk-state" id="sk-state"></p>
+        <ul class="sk-list" id="sk-list"></ul>
+      </div>
+      <p class="sk-how" id="sk-how"></p>
+    </div>
+  </section>
+  <footer class="panel foot">
+    <p>&copy; iTechie.eu // Zadar, HR</p>
+    <p class="muted">Sun, Moon and planets from NASA JPL's DE421 ephemeris via Skyfield, updated hourly &middot; stars and constellation lines from the Hipparcos catalogue via d3-celestial (BSD licence) &middot; positions computed for Zadar, including atmospheric refraction &middot; <a href="/">cd ~</a></p>
+  </footer>
+</div>
+<script src="/script.js?v=1796389852"></script>
+<script>
+(function () {
+  "use strict";
+  var B = {"t0":1796389200,"step":3600,"lat":44.1194,"lon":15.2314,"b":[{"n":"Sun","ra":[250.509,250.5539,250.5988,250.6439,250.6892,250.7346,250.7801,250.8257,250.8714,250.9172,250.963,251.0088,251.0545,251.1002,251.1459,251.1914,251.2367,251.282,251.3271,251.3721,251.4171,251.4619,251.5068,251.5517,251.5966,251.6416,251.6866,251.7318],"dec":[-22.2291,-22.2346,-22.24,-22.2455,-22.2508,-22.2562,-22.2616,-22.267,-22.2724,-22.2779,-22.2833,-22.2889,-22.2944,-22.3,-22.3056,-22.3112,-22.3168,-22.3223,-22.3279,-22.3334,-22.3389,-22.3443,-22.3496,-22.3549,-22.3602,-22.3654,-22.3705,-22.3756]},{"n":"Moon","ra":[197.523,198.0193,198.559,199.1387,199.7524,200.392,201.0483,201.7108,202.3691,203.0126,203.632,204.219,204.7674,205.2734,205.7359,206.1564,206.5395,206.8923,207.2243,207.5461,207.8697,208.2065,208.5674,208.9614,209.3953,209.8732,210.3964,210.9632],"dec":[-12.9778,-13.1589,-13.3398,-13.5229,-13.7105,-13.9045,-14.1065,-14.3174,-14.5376,-14.7671,-15.0048,-15.2494,-15.4989,-15.7506,-16.0017,-16.2491,-16.4897,-16.7208,-16.9401,-17.1459,-17.3374,-17.5149,-17.6794,-17.8327,-17.9774,-18.1166,-18.2537,-18.3919],"ill":[0.187,0.184,0.18,0.176,0.173,0.169,0.165,0.16,0.156,0.152,0.149,0.145,0.142,0.139,0.136,0.134,0.131,0.129,0.128,0.126,0.124,0.122,0.12,0.118,0.116,0.114,0.111,0.108]},{"n":"Mercury","ra":[234.8779,234.9404,235.003,235.0658,235.1287,235.1917,235.2549,235.3181,235.3814,235.4448,235.5082,235.5715,235.6349,235.6982,235.7615,235.8247,235.8878,235.9508,236.0138,236.0768,236.1398,236.2027,236.2657,236.3288,236.3919,236.4551,236.5185,236.582],"dec":[-18.3591,-18.3781,-18.3971,-18.416,-18.435,-18.4539,-18.4728,-18.4918,-18.5107,-18.5297,-18.5487,-18.5677,-18.5867,-18.6057,-18.6247,-18.6436,-18.6626,-18.6816,-18.7005,-18.7193,-18.7381,-18.7569,-18.7756,-18.7943,-18.813,-18.8316,-18.8501,-18.8687],"mag":[-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7,-0.7]},{"n":"Venus","ra":[208.3462,208.3731,208.4003,208.4278,208.4556,208.4836,208.5118,208.54,208.5683,208.5966,208.6247,208.6527,208.6805,208.7081,208.7354,208.7625,208.7894,208.8162,208.8428,208.8694,208.8961,208.9229,208.9498,208.9769,209.0043,209.032,209.06,209.0883],"dec":[-9.6188,-9.6235,-9.6282,-9.633,-9.6378,-9.6427,-9.6476,-9.6526,-9.6576,-9.6627,-9.6679,-9.6731,-9.6784,-9.6836,-9.6889,-9.6943,-9.6996,-9.7049,-9.7101,-9.7154,-9.7206,-9.7258,-9.731,-9.7361,-9.7413,-9.7464,-9.7516,-9.7568],"mag":[-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9,-4.9]},{"n":"Mars","ra":[155.672,155.6866,155.7012,155.7159,155.7306,155.7453,155.7599,155.7745,155.789,155.8033,155.8175,155.8316,155.8456,155.8595,155.8733,155.8871,155.9009,155.9146,155.9284,155.9422,155.9561,155.9701,155.9842,155.9984,156.0127,156.0271,156.0415,156.0559],"dec":[12.7093,12.705,12.7008,12.6966,12.6924,12.6883,12.6841,12.68,12.6759,12.6719,12.6678,12.6637,12.6597,12.6556,12.6515,12.6474,12.6432,12.6391,12.6349,12.6307,12.6265,12.6223,12.6181,12.6139,12.6098,12.6056,12.6015,12.5974],"mag":[0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4,0.4]},{"n":"Jupiter","ra":[149.0413,149.0426,149.0438,149.0451,149.0463,149.0475,149.0488,149.0499,149.0511,149.0522,149.0533,149.0544,149.0555,149.0565,149.0575,149.0585,149.0595,149.0605,149.0615,149.0625,149.0635,149.0646,149.0656,149.0667,149.0678,149.0689,149.07,149.0711],"dec":[13.4398,13.4395,13.4393,13.4391,13.4389,13.4386,13.4384,13.4382,13.438,13.4378,13.4377,13.4375,13.4373,13.4371,13.4369,13.4367,13.4365,13.4363,13.4361,13.4359,13.4356,13.4354,13.4352,13.435,13.4348,13.4346,13.4344,13.4342],"mag":[-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2,-2.2]},{"n":"Saturn","ra":[7.9839,7.9834,7.9828,7.9823,7.9817,7.9812,7.9806,7.9801,7.9795,7.979,7.9785,7.978,7.9775,7.977,7.9766,7.9762,7.9757,7.9753,7.9749,7.9745,7.9741,7.9736,7.9732,7.9728,7.9723,7.9719,7.9714,7.9709],"dec":[0.6466,0.6465,0.6465,0.6465,0.6465,0.6464,0.6464,0.6464,0.6463,0.6463,0.6463,0.6463,0.6462,0.6462,0.6462,0.6462,0.6462,0.6462,0.6461,0.6461,0.6461,0.6461,0.6461,0.6461,0.6461,0.6461,0.6461,0.6461],"mag":[0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6,0.6]},{"n":"Uranus","ra":[60.9139,60.9121,60.9103,60.9085,60.9066,60.9048,60.903,60.9012,60.8993,60.8975,60.8957,60.8939,60.892,60.8902,60.8884,60.8866,60.8848,60.883,60.8812,60.8794,60.8776,60.8759,60.8741,60.8723,60.8705,60.8687,60.8669,60.8651],"dec":[20.5977,20.5974,20.5971,20.5968,20.5964,20.5961,20.5958,20.5955,20.5952,20.5948,20.5945,20.5942,20.5939,20.5935,20.5932,20.5929,20.5925,20.5922,20.5919,20.5915,20.5912,20.5909,20.5905,20.5902,20.5899,20.5896,20.5893,20.589],"mag":[5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6,5.6]},{"n":"Neptune","ra":[1.7048,1.7046,1.7044,1.7042,1.704,1.7038,1.7035,1.7033,1.7031,1.7029,1.7028,1.7026,1.7024,1.7022,1.702,1.7019,1.7017,1.7015,1.7014,1.7012,1.7011,1.7009,1.7007,1.7005,1.7004,1.7002,1.7,1.6998],"dec":[-0.7832,-0.7832,-0.7833,-0.7833,-0.7834,-0.7834,-0.7835,-0.7835,-0.7836,-0.7836,-0.7837,-0.7837,-0.7838,-0.7838,-0.7839,-0.7839,-0.784,-0.784,-0.7841,-0.7841,-0.7842,-0.7842,-0.7843,-0.7843,-0.7843,-0.7844,-0.7844,-0.7845],"mag":[7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7,7.7]}]};
+  var D = Math.PI / 180, LAT = B.lat, LON = B.lon, sinL = Math.sin(LAT * D), cosL = Math.cos(LAT * D);
+  var COL = { Sun: "#ffe066", Moon: "#e9eef2", Mercury: "#b9b9b9", Venus: "#fff4c8", Mars: "#ff6a4d", Jupiter: "#ffd9a0", Saturn: "#e8d28a", Uranus: "#9fe8e8", Neptune: "#7da2ff" };
+  var DIRS = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
+  var HOW = {
+    view: "<b>You are standing in Zadar looking at the horizon.</b> Drag sideways (or swipe) to turn around, or jump with N, E, S, W. Tap anything to name it, and drag the time slider to see later tonight.<br />Try it on a clear evening: stand on the Riva, open this page, face the same way as the view and hold your phone up. What you see on screen is what is in front of you.",
+    dome: "<b>The circle is the whole sky:</b> its edge is the horizon, the centre is straight above you. Hold it up over your head facing south: north is at the top and east on the left, like any star chart. Tap anything to name it."
+  };
+
+  /* ---- astronomy: J2000 RA/Dec -> altitude/azimuth above Zadar at time ms ---- */
+  function frame(ms) {                       // precession (IAU 1976, Meeus 21) + mean sidereal time (Meeus 12.4)
+    var J = ms / 86400000 + 2440587.5, T = (J - 2451545) / 36525;
+    var z1 = (2306.2181 * T + 0.30188 * T * T + 0.017998 * T * T * T) / 3600 * D;
+    var z = (2306.2181 * T + 1.09468 * T * T + 0.018203 * T * T * T) / 3600 * D;
+    var th = (2004.3109 * T - 0.42665 * T * T - 0.041833 * T * T * T) / 3600 * D;
+    var gmst = 280.46061837 + 360.98564736629 * (J - 2451545) + 0.000387933 * T * T - T * T * T / 38710000;
+    return { z1: z1, z: z, ct: Math.cos(th), st: Math.sin(th), lst: ((gmst + LON) % 360 + 360) % 360 * D };
+  }
+  function altaz(ra, dec, F) {               // [apparent alt (with refraction), azimuth from north via east, true alt], degrees
+    var a0 = ra * D + F.z1, cd = Math.cos(dec * D), sd = Math.sin(dec * D);
+    var A = cd * Math.sin(a0), Bv = F.ct * cd * Math.cos(a0) - F.st * sd, C = F.st * cd * Math.cos(a0) + F.ct * sd;
+    var a = Math.atan2(A, Bv) + F.z, d = Math.asin(Math.max(-1, Math.min(1, C)));
+    var H = F.lst - a, sdd = Math.sin(d), cdd = Math.cos(d), cH = Math.cos(H);
+    var alt = Math.asin(sinL * sdd + cosL * cdd * cH) / D;
+    var az = (Math.atan2(-Math.sin(H) * cdd, cosL * sdd - sinL * cdd * cH) / D + 360) % 360;
+    var app = alt > -1.5 ? alt + 1.02 / Math.tan((alt + 10.3 / (alt + 5.11)) * D) / 60 : alt;   // Saemundsson refraction
+    return [app, az, alt];
+  }
+  function body(b, ms) {                     // interpolate hourly J2000 samples
+    var f = (ms / 1000 - B.t0) / B.step, i = Math.max(0, Math.min(b.ra.length - 2, Math.floor(f))), k = f - i;
+    var dra = b.ra[i + 1] - b.ra[i]; if (dra > 180) dra -= 360; if (dra < -180) dra += 360;
+    var lin = function (arr) { return arr ? arr[i] + (arr[i + 1] - arr[i]) * k : null; };
+    return { ra: (b.ra[i] + dra * k + 360) % 360, dec: lin(b.dec), ill: lin(b.ill), mag: lin(b.mag) };
+  }
+  window.SKY = { altaz: function (ra, dec, ms) { return altaz(ra, dec, frame(ms)); }, body: function (n, ms) { var b = B.b.filter(function (x) { return x.n === n; })[0]; var p = body(b, ms); return altaz(p.ra, p.dec, frame(ms)); } };
+
+  /* ---- helpers ---- */
+  var ZG = { timeZone: "Europe/Zagreb", hour: "2-digit", minute: "2-digit", hour12: false };
+  function hm(ms) { return new Date(ms).toLocaleTimeString("en-GB", ZG); }
+  function day(ms) { return new Date(ms).toLocaleDateString("en-GB", { timeZone: "Europe/Zagreb", weekday: "short", day: "numeric", month: "short" }); }
+  function dir(az) { return DIRS[Math.round(az / 22.5) % 16]; }
+  function starCol(bv) { return bv < 0 ? "#aac4ff" : bv < 0.3 ? "#cad8ff" : bv < 0.6 ? "#f8f7ff" : bv < 1.0 ? "#fff2d8" : bv < 1.4 ? "#ffd9a8" : "#ffbe7a"; }
+  function bodyAlt(b, ms) { var p = body(b, ms); return altaz(p.ra, p.dec, frame(ms))[0]; }
+  function next(b, ms, up, lim) {            // next time the body rises (up=true) or sets, within 24 h, 5-min steps
+    var prev = bodyAlt(b, ms) > lim;
+    for (var m = 5; m <= 1440; m += 5) {
+      var t = ms + m * 60000, now = bodyAlt(b, t) > lim;
+      if (now !== prev && now === up) return t;
+      prev = now;
+    }
+    return null;
+  }
+  function sunBelow(ms, deg) {
+    for (var m = 0; m <= 1440; m += 5) { var t = ms + m * 60000; if (bodyAlt(B.b[0], t) < deg) return t; }
+    return null;
+  }
+
+  /* ---- view state ---- */
+  var stage = document.getElementById("sk-stage"), cv = document.getElementById("sk-c"), cx = cv.getContext("2d"), tip = document.getElementById("sk-tip");
+  var slider = document.getElementById("sk-t"), lines = document.getElementById("sk-lines"), names = document.getElementById("sk-names"), modeBtn = document.getElementById("sk-mode");
+  var S = null, hits = [], W = 900, H = 560, mode = "view", az0 = 180, lift = 0, maxLift = 0, hfov = 110, k = 300;
+  function size() {
+    var r = window.devicePixelRatio || 1;
+    W = stage.clientWidth || 900;
+    H = mode === "dome" ? Math.min(W, 760) : Math.round(Math.max(380, Math.min(window.innerHeight * 0.78, W * 0.62)));
+    cv.width = Math.round(W * r); cv.height = Math.round(H * r); cv.style.height = H + "px"; cx.setTransform(r, 0, 0, r, 0, 0);
+    hfov = W >= 900 ? 130 : W >= 600 ? 100 : 75;                          // horizontal field of view, degrees
+    k = W / (hfov * D);                                                     // pixels per radian
+    maxLift = Math.max(0, k * Math.log(Math.tan(Math.PI / 4 + 40 * D)) - 0.86 * H);   // can look up until ~80 deg is at the top
+    lift = Math.min(lift, maxLift);
+  }
+  function T() { return Date.now() + Number(slider.value) * 60000; }
+
+  /* projection: horizon view = conformal cylinder (Mercator): straight horizon, true local shapes; all-sky = zenith-centred circle */
+  function projector() {
+    if (mode === "dome") {
+      var R = Math.min(W, H) / 2 - 24, c0 = W / 2, c1 = H / 2;
+      return { R: R, c0: c0, c1: c1, p: function (alt, az) { if (alt < -30) return null; var r = R * Math.tan((90 - alt) * D / 2); return [c0 - r * Math.sin(az * D), c1 - r * Math.cos(az * D)]; } };
+    }
+    var Yh = Math.round(0.86 * H + lift), lim = hfov / 2 + 25;
+    return { Yh: Yh, p: function (alt, az) {
+      var da = ((az - az0) % 360 + 540) % 360 - 180; if (Math.abs(da) > lim) return null;
+      return [W / 2 + k * da * D, Yh - k * Math.log(Math.tan(Math.PI / 4 + Math.max(-80, Math.min(88, alt)) * D / 2))];
+    } };
+  }
+
+  function draw() {
+    if (!S) return;
+    var ms = T(), F = frame(ms), P = projector(), xy = P.p, dome = mode === "dome", sc = Math.max(0.8, Math.min(1.35, W / 900));
+    var sunA = bodyAlt(B.b[0], ms), fade = sunA > 0 ? 0.12 : sunA > -12 ? 0.12 + 0.88 * (-sunA / 12) : 1;
+    var labels = [], small = W < 560;
+    function label(x, y, t, font, col, a, pr, ax) { labels.push({ x: x, y: y, t: t, f: font, c: col, a: a, p: pr, ax: ax }); }
+    function inside(q) { return q && q[0] > -40 && q[0] < W + 40 && q[1] > -40 && q[1] < H + 40; }
+    hits = [];
+    cx.clearRect(0, 0, W, H);
+    /* sky */
+    var tw = Math.min(1, Math.max(0, -sunA / 12));
+    var top = sunA > 0 ? "#1f4a66" : sunA > -12 ? "rgb(" + Math.round(31 - 25 * tw) + "," + Math.round(74 - 62 * tw) + "," + Math.round(102 - 82 * tw) + ")" : "#05080c";
+    var low = sunA > 0 ? "#3b7394" : sunA > -12 ? "rgb(" + Math.round(70 - 55 * tw) + "," + Math.round(105 - 80 * tw) + "," + Math.round(130 - 95 * tw) + ")" : "#0c1620";
+    cx.save();
+    if (dome) { cx.beginPath(); cx.arc(P.c0, P.c1, P.R, 0, 2 * Math.PI); var gd = cx.createRadialGradient(P.c0, P.c1, 0, P.c0, P.c1, P.R); gd.addColorStop(0, top); gd.addColorStop(1, low); cx.fillStyle = gd; cx.fill(); cx.clip(); }
+    else { var gv = cx.createLinearGradient(0, 0, 0, H); gv.addColorStop(0, top); gv.addColorStop(0.85, low); cx.fillStyle = gv; cx.fillRect(0, 0, W, H); }
+    /* faint 30 / 60 degree altitude rings */
+    cx.strokeStyle = "rgba(0,240,255,0.07)"; cx.lineWidth = 1; cx.setLineDash([2, 5]);
+    if (!dome) {
+      cx.fillStyle = "rgba(0,240,255,0.35)"; cx.font = "400 " + Math.round(9 * sc) + "px ui-monospace, monospace";
+      [30, 60].forEach(function (a) { var y = xy(a, az0)[1]; if (y < 8) return; cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); cx.fillText(a + "°", 8, y - 4); });
+    } else {
+      [30, 60].forEach(function (a) { cx.beginPath(); cx.arc(P.c0, P.c1, P.R * Math.tan((90 - a) * D / 2), 0, 2 * Math.PI); cx.stroke(); });
+    }
+    cx.setLineDash([]);
+    /* constellation lines + names */
+    if (lines.checked) {
+      cx.strokeStyle = "rgba(0,240,255," + (0.3 * fade) + ")"; cx.lineWidth = 1;
+      S.l.forEach(function (seg) {
+        var pts = seg.map(function (p) { var a = altaz(p[0], p[1], F); return a[0] < -25 ? null : xy(a[0], a[1]); });
+        if (pts.some(function (q) { return !q; }) || !pts.some(inside)) return;
+        cx.beginPath(); pts.forEach(function (q, i) { if (i) cx.lineTo(q[0], q[1]); else cx.moveTo(q[0], q[1]); }); cx.stroke();
+      });
+      if (!small || !dome) {
+        cx.fillStyle = "rgba(125,140,151," + (0.85 * fade) + ")"; cx.font = "400 " + Math.round(9.5 * sc) + "px ui-monospace, monospace"; cx.textAlign = "center";
+        S.c.forEach(function (c) { var p = altaz(c[0], c[1], F); if (p[0] < 6) return; var q = xy(p[0], p[1]); if (inside(q)) cx.fillText(c[2].toUpperCase(), q[0], q[1]); });
+        cx.textAlign = "left";
+      }
+    }
+    /* stars */
+    var big = dome ? 1 : 1.25;
+    S.s.forEach(function (s, i) {
+      if (sunA > 0 && s[2] > 1.5) return;
+      var p = altaz(s[0], s[1], F); if (p[0] < -0.5) return;
+      var q = xy(p[0], p[1]); if (!inside(q)) return;
+      var r = Math.max(0.6, (5.9 - s[2]) * 0.55 * big) * sc, a = fade * Math.min(1, 0.35 + (5.5 - s[2]) * 0.2);
+      if (p[0] < 10) a *= 0.55 + 0.045 * Math.max(0, p[0]);                    // extinction: dimmer near the horizon
+      cx.globalAlpha = a; cx.fillStyle = starCol(s[3]); cx.beginPath(); cx.arc(q[0], q[1], r, 0, 2 * Math.PI); cx.fill();
+      var nm = S.n[i];
+      if (nm && names.checked && p[0] > 2 && (!small || !dome || s[2] <= 1.0 || nm === "Polaris")) label(q[0] + r + 3, q[1] + 3, nm, "400 " + Math.round(10.5 * sc) + "px ui-monospace, monospace", "#d5e1e8", 0.8 * fade, 2 + s[2], q[0] - r - 3);
+      if (s[2] < 4.5) hits.push({ x: q[0], y: q[1], t: nm || "Star", i: "magnitude " + s[2].toFixed(1) + " · " + dir(p[1]) + ", " + Math.round(p[0]) + "° up" });
+    });
+    cx.globalAlpha = 1;
+    /* Sun, Moon, planets */
+    B.b.forEach(function (b) {
+      var bp = body(b, ms), p = altaz(bp.ra, bp.dec, F); if (p[0] < -1) return;
+      var q = xy(p[0], p[1]); if (!inside(q)) return;
+      var disc = b.n === "Sun" || b.n === "Moon", r = (disc ? (dome ? 8 : 11) : (dome ? 3.6 : 4.4)) * sc;
+      if (b.n === "Moon") {
+        cx.fillStyle = "rgba(233,238,242,0.18)"; cx.beginPath(); cx.arc(q[0], q[1], r, 0, 2 * Math.PI); cx.fill();
+        cx.globalAlpha = 0.4 + 0.6 * bp.ill; cx.fillStyle = COL.Moon; cx.beginPath(); cx.arc(q[0], q[1], r * Math.max(0.3, Math.sqrt(bp.ill)), 0, 2 * Math.PI); cx.fill(); cx.globalAlpha = 1;
+      } else { cx.fillStyle = COL[b.n]; cx.beginPath(); cx.arc(q[0], q[1], r, 0, 2 * Math.PI); cx.fill(); }
+      label(q[0] + r + 4, q[1] + 4, b.n, "700 " + Math.round(11.5 * sc) + "px ui-monospace, monospace", COL[b.n], 1, b.n === "Moon" ? 0 : 1, q[0] - r - 4);
+      var info = dir(p[1]) + ", " + Math.max(0, Math.round(p[0])) + "° up";
+      if (b.n === "Moon") info = Math.round(bp.ill * 100) + "% lit · " + info; else if (bp.mag != null) info = "magnitude " + bp.mag.toFixed(1) + " · " + info;
+      if (b.n === "Uranus" || b.n === "Neptune") info += " · binoculars needed";
+      hits.push({ x: q[0], y: q[1], t: b.n, i: info, p: 1 });
+    });
+    /* labels, brightest first, no overlaps */
+    labels.sort(function (a, b) { return a.p - b.p; });
+    var boxes = [];
+    labels.forEach(function (l) {
+      cx.font = l.f; var w = cx.measureText(l.t).width, h = parseInt(l.f.split(" ")[1], 10);
+      var edge = dome ? P.c0 + Math.sqrt(Math.max(0, P.R * P.R - (l.y - P.c1) * (l.y - P.c1))) : W;
+      if (l.x + w > edge - 2) l.x = l.ax - w;
+      var bx = [l.x - 1, l.y - h, l.x + w + 1, l.y + 2];
+      if (boxes.some(function (o) { return bx[0] < o[2] && bx[2] > o[0] && bx[1] < o[3] && bx[3] > o[1]; })) return;
+      boxes.push(bx); cx.globalAlpha = l.a; cx.fillStyle = l.c; cx.fillText(l.t, l.x, l.y);
+    });
+    cx.globalAlpha = 1;
+    cx.restore();
+    /* ground + compass */
+    if (dome) {
+      cx.strokeStyle = "rgba(0,240,255,0.45)"; cx.lineWidth = 1; cx.beginPath(); cx.arc(P.c0, P.c1, P.R, 0, 2 * Math.PI); cx.stroke();
+      cx.fillStyle = "#00f0ff"; cx.font = "700 " + Math.round(12 * sc) + "px ui-monospace, monospace"; cx.textAlign = "center"; cx.textBaseline = "middle";
+      [["N", 0], ["E", 90], ["S", 180], ["W", 270]].forEach(function (d) { cx.fillText(d[0], P.c0 - (P.R + 13) * Math.sin(d[1] * D), P.c1 - (P.R + 13) * Math.cos(d[1] * D)); });
+      cx.textBaseline = "alphabetic"; cx.textAlign = "left";
+    } else {
+      var Yh = P.Yh, gg = cx.createLinearGradient(0, Yh, 0, H); gg.addColorStop(0, "#0b1218"); gg.addColorStop(1, "#050709");
+      cx.fillStyle = gg; cx.fillRect(0, Yh, W, H - Yh);
+      cx.strokeStyle = "rgba(0,240,255,0.55)"; cx.lineWidth = 1; cx.beginPath(); cx.moveTo(0, Yh + 0.5); cx.lineTo(W, Yh + 0.5); cx.stroke();
+      cx.textAlign = "center";
+      for (var i = 0; i < 16; i++) {
+        var q2 = xy(0, i * 22.5); if (!q2 || q2[0] < 10 || q2[0] > W - 10) continue;
+        var main = i % 4 === 0, mid = i % 2 === 0;
+        cx.strokeStyle = "rgba(0,240,255," + (main ? 0.8 : 0.4) + ")"; cx.beginPath(); cx.moveTo(q2[0], q2[1]); cx.lineTo(q2[0], q2[1] + (main ? 9 : 5)); cx.stroke();
+        cx.fillStyle = main ? "#00f0ff" : "rgba(0,240,255,0.6)"; cx.font = (main ? "700 " + Math.round(13 * sc) : "400 " + Math.round((mid ? 10.5 : 9) * sc)) + "px ui-monospace, monospace";
+        cx.fillText(DIRS[i], q2[0], q2[1] + (main ? 25 : 19));
+      }
+      cx.textAlign = "left";
+    }
+    document.getElementById("sk-time").textContent = (slider.value === "0" ? "now · " : "") + day(ms) + " " + hm(ms);
+    document.getElementById("sk-sub").textContent = dome ? "whole sky · live" : "facing " + dir(az0) + " · live";
+    Array.prototype.forEach.call(document.querySelectorAll("#sk-face button"), function (b) { b.className = !dome && dir(az0) === b.textContent ? "on" : ""; });
+    side(ms, sunA);
+  }
+  function side(ms, sunA) {
+    var st = sunA > 0 ? "Daytime: the sun is up, only the Moon and Venus can show." : sunA > -6 ? "Civil twilight: the brightest planets and stars appear." :
+      sunA > -12 ? "Nautical twilight: bright stars are out." : sunA > -18 ? "Astronomical twilight: almost fully dark." : "Fully dark: as good as Zadar's sky gets.";
+    var sub = "";
+    if (sunA > -18) { var dk = sunBelow(ms, -18); if (dk) sub = "Fully dark from " + hm(dk) + (day(dk) !== day(ms) ? " (" + day(dk) + ")" : ""); }
+    else { var up = next(B.b[0], ms, true, -18); if (up) sub = "Dark until " + hm(up); }
+    document.getElementById("sk-state").innerHTML = st + (sub ? "<small>" + sub + "</small>" : "");
+    var F = frame(ms), rows = B.b.map(function (b) {
+      var lim = b.n === "Sun" || b.n === "Moon" ? -0.27 : 0, bp = body(b, ms), p = altaz(bp.ra, bp.dec, F), isUp = p[0] > lim;
+      var t = next(b, ms, !isUp, lim), what;
+      if (isUp) what = dir(p[1]) + ", " + Math.max(0, Math.round(p[0])) + "° up" + (t ? " · sets " + hm(t) : "");
+      else what = "below the horizon" + (t ? " · rises " + hm(t) : "");
+      var extra = b.n === "Moon" ? Math.round(bp.ill * 100) + "% lit" : bp.mag != null ? "magnitude " + bp.mag.toFixed(1) + (b.n === "Uranus" || b.n === "Neptune" ? " · binoculars needed" : "") : "";
+      return { up: isUp, h: '<li class="' + (isUp ? "" : "down") + '"><i style="background:' + COL[b.n] + '"></i><span><b>' + b.n + "</b> " + what + (extra ? "<small>" + extra + "</small>" : "") + "</span></li>" };
+    });
+    rows.sort(function (a, b) { return (b.up ? 1 : 0) - (a.up ? 1 : 0); });
+    document.getElementById("sk-list").innerHTML = rows.map(function (r) { return r.h; }).join("");
+  }
+
+  /* ---- interaction: drag to turn, tap to name ---- */
+  function pick(cxp, cyp) {
+    var b = cv.getBoundingClientRect(), x = cxp - b.left, y = cyp - b.top, best = null, bd = 18 * 18;
+    hits.forEach(function (h) { var d = (h.x - x) * (h.x - x) + (h.y - y) * (h.y - y) - (h.p ? 80 : 0); if (d < bd) { bd = d; best = h; } });
+    if (!best) { tip.style.display = "none"; return; }
+    tip.innerHTML = best.t + "<small>" + best.i + "</small>"; tip.style.display = "block";
+    tip.style.left = Math.max(4, Math.min(W - tip.offsetWidth - 4, best.x + 12)) + "px"; tip.style.top = Math.max(4, best.y - tip.offsetHeight - 8) + "px";
+  }
+  var drag = null;
+  cv.addEventListener("pointerdown", function (e) { drag = { x: e.clientX, y: e.clientY, a: az0, h: lift, moved: false, id: e.pointerId }; });
+  window.addEventListener("pointermove", function (e) {
+    if (!drag) { if (e.target === cv && e.pointerType === "mouse") pick(e.clientX, e.clientY); return; }
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 6) return;
+    if (mode === "dome") return;
+    if (!drag.moved) { drag.moved = true; stage.classList.add("drag"); try { cv.setPointerCapture(drag.id); } catch (x) {} tip.style.display = "none"; }
+    var deg = 1 / k / D;                                                       // degrees per pixel near the centre
+    az0 = ((drag.a - dx * deg) % 360 + 360) % 360;
+    if (e.pointerType === "mouse") lift = Math.max(0, Math.min(maxLift, drag.h + dy));
+    draw();
+  });
+  window.addEventListener("pointerup", function (e) { if (drag && !drag.moved) pick(e.clientX, e.clientY); drag = null; stage.classList.remove("drag"); });
+  window.addEventListener("pointercancel", function () { drag = null; stage.classList.remove("drag"); });
+  cv.addEventListener("pointerleave", function () { if (!drag) tip.style.display = "none"; });
+  document.getElementById("sk-face").addEventListener("click", function (e) { var a = e.target.getAttribute("data-a"); if (a === null) return; if (mode === "dome") setMode("view"); az0 = Number(a); lift = 0; tip.style.display = "none"; draw(); });
+  function setMode(m) { mode = m; modeBtn.textContent = m === "dome" ? "horizon view" : "all-sky view"; document.getElementById("sk-how").innerHTML = HOW[m]; tip.style.display = "none"; size(); draw(); }
+  modeBtn.addEventListener("click", function () { setMode(mode === "dome" ? "view" : "dome"); });
+  slider.addEventListener("input", function () { tip.style.display = "none"; draw(); });
+  lines.addEventListener("change", draw); names.addEventListener("change", draw);
+  document.getElementById("sk-now").addEventListener("click", function () { slider.value = "0"; draw(); });
+  window.addEventListener("resize", function () { size(); draw(); });
+  document.getElementById("sk-how").innerHTML = HOW.view;
+  fetch("/sky/stars.json").then(function (r) { return r.json(); }).then(function (j) {
+    S = j; size(); draw(); setInterval(function () { if (!document.hidden && !drag) draw(); }, 30000);
+  });
+})();
+</script>
+</body>
+</html>

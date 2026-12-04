@@ -1,0 +1,48 @@
+<!doctype html>
+<!--
+  Quiz page. New quiz = copy this file as the next number, fill in the
+  4 quiz-* meta tags and the questions. Icons: space, telescope, biology,
+  nutrition, survival, tech, ai, internet, globe, history, body, animals,
+  film, weather, croatia, sea (anything else = generic icon).
+  Question: {"q": "question", "a": ["4 answers"], "c": index of the correct answer (0-3), "e": "short explanation"}
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#07080a" />
+<meta name="quiz-title" content="Chemistry Quiz" />
+<meta name="quiz-topic" content="Chemistry" />
+<meta name="quiz-icon" content="biology" />
+<meta name="quiz-description" content="Elements, reactions and the stuff everything is made of." />
+<title>Chemistry Quiz // iTechie.eu</title>
+<meta name="description" content="Elements, reactions and the stuff everything is made of. 10 questions." />
+<link rel="icon" href="/favicon.ico" />
+<link rel="stylesheet" href="/style.css" />
+<link rel="stylesheet" href="/quiz.css" />
+</head>
+<body class="quiz-page">
+<div class="crt" aria-hidden="true"></div>
+<div class="qz" id="quiz-app">
+  <noscript><p class="qz-meta">This quiz needs JavaScript. <a href="/">Back to iTechie.eu</a></p></noscript>
+</div>
+<script id="quiz-data" type="application/json">
+[
+ {"q": "What is the chemical symbol for gold?", "a": ["Ag", "Au", "Go", "Gd"], "c": 1, "e": "From the Latin aurum. Ag is silver, from argentum."},
+ {"q": "Which gas makes up most of Earth's atmosphere?", "a": ["Argon", "Carbon dioxide", "Nitrogen", "Oxygen"], "c": 2, "e": "About 78% nitrogen and 21% oxygen."},
+ {"q": "A pH of 7 means a solution is…", "a": ["Radioactive", "Neutral", "Strongly alkaline", "Strongly acidic"], "c": 1, "e": "Pure water is pH 7; lower is acidic, higher is alkaline."},
+ {"q": "Which is the lightest element?", "a": ["Hydrogen", "Oxygen", "Lithium", "Helium"], "c": 0, "e": "It has just one proton and is the most common element in the universe."},
+ {"q": "Which element has the symbol Na?", "a": ["Neon", "Nitrogen", "Nickel", "Sodium"], "c": 3, "e": "From the Latin natrium."},
+ {"q": "Who published the first widely recognised periodic table in 1869?", "a": ["Marie Curie", "John Dalton", "Antoine Lavoisier", "Dmitri Mendeleev"], "c": 3, "e": "He left gaps for elements not yet discovered, and predicted their properties."},
+ {"q": "What is the most abundant element in Earth's crust?", "a": ["Oxygen", "Iron", "Silicon", "Aluminium"], "c": 0, "e": "Almost half the crust's mass, locked up in rocks and minerals. Silicon is second."},
+ {"q": "Noble gases such as neon and argon are known for…", "a": ["Dissolving gold", "Hardly reacting with anything", "Exploding in air", "Being metals"], "c": 1, "e": "Their outer electron shells are full."},
+ {"q": "Rust is…", "a": ["Copper sulphate", "Iron oxide", "A type of mould", "Salt crystals"], "c": 1, "e": "Iron reacts with oxygen and water. Sea air in Zadar speeds it up."},
+ {"q": "Which metal is liquid at room temperature?", "a": ["Iron", "Mercury", "Lead", "Tin"], "c": 1, "e": "It melts at about −39 °C."},
+ {"q": "What is the chemical name for table salt?", "a": ["Calcium carbonate", "Sodium chloride", "Sodium bicarbonate", "Potassium nitrate"], "c": 1, "e": "NaCl. Sodium bicarbonate is baking soda."},
+ {"q": "Diamond and graphite are both made of…", "a": ["Carbon", "Quartz", "Lead", "Silicon"], "c": 0, "e": "Same atoms, different arrangement: one is the hardest natural mineral, the other is pencil lead."}
+]
+</script>
+<script src="/quiz.js"></script>
+</body>
+</html>

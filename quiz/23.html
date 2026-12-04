@@ -1,0 +1,48 @@
+<!doctype html>
+<!--
+  Quiz page. New quiz = copy this file as the next number, fill in the
+  4 quiz-* meta tags and the questions. Icons: space, telescope, biology,
+  nutrition, survival, tech, ai, internet, globe, history, body, animals,
+  film, weather, croatia, sea (anything else = generic icon).
+  Question: {"q": "question", "a": ["4 answers"], "c": index of the correct answer (0-3), "e": "short explanation"}
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<meta name="theme-color" content="#07080a" />
+<meta name="quiz-title" content="Earth &amp; Geology Quiz" />
+<meta name="quiz-topic" content="Geology" />
+<meta name="quiz-icon" content="globe" />
+<meta name="quiz-description" content="Volcanoes, earthquakes, rocks and the restless planet under your feet." />
+<title>Earth &amp; Geology Quiz // iTechie.eu</title>
+<meta name="description" content="Volcanoes, earthquakes, rocks and the restless planet under your feet. 10 questions." />
+<link rel="icon" href="/favicon.ico" />
+<link rel="stylesheet" href="/style.css" />
+<link rel="stylesheet" href="/quiz.css" />
+</head>
+<body class="quiz-page">
+<div class="crt" aria-hidden="true"></div>
+<div class="qz" id="quiz-app">
+  <noscript><p class="qz-meta">This quiz needs JavaScript. <a href="/">Back to iTechie.eu</a></p></noscript>
+</div>
+<script id="quiz-data" type="application/json">
+[
+ {"q": "What is Earth's outermost solid layer called?", "a": ["The core", "The magma", "The mantle", "The crust"], "c": 3, "e": "It is thinnest under the oceans, only a few kilometres."},
+ {"q": "Measured from its base on the sea floor, which is the tallest mountain on Earth?", "a": ["Kilimanjaro", "Mauna Kea", "K2", "Mount Everest"], "c": 1, "e": "Over 10 km from base to peak, though most of it is underwater. Everest is highest above sea level."},
+ {"q": "The point on the surface directly above where an earthquake starts is the…", "a": ["Epicentre", "Crater", "Fault line", "Core"], "c": 0, "e": "The starting point underground is the hypocentre, or focus."},
+ {"q": "Pangaea was…", "a": ["An ancient ocean", "A giant volcano", "A supercontinent that later broke apart", "A Roman province"], "c": 2, "e": "It existed around 300 to 200 million years ago."},
+ {"q": "Rock formed when magma or lava cools and hardens is called…", "a": ["Sedimentary", "Metamorphic", "Igneous", "Fossil"], "c": 2, "e": "Granite and basalt are examples."},
+ {"q": "What is the hardest natural mineral?", "a": ["Iron", "Diamond", "Quartz", "Granite"], "c": 1, "e": "It is 10, the top of the Mohs hardness scale."},
+ {"q": "The 'Ring of Fire', full of volcanoes and earthquakes, surrounds which ocean?", "a": ["The Pacific", "The Indian", "The Arctic", "The Atlantic"], "c": 0, "e": "It follows the edges of tectonic plates around the Pacific."},
+ {"q": "What generates Earth's magnetic field?", "a": ["The Sun's light", "Molten iron moving in the outer core", "Magnetic rocks in the crust", "The Moon's gravity"], "c": 1, "e": "This 'geodynamo' also protects us from much of the solar wind."},
+ {"q": "Earth's inner core is…", "a": ["Liquid lava", "Mostly water", "Hollow", "Solid iron and nickel"], "c": 3, "e": "It's as hot as the Sun's surface but kept solid by enormous pressure."},
+ {"q": "Stalactites are the formations that…", "a": ["Form on beaches", "Hang down from a cave ceiling", "Grow up from a cave floor", "Float in underground lakes"], "c": 1, "e": "Stalagmites grow up from the floor."},
+ {"q": "About how old is Earth?", "a": ["450 million years", "6,000 years", "4.5 billion years", "13.8 billion years"], "c": 2, "e": "13.8 billion years is the age of the universe."},
+ {"q": "Croatia's karst landscapes, caves and sinkholes form when water dissolves which rock?", "a": ["Basalt", "Granite", "Limestone", "Sandstone"], "c": 2, "e": "Slightly acidic rainwater slowly eats away the limestone."}
+]
+</script>
+<script src="/quiz.js"></script>
+</body>
+</html>
