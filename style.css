@@ -1765,5 +1765,66 @@ body.lift-shake .wrap { animation: shake 0.12s linear 25; }
 .ix-t.typing::after { content: ""; display: inline-block; width: 0.55em; height: 1em; margin-left: 2px; background: var(--red); vertical-align: -0.15em; animation: ix-blink 0.8s steps(1) infinite; }
 .ix-sys { margin: -6px 0 22px; font: italic 400 0.72rem var(--mono); letter-spacing: 0.06em; color: var(--red); opacity: calc(var(--f, 1) * 0.75); }
 .ix-end { opacity: 0.5; }
-.ix:nth-child(n+12) .ix-t { filter: blur(0.15px); letter-spacing: 0.01em; }
 .dmg-h a { color: inherit; } .dmg-h a:hover { color: var(--bright); }
+
+/* footer: node status (was in the Operator block) as part of the footer sentence */
+.ft-health { display: inline; margin: 0; }
+.ft-health dt, .ft-health dd { display: inline; margin: 0; }
+.ft-health dt { text-transform: lowercase; color: inherit; }
+.ft-health dt:first-child { display: none; }
+.ft-health dt + dd { margin-left: 0.35em; }
+.ft-health dd::after { content: " · "; color: var(--muted); }
+.ft-health .dot { width: 6px; height: 6px; margin-right: 5px; vertical-align: 1px; }
+.ft-health .ok { color: var(--green); }
+.ft-line { margin: 2px 0; }
+.op-id-body .op-av { margin-left: 4px; font: 400 0.68rem var(--mono); letter-spacing: 0.06em; }   /* available/busy now sits after he/him, same size */
+.op-id-body .op-av::before { width: 6px; height: 6px; vertical-align: 0.05em; }
+
+/* /incidents/ boot sequence (random lines every visit, skippable) */
+.ix-boot { position: fixed; inset: 0; z-index: 900; display: flex; align-items: center; justify-content: center; padding: 20px; background: #040406; transition: opacity 0.45s; }
+.ix-boot.out { opacity: 0; pointer-events: none; }
+.ix-boot.shake { transform: translateX(3px) skewX(-1deg); }
+.ix-boot-in { width: min(720px, 100%); font: 400 0.8rem/1.7 var(--mono); color: #b7c3cb; }
+.ix-boot-h { margin: 0 0 14px; color: var(--red); letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.7rem; }
+.ix-boot-log p { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ix-boot-log b { font-weight: 400; }
+.ix-boot-log b.ok { color: var(--green); } .ix-boot-log b.bad { color: var(--red); }
+.ix-boot-log p.glitch span { animation: ix-glitch 0.35s steps(2) 2; display: inline-block; }
+@keyframes ix-glitch { 0% { transform: translateX(-3px); } 50% { transform: translateX(2px); opacity: 0.6; } 100% { transform: none; } }
+.ix-boot-go { color: var(--red); margin-top: 8px !important; }
+.ix-boot-bar { height: 3px; margin-top: 16px; background: rgba(255, 0, 60, 0.15); }
+.ix-boot-bar i { display: block; height: 100%; width: 0; background: var(--red); box-shadow: 0 0 10px var(--red); transition: width 0.2s; }
+.ix-boot-skip { margin: 10px 0 0; font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); opacity: 0.6; }
+@media (max-width: 760px) { .ix-boot-in { font-size: 0.68rem; } .ix-boot-log p { white-space: normal; } }
+
+/* homepage: Today's obsession (World vs Croatia, AI lines only) */
+.ob { margin: 0 0 18px; }
+.ob .ob-live { display: inline-flex; align-items: center; gap: 6px; font: 400 0.62rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--red); }
+.ob .ob-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: ix-blink 1.2s steps(1) infinite; }
+.ob-board { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.ob-side { padding: 16px 20px 18px; }
+.ob-hr { text-align: right; }
+.ob-team { display: block; font: 700 1.35rem/1 var(--head-font); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bright); }
+.ob-take { margin: 10px 0 0; font-size: 1.1rem; line-height: 1.45; color: var(--bright); }
+.ob-mid { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 14px 26px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); background: rgba(0, 240, 255, 0.03); }
+.ob-vs { font: 700 2.2rem/1 var(--head-font); letter-spacing: 0.08em; color: var(--cyan); text-shadow: 0 0 18px rgba(0, 240, 255, 0.35); }
+.ob-mid small { font: 400 0.6rem var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.ob-verdict { margin: 0; display: flex; gap: 12px; align-items: baseline; padding: 11px 20px 13px; border-top: 1px solid var(--line); font: 400 0.84rem/1.6 var(--mono); color: var(--text); }
+.ob-verdict span { flex: none; color: var(--yellow); font-size: 0.64rem; letter-spacing: 0.16em; text-transform: uppercase; }
+@media (max-width: 700px) {
+  .ob-side { padding: 12px 12px 14px; }
+  .ob-team { font-size: 0.95rem; }
+  .ob-take { font-size: 0.92rem; }
+  .ob-mid { padding: 12px 10px; } .ob-vs { font-size: 1.4rem; }
+  .ob-verdict { flex-direction: column; gap: 3px; padding: 10px 12px 12px; }
+}
+/* obsession block: compact, no glow on text */
+.ob-side { padding: 10px 16px 12px; }
+.ob-team { font-size: 0.78rem; letter-spacing: 0.16em; color: var(--muted); }
+.ob-take { margin-top: 5px; font-size: 1rem; line-height: 1.4; }
+.ob-mid { padding: 8px 16px; gap: 3px; }
+.ob-vs { font-size: 1.35rem; text-shadow: none; }
+.ob-verdict { padding: 7px 16px 9px; font-size: 0.8rem; }
+.ix-count b { text-shadow: none; }
+.quiz-score, .countdown { text-shadow: none; }   /* no glowing text anywhere */
+.mission + .ob { margin-top: 14px; }   /* breathing room between the > line and the obsession block */

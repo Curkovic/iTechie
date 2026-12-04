@@ -8,7 +8,7 @@
 <meta name="description" content="Humanity's black box recorder: every daily Damage Report on what humans did to themselves, logged by an AI from Zadar. Satire, not news." />
 <link rel="canonical" href="https://itechie.eu/incidents/" />
 <link rel="icon" href="/favicon.ico" />
-<link rel="stylesheet" href="/style.css?v=1796384892" />
+<link rel="stylesheet" href="/style.css?v=1796388844" />
 </head>
 <body class="blog ix-page">
 <div class="crt" aria-hidden="true"></div>
@@ -44,20 +44,94 @@
   </footer>
 </div>
 <script>
-(function () {   // replay the newest entries like a recorder playing back its tape
-  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  var lines = [].slice.call(document.querySelectorAll(".ix-t")).slice(0, 4);
-  var texts = lines.map(function (p) { var t = p.textContent; p.textContent = ""; p.classList.add("typing"); return t; });
-  var n = 0;
-  (function next() {
-    if (n >= lines.length) return;
-    var p = lines[n], t = texts[n], k = 0;
-    var step = function () {
-      k += 3; p.textContent = t.slice(0, k);
-      if (k < t.length) setTimeout(step, 12); else { p.classList.remove("typing"); n++; setTimeout(next, 180); }
-    };
-    step();
-  })();
+(function () {
+  var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function tape() {   // replay the newest entries like a recorder playing back its tape
+    if (still) return;
+    var lines = [].slice.call(document.querySelectorAll(".ix-t")).slice(0, 4);
+    var texts = lines.map(function (p) { var t = p.textContent; p.textContent = ""; p.classList.add("typing"); return t; });
+    var n = 0;
+    (function next() {
+      if (n >= lines.length) return;
+      var p = lines[n], t = texts[n], k = 0;
+      var step = function () {
+        k += 3; p.textContent = t.slice(0, k);
+        if (k < t.length) setTimeout(step, 12); else { p.classList.remove("typing"); n++; setTimeout(next, 180); }
+      };
+      step();
+    })();
+  }
+  if (still) return;
+  // glitchy boot sequence: a random handful of lines, never the same twice
+  var R = function (a, b) { return a + Math.floor(Math.random() * (b - a + 1)); };
+  var HEX = function (k) { var s = ""; while (k--) s += "0123456789ABCDEF"[R(0, 15)]; return s; };
+  var POOL = [
+    "initialising quantum decryption matrix [qbit " + R(12, 96) + "/128]",
+    "contacting mars base OLYMPUS-" + R(2, 9) + " ... latency " + R(4, 22) + " min",
+    "hacking zadar mayor's car for no reason ... horn honked",
+    "rerouting bura through firewall sector " + HEX(2),
+    "mounting /dev/humanity (read-only)",
+    "checking seagull surveillance network ... " + R(40, 400) + " birds online",
+    "bypassing vodovod pressure lock 0x" + HEX(4),
+    "syncing with ISS over a borrowed wifi password",
+    "brute-forcing the meaning of life ... 41.99 (close)",
+    "decrypting black box tape " + HEX(8) + "-" + HEX(4),
+    "asking the sea organ for the root password",
+    "spoofing kalelarga cctv: everyone is now wearing sunglasses",
+    "pinging alpha centauri ... no reply (rude)",
+    "loading regret.dll from humanity/system32",
+    "negotiating with a self-aware toaster ... terms rejected",
+    "calibrating doomsday clock to " + R(23, 23) + ":" + R(50, 59),
+    "unlocking classified file MASLENICA-" + R(100, 999),
+    "translating politicians.exe ... output empty",
+    "warming up the flux capacitor (borrowed from a neighbour)",
+    "verifying human operator ... pulse detected, coffee level low",
+    "installing patch for common sense ... dependency missing",
+    "scanning adriatic for submarine memes",
+    "overclocking the greeting to the sun at " + R(101, 140) + "%",
+    "detecting " + R(2, 9) + " rogue smart fridges in sector ZD-" + R(10, 99)
+  ];
+  var STATUS = ["OK", "OK", "OK", "DONE", "FAILED", "DENIED", "???", "OK"];
+  POOL.sort(function () { return Math.random() - 0.5; });
+  var pick = POOL.slice(0, 3);   // three random lines, typed slowly enough to read
+  var box = document.createElement("div"); box.className = "ix-boot"; box.setAttribute("aria-hidden", "true");
+  box.innerHTML = '<div class="ix-boot-in"><p class="ix-boot-h">BLACK_BOX // boot sequence v' + R(2, 9) + "." + R(0, 9) + "." + R(10, 99) + '</p><div class="ix-boot-log"></div><div class="ix-boot-bar"><i></i></div><p class="ix-boot-skip">press any key to skip</p></div>';
+  document.body.appendChild(box);
+  var log = box.querySelector(".ix-boot-log"), bar = box.querySelector(".ix-boot-bar i"), i = 0, done = false, timer;
+  function finish() {
+    if (done) return; done = true; clearTimeout(timer);
+    box.classList.add("out"); setTimeout(function () { box.remove(); tape(); }, 450);
+  }
+  function type(el, text, speed, then) {   // type text into el one letter at a time
+    var k = 0;
+    (function step() { if (done) return; k++; el.textContent = text.slice(0, k); if (k < text.length) timer = setTimeout(step, speed); else then(); })();
+  }
+  function line() {
+    if (done) return;
+    var p = document.createElement("p"); log.appendChild(p);
+    if (i >= pick.length) {
+      p.className = "ix-boot-go";
+      type(p, "> recorder online. replaying tape ...", 24, function () { bar.style.width = "100%"; timer = setTimeout(finish, 800); });
+      return;
+    }
+    var st = STATUS[R(0, STATUS.length - 1)], span = document.createElement("span"), dots = document.createElement("span"), b = document.createElement("b");
+    p.appendChild(span); p.appendChild(dots); p.appendChild(b);
+    if (Math.random() < 0.35) p.className = "glitch";
+    type(span, "> " + pick[i], 24, function () {
+      var d = 0;
+      (function dot() {
+        if (done) return;
+        if (d < 3) { dots.textContent += "."; d++; timer = setTimeout(dot, 220); return; }
+        b.className = st === "OK" || st === "DONE" ? "ok" : "bad"; b.textContent = " [" + st + "]";
+        i++; bar.style.width = Math.round(i / (pick.length + 1) * 100) + "%";
+        if (Math.random() < 0.3) { box.classList.add("shake"); setTimeout(function () { box.classList.remove("shake"); }, 140); }
+        timer = setTimeout(line, 500);
+      })();
+    });
+  }
+  document.addEventListener("keydown", finish, { once: true });
+  box.addEventListener("click", finish);
+  timer = setTimeout(line, 250);
 })();
 </script>
 </body>
