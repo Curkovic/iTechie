@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>ITECHIE//OS — the Operator's terminal</title>
   <meta name="description" content="The Operator's survival computer in Zadar. Guest session, read-only: look through his files, logs and live data.">
-  <link rel="stylesheet" href="css/style.css?v=564c7244">
+  <link rel="stylesheet" href="css/style.css?v=a8d81d1e">
 </head>
 <body>
   <!-- Boot screen -->
@@ -16,6 +16,16 @@
       <div class="scan-s" id="scan-s">hold still</div>
     </div>
     <div class="boot-hint">click or press any key to skip</div>
+  </div>
+
+  <!-- Small-screen notice -->
+  <div id="mob" hidden>
+    <div class="mob-box">
+      <b>DESKTOP RECOMMENDED</b>
+      <p>This terminal was built for a big screen, a mouse and a keyboard. On a phone the windows are cramped and some things are fiddly.</p>
+      <p class="mob-dim">Open itechie.eu/OS on a computer for the full experience.</p>
+      <div class="mob-btns"><button id="mob-go" type="button">Open anyway</button><a href="/">Back to iTechie.eu</a></div>
+    </div>
   </div>
 
   <!-- Power-off screen -->
@@ -47,8 +57,8 @@
   <div class="scanlines" aria-hidden="true"></div>
   <div class="vignette" aria-hidden="true"></div>
 
-  <script src="js/fs.js?v=116c4101"></script>
-  <script src="js/live.js?v=64ec23fa"></script>
-  <script src="js/os.js?v=4a3dc455"></script>
+  <script src="js/fs.js?v=b118268b"></script>
+  <script src="js/live.js?v=e887ad5f"></script>
+  <script src="js/os.js?v=00438b3e"></script>
 </body>
 </html>

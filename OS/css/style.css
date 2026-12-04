@@ -561,3 +561,12 @@ body.flicker #desktop { animation: flicker 6s infinite; }
 .sm-pow { display: grid; grid-template-columns: 1fr 1fr; }
 .sm-list .sm-item { width: 100%; }
 .sm-pow .sm-item { white-space: nowrap; font-size: 12px; letter-spacing: .08em; }
+
+/* small-screen notice */
+#mob { position: fixed; inset: 0; z-index: 10002; display: grid; place-items: center; padding: 24px; background: #000; }
+.mob-box { max-width: 360px; padding: 22px; border: 1px solid var(--line); border-left: 3px solid var(--accent); background: #07080c; font: 14px/1.55 var(--sans); color: var(--text); }
+.mob-box b { font: 700 13px var(--mono); letter-spacing: .25em; color: var(--accent); }
+.mob-box p { margin: 12px 0 0; } .mob-dim { color: var(--dim); font-size: 13px; }
+.mob-btns { display: flex; gap: 12px; align-items: center; margin-top: 18px; }
+#mob-go { padding: 9px 16px; background: var(--accent); color: #000; font: 700 13px var(--sans); letter-spacing: .12em; text-transform: uppercase; }
+.mob-btns a { color: var(--cyan); font-size: 14px; }

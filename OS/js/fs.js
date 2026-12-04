@@ -82,6 +82,62 @@ NEVER trust the cache. bump the version.`),
 - canned figs last longer than you think
 - never trust a forecast that says "light breeze" in December
 - back up the node. then back up the backup.`),
+          'linux_terminal_guide.txt': f(`LINUX TERMINAL, THE SHORT VERSION
+=================================
+Everything here also works in a real Linux terminal (bash), and most of it
+works in this machine's Terminal app too. Type 'help' there for the list.
+
+MOVING AROUND
+  pwd                  where am I?
+  ls                   what is here?          ls -a   include hidden files
+  cd Documents         go into a folder       cd ..   one level up
+  cd ~                 go home                cd /    go to the root
+  tree                 the whole folder tree (not on every Linux by default)
+
+READING FILES
+  cat file.txt         print a whole file
+  less file.txt        page through it (q quits) — here it just prints
+  head -n 5 file.txt   first 5 lines          tail -n 5 file.txt   last 5
+  wc -l file.txt       count the lines
+  file photo.jpeg      what kind of file is this?
+
+FINDING THINGS
+  grep word file.txt         lines containing "word"
+  grep -i word file.txt      ignore upper/lower case
+  grep -rn word Documents    search a whole folder, show line numbers
+  find . -name "*.log"       files by name (* = anything)
+
+PIPES — the trick that makes Linux powerful
+  cmd1 | cmd2          send the output of cmd1 into cmd2
+  cat events.txt | grep Sat | head -n 3
+  ls Documents | wc -l
+  cat headlines.log | sort | uniq
+
+MAKING AND CHANGING FILES (on this machine: only inside ~guest)
+  touch notes.txt      empty file             mkdir ideas   new folder
+  echo "hi" > a.txt    write a file           echo "more" >> a.txt   append
+  cp a.txt b.txt       copy                   mv a.txt old.txt       rename / move
+  rm a.txt             delete (no trash on real Linux. think twice)
+  nano a.txt           edit in a simple editor
+
+THE SYSTEM
+  whoami · hostname · id   who and where you are
+  ps                       running programs      kill PID   stop one
+  df -h                    disk space            free -h    memory
+  du -h folder             how big is a folder   top        live load
+  uptime · date · cal      time things
+  ip a                     network addresses     ping host  is it reachable?
+
+GETTING HELP
+  man ls               the manual for any command (q quits)
+  ls --help            short help, on real Linux
+  history              what you typed before. arrow up repeats it.
+  Tab                  completes names. press it constantly.
+  Ctrl+C               stop the running command   Ctrl+L   clear the screen
+
+ONE RULE
+  sudo = "do it as the admin". Read the command twice before you type it.
+  (here: guest is not in the sudoers file. the Operator gets an email.)`),
           'contacts.txt': f(`EMERGENCY (HR)
   112   all emergencies
   192   police

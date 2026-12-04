@@ -54,7 +54,8 @@
 
   const norm = (p, cwd = HOME) => {
     p = String(p || '').trim();
-    if (p === '~' || p.startsWith('~/')) p = HOME + p.slice(1);
+    if (p === '~guest' || p.startsWith('~guest/')) p = GUEST + p.slice(6);
+    else if (p === '~' || p.startsWith('~/')) p = HOME + p.slice(1);
     const parts = (p.startsWith('/') ? p : cwd + '/' + p).split('/');
     const out = [];
     for (const s of parts) { if (!s || s === '.') continue; if (s === '..') out.pop(); else out.push(s); }
@@ -453,8 +454,29 @@
       <input class="term-in" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Command"></div></div>`;
     const out = $('.term-out', win.body), inp = $('.term-in', win.body), ps = $('.ps', win.body);
     const prompt = () => `guest@itechie:${pretty(cwd)}$`;
-    const print = (html = '') => { out.insertAdjacentHTML('beforeend', html + '\n'); win.body.scrollTop = win.body.scrollHeight; };
+    let cap = null;   // when set, output is captured (pipes) instead of printed
+    const print = (html = '') => { if (cap) { cap.push(html); return; } out.insertAdjacentHTML('beforeend', html + '\n'); win.body.scrollTop = win.body.scrollHeight; };
+    const plain = h => { const t = document.createElement('div'); t.innerHTML = h; return t.textContent; };
+    const MAN = { ls: 'list directory contents. -a shows hidden files.', cd: 'change the working directory. cd ~ goes home, cd .. goes up.', cat: 'print files.', grep: 'grep [-i ignore case] [-n line numbers] [-r recursive] PATTERN [FILE|DIR]. Works in pipes: cat f | grep x',
+      head: 'first lines of a file. head -n 5 FILE', tail: 'last lines of a file. tail -n 5 FILE', wc: 'count lines, words and characters. wc -l counts lines only.', find: 'find [DIR] -name "*.txt"', sort: 'sort lines. -r reverse, -n numeric.', uniq: 'drop repeated lines. -c counts them.',
+      du: 'disk usage of files and folders.', df: 'free disk space.', free: 'memory use.', ps: 'running processes.', top: 'node vitals.', cp: 'copy a file. Writing works only inside ~guest.', nano: 'open a file in Notepad (editable only inside ~guest).', man: 'show this manual.' };
+    const walkFiles = (p, n, fn) => listDir(n).forEach(([k, v]) => { const q = (p === '/' ? '' : p) + '/' + k; v.type === 'dir' ? walkFiles(q, v, fn) : fn(q, v); });
+    const nVal = args => { const i = args.indexOf('-n'); if (i >= 0) return +args[i + 1] || 10; const m = args.find(a => /^-\d+$/.test(a)); return m ? +m.slice(1) : 10; };
+    const fileArgs = args => args.filter((a, i) => !a.startsWith('-') && args[i - 1] !== '-n');
+    const readArgs = args => fileArgs(args).map(a => { const p = norm(a, cwd), n = getNode(p); if (!n) throw new Error(`${a}: no such file`); if (n.type === 'dir') throw new Error(`${a}: is a directory`); return n.content; }).join('\n');
+    function filt(name, args, text) {
+      let L = text.replace(/\n$/, '').split('\n');
+      if (name === 'head') return L.slice(0, nVal(args)).join('\n');
+      if (name === 'tail') return L.slice(-nVal(args)).join('\n');
+      if (name === 'wc') { const w = text.split(/\s+/).filter(Boolean).length; return args.includes('-l') ? String(L.length) : `${L.length} ${w} ${text.length}`; }
+      if (name === 'sort') { L = args.includes('-n') ? L.sort((a, b) => parseFloat(a) - parseFloat(b)) : L.sort((a, b) => a.localeCompare(b)); return (args.includes('-r') ? L.reverse() : L).join('\n'); }
+      if (name === 'uniq') { const o = []; L.forEach(l => { const last = o[o.length - 1]; if (last && last[0] === l) last[1]++; else o.push([l, 1]); }); return o.map(([l, c]) => args.includes('-c') ? String(c).padStart(4) + ' ' + l : l).join('\n'); }
+      if (name === 'grep') { const flags = args.filter(a => /^-[a-z]+$/.test(a)).join(''), pat = args.find(a => !/^-[a-z]+$/.test(a)) || ''; const re = new RegExp(pat.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), flags.includes('i') ? 'i' : '');
+        return L.map((l, i) => [l, i]).filter(([l]) => flags.includes('v') ? !re.test(l) : re.test(l)).map(([l, i]) => (flags.includes('n') ? (i + 1) + ':' : '') + l).join('\n'); }
+      throw new Error(name + ': cannot be used in a pipe');
+    }
     const err = m => print(`<span class="t-err">${esc(m)}</span>`);
+    const PIPE_OK = ['grep', 'head', 'tail', 'wc', 'sort', 'uniq'];
     const setPs = () => { ps.textContent = prompt(); win.setTitle('Terminal — ' + pretty(cwd)); };
     win.body.addEventListener('click', () => { if (!getSelection().toString()) inp.focus(); });
 
@@ -470,6 +492,10 @@
   tree [dir]         show directory tree   open &lt;path|url&gt;  open with default app
   status             Zadar node status     threat           threat assessment
   top                node vitals           posts            the Operator's feed
+  grep head tail wc  search and slice      sort uniq find   pipes work: cat f | grep x | head
+  du df free ps      disk, memory, procs   file stat cal    file info, calendar
+  man &lt;cmd&gt;          manual                fortune          a cached AI line
+  guide              the terminal guide in ~/Documents
   forecast           today's weather       uptime           how long the node is up
   web [path]         open the browser      files [dir]      open file manager
   netscan            scan the site         neofetch         system info
@@ -483,6 +509,65 @@
       top: () => print((META.stats || []).map(([k, v]) => `<span class="t-acc">${esc(k.padEnd(8))}</span>${esc(v)}`).join('\n') + `\n<span class="t-acc">${'FEEDS'.padEnd(8)}</span>${esc(META.feeds || '?')}\n<span class="t-acc">${'UPTIME'.padEnd(8)}</span>${esc(META.uptime || '?')}`),
       posts: () => Apps.pulse(),
       dmesg: () => print(BOOT_LINES.map(([t, st]) => `${esc(t)}${st ? ` ... <span class="${st === 'ok' ? 't-ok' : 't-err'}">${st.toUpperCase()}</span>` : ''}`).join('\n')),
+      /* ---- standard tools (read-only system; writes only land in ~guest) ---- */
+      head: args => print(esc(filt('head', args, readArgs(args)))),
+      tail: args => print(esc(filt('tail', args, readArgs(args)))),
+      wc: args => print(esc(filt('wc', args, readArgs(args)))),
+      sort: args => print(esc(filt('sort', args, readArgs(args)))),
+      uniq: args => print(esc(filt('uniq', args, readArgs(args)))),
+      grep: args => {
+        const flags = args.filter(a => /^-[a-z]+$/.test(a)).join(''), rest = args.filter(a => !/^-[a-z]+$/.test(a));
+        if (!rest.length) return err('usage: grep [-i] [-n] [-r] pattern [file|dir]');
+        const re = new RegExp(rest[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), flags.includes('i') ? 'i' : '');
+        const targets = rest.slice(1).length ? rest.slice(1) : ['.'], out = [];
+        const scan = (p, n, show) => n.content.split('\n').forEach((l, i) => { if (re.test(l)) out.push((show ? `<span class="t-dir">${esc(pretty(p))}</span>:` : '') + (flags.includes('n') ? `<span class="t-dim">${i + 1}:</span>` : '') + esc(l).replace(re, m => `<span class="t-acc">${m}</span>`)); });
+        targets.forEach(t => {
+          const p = norm(t, cwd), n = getNode(p);
+          if (!n) return err(`grep: ${t}: no such file or directory`);
+          if (n.type === 'dir') { if (!flags.includes('r') && t !== '.') return err(`grep: ${t}: is a directory (use -r)`); walkFiles(p, n, (fp, fn) => { if (kindOf(fp, fn) !== 'image') scan(fp, fn, true); }); }
+          else scan(p, n, targets.length > 1);
+        });
+        print(out.join('\n') || '<span class="t-dim">(no matches)</span>');
+      },
+      find: args => {
+        const p = norm(args.find(a => !a.startsWith('-') && args[args.indexOf(a) - 1] !== '-name') || '.', cwd), n = getNode(p);
+        const ni = args.indexOf('-name'), pat = ni >= 0 ? args[ni + 1] : null;
+        const re = pat ? new RegExp('^' + pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', 'i') : null;
+        if (!n) return err('find: no such directory');
+        const out = [];
+        const walk = (q, node) => { if (!re || re.test(baseName(q))) out.push(esc(pretty(q))); if (node.type === 'dir') listDir(node).forEach(([k, v]) => walk((q === '/' ? '' : q) + '/' + k, v)); };
+        walk(p, n); print(out.slice(0, 400).join('\n'));
+      },
+      less: args => C.cat(args), more: args => C.cat(args),
+      file: args => args.forEach(a => { const p = norm(a, cwd), n = getNode(p); if (!n) return err(`file: ${a}: no such file`); print(`${esc(a)}: ${n.type === 'dir' ? 'directory' : { image: /^<svg/.test(n.content) ? 'SVG image' : 'image (link)', link: 'internet shortcut', game: 'game shortcut', text: 'UTF-8 text' }[kindOf(p, n)] || 'data'}`); }),
+      stat: args => args.forEach(a => { const p = norm(a, cwd), n = getNode(p); if (!n) return err(`stat: ${a}: no such file`);
+        print(`  File: ${esc(pretty(p))}\n  Size: ${n.type === 'dir' ? 4096 : n.content.length}\tType: ${n.type === 'dir' ? 'directory' : 'regular file'}\nAccess: ${readOnly(p) ? '(0444/-r--r--r--)  Uid: operator' : '(0644/-rw-r--r--)  Uid: guest'}\nModify: ${esc(META.updated || new Date().toString())}`); }),
+      du: args => { const p = norm(args.find(a => !a.startsWith('-')) || '.', cwd), n = getNode(p); if (!n) return err('du: no such directory');
+        const size = node => node.type === 'dir' ? Object.values(node.children).reduce((a, c) => a + size(c), 4096) : node.content.length;
+        const h = b => b > 1048576 ? (b / 1048576).toFixed(1) + 'M' : b > 1024 ? Math.round(b / 1024) + 'K' : b + 'B';
+        print((n.type === 'dir' ? listDir(n).map(([k, v]) => `${h(size(v)).padEnd(8)}${esc(k)}`).join('\n') + '\n' : '') + `${h(size(n)).padEnd(8)}<span class="t-acc">${esc(pretty(p))}</span>`); },
+      df: () => { const os = (META.stats || []).find(x => x[0] === 'OS'); print(`Filesystem      Size     Used     Mounted on\n/dev/nvme0n1p2  ${os ? esc(os[1].split('/')[1] || '?').padEnd(9) + esc(os[1].split('/')[0] + (/[A-Z]/.test(os[1].split('/')[0]) ? '' : ' GB')).padEnd(9) : '?        ?        '}/\n<span class="t-dim">(external drive not mounted for guests)</span>`); },
+      free: () => { const r = (META.stats || []).find(x => x[0] === 'RAM'); print(`        total   used\nMem:    ${r ? esc(r[1].split('/')[1] || '?').padEnd(8) + esc(r[1].split('/')[0] + (/[A-Z]/.test(r[1].split('/')[0]) ? '' : ' GB')) : '?'}\nSwap:   2.0 GB  0 B`); },
+      ps: () => print(`  PID TTY      CMD\n    1 ?        init\n  412 ?        cron\n  733 ?        sky --hourly\n  881 ?        os_live\n 1024 ?        build.sh (sleeping until :59)\n 2077 pts/0    nsh (guest)\n 2078 pts/0    ps`),
+      kill: () => err('kill: operation not permitted (guest)'),
+      hostname: () => print('itechie'),
+      id: () => print('uid=1001(guest) gid=1001(guest) groups=1001(guest)'),
+      env: () => print(`USER=guest\nHOME=${GUEST}\nSHELL=/bin/nsh\nHOSTNAME=itechie\nTZ=Europe/Zagreb\nLANG=en_GB.UTF-8\nPWD=${esc(cwd)}`),
+      which: args => args.forEach(a => C[a] ? print('/usr/bin/' + esc(a)) : err(`which: no ${a} in (/usr/bin)`)),
+      man: args => { const a = args[0]; if (!a) return err('What manual page do you want?'); if (!C[a]) return err(`No manual entry for ${a}`); print(`<span class="t-acc">${esc(a.toUpperCase())}(1)</span>\n${esc(MAN[a] || 'Does what it says. See ~/Documents/linux_terminal_guide.txt')}`); },
+      cal: () => { const d = new Date(), y = d.getFullYear(), m = d.getMonth(), first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+        let o = `   ${d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}\nMo Tu We Th Fr Sa Su\n` + '   '.repeat(first);
+        for (let i = 1; i <= days; i++) { o += i === d.getDate() ? `<span class="t-acc">${String(i).padStart(2)}</span> ` : String(i).padStart(2) + ' '; if ((first + i) % 7 === 0) o += '\n'; }
+        print(o); },
+      ping: args => { const h = args[0] || 'itechie.eu'; print(`PING ${esc(h)}: 56 data bytes`); [0, 1, 2, 3].forEach(i => setTimeout(() => print(/itechie|localhost|127\./.test(h) ? `64 bytes from ${esc(h)}: icmp_seq=${i} ttl=64 time=${(8 + Math.random() * 20).toFixed(1)} ms` : `Request timeout for icmp_seq ${i}`), 400 * (i + 1))); },
+      curl: () => err('curl: guest session has no outbound network. Try: web /'), wget: () => err('wget: guest session has no outbound network. Try: web /'),
+      ssh: () => err('ssh: connect to host: permission denied (guest)'),
+      ip: () => print(`1: lo: &lt;LOOPBACK,UP&gt; inet 127.0.0.1/8\n2: wlan0: &lt;BROADCAST,UP&gt; ssid iTechie_Node\n   inet 10.0.0.77/24 (guest)`), ifconfig: () => C.ip(),
+      cp: args => { if (args.length < 2) return err('usage: cp <src> <dst>'); const s0 = norm(args[0], cwd), n = getNode(s0); if (!n || n.type === 'dir') return err('cp: can only copy files');
+        let d = norm(args[1], cwd); if (getNode(d)?.type === 'dir') d = d + '/' + baseName(s0); fsWrite(d, n.content); print(`<span class="t-dim">copied to ${esc(pretty(d))}</span>`); },
+      nano: args => C.edit(args), vim: args => C.edit(args), vi: args => C.edit(args),
+      fortune: () => { const l = (LIVE.chat || []).flatMap(c => c.msgs.map(m => [c.who, m])); if (!l.length) return print('no fortunes cached.'); const [w, m] = l[Math.floor(Math.random() * l.length)]; print(`${esc(m)}\n<span class="t-dim">    — ${esc(w)}</span>`); },
+      guide: () => C.cat(['~/Documents/linux_terminal_guide.txt']),
       ls: args => {
         const all = args.includes('-a');
         const p = norm(args.find(a => !a.startsWith('-')) || '.', cwd);
@@ -490,7 +575,7 @@
         if (!n) return err(`ls: ${p}: no such file or directory`);
         if (n.type !== 'dir') return print(esc(baseName(p)));
         const items = listDir(n).filter(([k]) => all || !k.startsWith('.'));
-        print(items.map(([k, v]) => fmtName(k, v)).join('   ') || '<span class="t-dim">(empty)</span>');
+        print(items.map(([k, v]) => fmtName(k, v)).join(cap ? '\n' : '   ') || '<span class="t-dim">(empty)</span>');
       },
       cd: args => {
         const p = norm(args[0] || '~', cwd), n = getNode(p);
@@ -591,7 +676,19 @@
       const line = raw.trim();
       if (!line) return;
       history.push(line); if (history.length > 200) history.shift(); store.set('itos.history', history); hp = history.length;
-      const args = line.match(/"[^"]*"|'[^']*'|\S+/g).map(a => a.replace(/^(["'])(.*)\1$/, '$2'));
+      const parse = seg => seg.trim().match(/"[^"]*"|'[^']*'|\S+/g).map(a => a.replace(/^(["'])(.*)\1$/, '$2'));
+      const segs = line.split(/\s\|\s|\|(?=\s*\w)/).map(x => x.trim()).filter(Boolean);
+      if (segs.length > 1) {          // pipes: run the first command captured, feed its text through grep/head/tail/wc/sort/uniq
+        try {
+          const a0 = parse(segs[0]), c0 = a0.shift();
+          if (!C[c0]) return err(`nsh: command not found: ${c0}`);
+          cap = []; C[c0](a0, segs[0]); let text = cap.map(plain).join('\n'); cap = null;
+          for (const sg of segs.slice(1)) { const a = parse(sg), c = a.shift(); if (!PIPE_OK.includes(c)) throw new Error(`nsh: ${c}: not supported in a pipe (use ${PIPE_OK.join(', ')})`); text = filt(c, a, text); }
+          print(esc(text) || '<span class="t-dim">(nothing)</span>');
+        } catch (e) { cap = null; err(e.message); }
+        return setPs();
+      }
+      const args = parse(line);
       const cmd = args.shift();
       if (!C[cmd]) return err(`nsh: command not found: ${cmd}  (type 'help')`);
       try { C[cmd](args, line); } catch (e) { err(e.message); }
@@ -1048,10 +1145,16 @@
     $('#desktop').hidden = true; $('#off').hidden = false;
   }
   $('#power').onclick = boot;
+  function start() {      // phones get a notice first; "Open anyway" is remembered in this browser
+    const small = matchMedia('(max-width: 760px)').matches || (touch && Math.min(innerWidth, innerHeight) < 600);
+    if (!small || store.get('itos.mobileok', false)) return boot();
+    $('#boot').hidden = true; $('#mob').hidden = false;
+    $('#mob-go').onclick = () => { store.set('itos.mobileok', true); $('#mob').hidden = true; boot(); };
+  }
 
   // Expose a tiny API for tinkering from the dev console
   window.ITOS = { Apps, openPath, fs: { get: getNode }, meta: META };
 
   applySettings();
-  boot();
+  start();
 })();
