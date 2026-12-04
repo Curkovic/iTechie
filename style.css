@@ -1828,3 +1828,22 @@ body.lift-shake .wrap { animation: shake 0.12s linear 25; }
 .ix-count b { text-shadow: none; }
 .quiz-score, .countdown { text-shadow: none; }   /* no glowing text anywhere */
 .mission + .ob { margin-top: 14px; }   /* breathing room between the > line and the obsession block */
+/* obsession on phones: no VS column, Croatia stacked under World */
+@media (max-width: 700px) {
+  .ob-board { grid-template-columns: 1fr; }
+  .ob-mid { display: none; }
+  .ob-hr { text-align: left; border-top: 1px solid var(--line); }
+  .ob-side { padding: 10px 14px 12px; }
+  .ob-team { font-size: 0.7rem; }
+  .ob-take { font-size: 0.98rem; }
+}
+/* obsession: no top bar, thin frame like the events block, VS floating on the same background */
+.ob-plain { border: 1px solid var(--line-strong); background: rgba(0, 240, 255, 0.025); }
+.ob-label { display: flex; align-items: center; gap: 12px; margin: 0; padding: 10px 16px 0; font: 400 0.68rem var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--cyan); }
+.ob-plain .ob-mid { border: 0; background: none; }
+@media (max-width: 700px) { .ob-label { padding: 10px 14px 0; } }
+/* obsession label: above the VS on desktop, on top of the block on phones */
+.ob-label-top { display: none; }
+.ob-label-mid { padding: 0 0 4px; white-space: nowrap; }
+@media (max-width: 700px) { .ob-label-top { display: flex; } }
+.ob-label-top, .ob-label-mid, .ob-label { display: none !important; }   /* no "Today's obsession" label at all */
