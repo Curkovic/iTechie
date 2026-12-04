@@ -4,50 +4,183 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="color-scheme" content="dark" />
-<title>Posts // Mate Ćurković // iTechie.eu</title>
-<meta name="description" content="Every short post by Mate Ćurković on iTechie.eu, newest first." />
+<title>Operator log // Mate Ćurković // iTechie.eu</title>
+<meta name="description" content="Every short post by Mate Ćurković on iTechie.eu: thoughts, weather complaints and weekend projects from Zadar, as they happened." />
 <link rel="canonical" href="https://itechie.eu/posts/" />
 <link rel="alternate" type="application/rss+xml" title="Mate Ćurković // posts" href="/posts/feed.xml" />
 <meta property="og:type" content="website" />
-<meta property="og:title" content="Posts // Mate Ćurković" />
-<meta property="og:description" content="Short posts from Zadar." />
+<meta property="og:title" content="Operator log // Mate Ćurković" />
+<meta property="og:description" content="Short posts from Zadar, as they happened." />
 <meta property="og:url" content="https://itechie.eu/posts/" />
 <meta property="og:image" content="https://itechie.eu/og.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="/favicon.ico" />
 <link rel="stylesheet" href="/style.css?v=1795862258" />
+<style>
+:root { --bg: #07080a; --panel: #0d1014; --line: rgba(0, 240, 255, 0.16); --line-strong: rgba(0, 240, 255, 0.45);
+  --cyan: #00f0ff; --yellow: #fcee0a; --text: #d7dee3; --muted: #6b7780; --bright: #f2f6f8;
+  --mono: "Fira Code", ui-monospace, "SF Mono", Menlo, Consolas, monospace; --sans: "Rajdhani", "Inter", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html, body.tmp { margin: 0; height: 100%; }
+body.tmp { background: radial-gradient(ellipse at 40% 50%, rgba(0, 240, 255, 0.06), transparent 60%), var(--bg); color: var(--text); font-family: var(--sans); overflow: hidden; }
+body.tmp::after { content: ""; position: fixed; inset: 0; pointer-events: none; background: linear-gradient(rgba(0,0,0,0) 50%, rgba(0,0,0,0.18) 50%) 0 0 / 100% 3px; }
+
+.tm { display: grid; grid-template-columns: minmax(0, 1fr) 210px; grid-template-rows: auto minmax(0, 1fr); height: 100vh; height: 100dvh; max-width: 1100px; margin: 0 auto; padding: 18px 24px 0; column-gap: 24px; }
+.top { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.tm-crumb { font: 700 0.62rem var(--mono); letter-spacing: 0.28em; text-transform: uppercase; color: var(--muted); }
+.tm-crumb b { color: var(--cyan); }
+.count { font: 400 0.62rem var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- the wheel: centre card big, cards above and below shrink and fade ---------- */
+.wheel { position: relative; min-height: 0; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; perspective: 900px;
+  -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+.wheel::-webkit-scrollbar { display: none; }
+.pad { height: 42%; }
+.intro { transform-origin: center bottom; will-change: transform, opacity; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 4px 22px; }
+.intro h1 { margin: 0; font: 700 clamp(1.8rem, 4vw, 2.8rem)/1.05 var(--sans); letter-spacing: 0.04em; text-transform: uppercase; color: var(--bright); }
+.intro h1 span { color: var(--cyan); }
+.intro p { margin: 8px 0 0; max-width: 52ch; font-size: 1.05rem; line-height: 1.45; color: var(--muted); }
+.intro .meta { white-space: nowrap; margin-top: 12px; font: 400 0.66rem var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--yellow); }
+.intro .meta i { font-style: normal; color: var(--cyan); animation: nudge 1.6s ease-in-out infinite; display: inline-block; }
+@keyframes nudge { 50% { transform: translateY(4px); } }
+.snap { scroll-snap-align: center; padding: 10px 0; }
+.card { padding: 18px 22px 16px; background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--line-strong); border-radius: 14px;
+  transform-origin: center center; will-change: transform, opacity; transition: border-color 0.25s, box-shadow 0.25s; cursor: pointer; }
+.card.on { border-color: var(--line-strong); border-left-color: var(--cyan); box-shadow: 0 0 28px rgba(0, 240, 255, 0.1); cursor: default; }
+.c-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.c-date { font: 700 1.35rem/1.1 var(--sans); letter-spacing: 0.03em; text-transform: uppercase; color: var(--bright); }
+.c-ago { font: 400 0.72rem var(--mono); color: var(--muted); white-space: nowrap; }
+.card.on .c-ago { color: var(--yellow); }
+.post { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+.post time { font: 400 0.76rem var(--mono); color: var(--cyan); padding-top: 3px; }
+.post p { margin: 0; font-size: 1.12rem; line-height: 1.42; color: var(--text); }
+.card.on .post p { color: var(--bright); }
+
+/* ---------- the scrubber: a ruler of small lines, one per day; the focused one grows and carries its date ---------- */
+.ruler { position: relative; min-height: 0; margin: 16px 0 24px; padding: 0; list-style: none; display: flex; flex-direction: column; justify-content: space-between;
+  border-left: 1px solid var(--line); touch-action: none; cursor: ns-resize; user-select: none; }
+.ruler li { position: relative; height: 2px; }
+.ruler li i { position: absolute; left: 0; top: 0; height: 2px; width: var(--w, 10px); border-radius: 2px; background: var(--line-strong); transition: width 0.18s ease-out, background 0.18s; }
+.ruler li.on i { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+.ruler li b { position: absolute; left: calc(var(--w, 10px) + 10px); top: 50%; transform: translateY(-50%); white-space: nowrap; font: 400 0.64rem var(--mono); letter-spacing: 0.06em;
+  color: var(--muted); opacity: 0; transition: opacity 0.18s, left 0.18s; pointer-events: none; }
+.ruler li.near b { opacity: 0.55; }
+.ruler li.on b { opacity: 1; color: var(--bright); font-size: 0.74rem; }
+.ruler li b small { display: none; }
+.ruler li b .sh { display: none; }
+.ruler li.on b small { display: block; margin-top: 2px; font-size: 0.6rem; color: var(--yellow); letter-spacing: 0.1em; }
+.ruler li.mo::before { content: attr(data-m); position: absolute; right: 8px; top: -6px; font: 400 0.54rem var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--yellow); opacity: 0.8; }
+
+@media (max-width: 760px) {
+  .tm { grid-template-columns: minmax(0, 1fr) 64px; padding: 14px 10px 0 14px; column-gap: 10px; }
+  .ruler li i { width: calc(var(--w, 10px) * 0.5); }
+  .ruler li b { left: calc(var(--w, 10px) * 0.5 + 6px); font-size: 0.56rem; }
+  .ruler li b .lg { display: none; }
+  .ruler li b .sh { display: inline; }
+  .ruler li.on b { font-size: 0.6rem; }
+  .ruler li.near b, .ruler li.mo::before { opacity: 0; }
+  .ruler li b small { display: none !important; }
+  .count { display: none; }
+  .c-date { font-size: 1.15rem; }
+  .post { grid-template-columns: 1fr; gap: 2px; }
+  .card { padding: 14px 16px 12px; }
+}
+.post p + p { margin-top: 8px; }
+.post .tx-link { color: var(--cyan); }
+.post.hl p { color: var(--yellow); }
+.tm-crumb a { color: var(--muted); } .tm-crumb a:hover { color: var(--bright); }
+.count a { color: var(--cyan); }
+</style>
 </head>
-<body class="blog pt-page">
-<div class="crt" aria-hidden="true"></div>
-<div class="wrap narrow">
-  <nav class="crumb"><a href="/"><span class="chev">&lsaquo;</span> cd .. / return_to_root</a></nav>
-  <section class="panel">
-    <div class="panel-head"><span>Operator log</span><small>22 posts &middot; since October 2026 &middot; <a href="/posts/feed.xml">RSS</a></small></div>
-    <div class="panel-body">
-      <label class="pt-search"><span>&gt;</span><input type="search" id="q" placeholder="search posts&hellip;" autocomplete="off" /></label>
-      <ul class="tx pt-list"><li class="pt-month">DECEMBER 2026</li><li class="tx-item pt-p latest" id="2026-12-03-1359" data-s="from ubuntu to debian, what a joy…"><time><a class="pt-time" href="#2026-12-03-1359" data-ts="1796302763" title="03 Dec 2026, 13:59">03 Dec 13:59</a></time><p>From Ubuntu to Debian, what a joy…</p></li><li class="pt-month">NOVEMBER 2026</li><li class="tx-item pt-p" id="2026-11-28-1622" data-s="making fažol eta 2.5 hours, eat time 20 minutes."><time><a class="pt-time" href="#2026-11-28-1622" data-ts="1795879375" title="28 Nov 2026, 16:22">28 Nov 16:22</a></time><p>Making fažol eta 2.5 hours, eat time 20 minutes.</p></li><li class="tx-item pt-p" id="2026-11-27-1604" data-s="i really have some issues with making plans for the weekend."><time><a class="pt-time" href="#2026-11-27-1604" data-ts="1795791893" title="27 Nov 2026, 16:04">27 Nov 16:04</a></time><p>I really have some issues with making plans for the weekend.</p></li><li class="tx-item pt-p" id="2026-11-23-1900" data-s="let’s see what gta 6 is all about 🎮"><time><a class="pt-time" href="#2026-11-23-1900" data-ts="1795456800" title="23 Nov 2026, 19:00">23 Nov 19:00</a></time><p>Let’s see what GTA 6 is all about 🎮</p></li><li class="tx-item pt-p" id="2026-11-22-2355" data-s="events are live, finally normal calendar for zadar. no more digging and endless scrolling."><time><a class="pt-time" href="#2026-11-22-2355" data-ts="1795388120" title="22 Nov 2026, 23:55">22 Nov 23:55</a></time><p>Events are live, finally normal calendar for Zadar. No more digging and endless scrolling.</p></li><li class="tx-item pt-p" id="2026-11-21-1936" data-s="eventfull saturday. added ai columnist named miles and also grok is doing a humanity damage report. hopefully tomorrow at 11pm we will see how it lands. 🤞"><time><a class="pt-time" href="#2026-11-21-1936" data-ts="1795286183" title="21 Nov 2026, 19:36">21 Nov 19:36</a></time><p>Eventfull Saturday. Added AI columnist named Miles and also Grok is doing a humanity damage report. Hopefully tomorrow at 11pm we will see how it lands. 🤞</p></li><li class="tx-item pt-p" id="2026-11-20-2225" data-s="dark gray or black?"><time><a class="pt-time" href="#2026-11-20-2225" data-ts="1795209905" title="20 Nov 2026, 22:25">20 Nov 22:25</a></time><p>Dark gray or black?</p></li><li class="tx-item pt-p" id="2026-11-20-1604" data-s="oh, it is friday. i need to make plans."><time><a class="pt-time" href="#2026-11-20-1604" data-ts="1795187069" title="20 Nov 2026, 16:04">20 Nov 16:04</a></time><p>Oh, it is Friday. I need to make plans.</p></li><li class="tx-item pt-p" id="2026-11-19-1744" data-s="it rains quite so often and i’m always so surprised and annoyed"><time><a class="pt-time" href="#2026-11-19-1744" data-ts="1795106694" title="19 Nov 2026, 17:44">19 Nov 17:44</a></time><p>It rains quite so often and I’m always so surprised and annoyed</p></li><li class="tx-item pt-p" id="2026-11-18-1351" data-s="i actually managed to enjoy my coffee outside during the brief ten minutes of sunshine 🌞"><time><a class="pt-time" href="#2026-11-18-1351" data-ts="1795006286" title="18 Nov 2026, 13:51">18 Nov 13:51</a></time><p>I actually managed to enjoy my coffee outside during the brief ten minutes of sunshine 🌞</p></li><li class="tx-item pt-p" id="2026-11-17-2346" data-s="netflix and sleep 💤"><time><a class="pt-time" href="#2026-11-17-2346" data-ts="1794955609" title="17 Nov 2026, 23:46">17 Nov 23:46</a></time><p>Netflix and sleep 💤</p></li><li class="tx-item pt-p" id="2026-11-17-2058" data-s="why does this feel like old school twitter?"><time><a class="pt-time" href="#2026-11-17-2058" data-ts="1794945519" title="17 Nov 2026, 20:58">17 Nov 20:58</a></time><p>Why does this feel like old school Twitter?</p></li><li class="tx-item pt-p" id="2026-11-17-1648" data-s="i had no idea tomorrow was a holiday now i need to make plans 🥵"><time><a class="pt-time" href="#2026-11-17-1648" data-ts="1794930493" title="17 Nov 2026, 16:48">17 Nov 16:48</a></time><p>I had no idea tomorrow was a holiday now I need to make plans 🥵</p></li><li class="tx-item pt-p" id="2026-11-17-0048" data-s="weekend project is working but needs some debugging 🤮"><time><a class="pt-time" href="#2026-11-17-0048" data-ts="1794872902" title="17 Nov 2026, 00:48">17 Nov 00:48</a></time><p>Weekend project is working but needs some debugging 🤮</p></li><li class="tx-item pt-p" id="2026-11-16-0850" data-s="good morning world it is such a beautiful day 💪 live long and prosper 🖖"><time><a class="pt-time" href="#2026-11-16-0850" data-ts="1794815423" title="16 Nov 2026, 08:50">16 Nov 08:50</a></time><p>Good morning world it is such a beautiful day 💪 live long and prosper 🖖</p></li><li class="tx-item pt-p" id="2026-11-16-0615" data-s="i’ll try to get some sleep or get up and make a coffe who knows"><time><a class="pt-time" href="#2026-11-16-0615" data-ts="1794806114" title="16 Nov 2026, 06:15">16 Nov 06:15</a></time><p>I’ll try to get some sleep or get up and make a coffe who knows</p></li><li class="tx-item pt-p" id="2026-11-16-0602" data-s="rainy night didn’t sleep well 😴"><time><a class="pt-time" href="#2026-11-16-0602" data-ts="1794805363" title="16 Nov 2026, 06:02">16 Nov 06:02</a></time><p>Rainy night didn’t sleep well 😴</p></li><li class="tx-item pt-p" id="2026-11-15-1941" data-s="this look fun"><time><a class="pt-time" href="#2026-11-15-1941" data-ts="1794768092" title="15 Nov 2026, 19:41">15 Nov 19:41</a></time><p>This look fun</p></li><li class="tx-item pt-p" id="2026-11-15-1753" data-s="love is love"><time><a class="pt-time" href="#2026-11-15-1753" data-ts="1794761601" title="15 Nov 2026, 17:53">15 Nov 17:53</a></time><p>Love is love</p></li><li class="tx-item pt-p" id="2026-11-15-1436" data-s="just another calm sunday"><time><a class="pt-time" href="#2026-11-15-1436" data-ts="1794749806" title="15 Nov 2026, 14:36">15 Nov 14:36</a></time><p>Just another calm Sunday</p></li><li class="tx-item pt-p" id="2026-11-01-2336" data-s="hey hey"><time><a class="pt-time" href="#2026-11-01-2336" data-ts="1793572573" title="01 Nov 2026, 23:36">01 Nov 23:36</a></time><p>Hey hey</p></li><li class="pt-month">OCTOBER 2026</li><li class="tx-item pt-p" id="2026-10-10-1746" data-s="hello im posting to itechie!!!"><time><a class="pt-time" href="#2026-10-10-1746" data-ts="1791647192" title="10 Oct 2026, 17:46">10 Oct 17:46</a></time><p>Hello im posting to iTechie!!!</p></li></ul>
-      <p class="tx-empty" id="none" hidden>No post matches.</p>
-    </div>
-  </section>
-  <footer class="panel foot">
-    <p>&copy; iTechie.eu // Zadar, HR</p>
-    <p class="muted"><a href="/">cd ~</a> &middot; <a href="/ARCHIVES.html">blog</a> &middot; <a href="/posts/feed.xml">RSS</a></p>
-  </footer>
+<body class="tmp">
+<div class="tm">
+  <div class="top"><span class="tm-crumb"><a href="/">&lsaquo; cd ..</a> / <b>operator_log</b> // time machine</span><span class="count">23 transmissions &middot; 15 days &middot; <a href="/posts/feed.xml">RSS</a></span></div>
+  <div class="wheel" id="wheel">
+    <div class="pad intro"><h1>Operator <span>log</span></h1><p>Short transmissions from Zadar: thoughts, weather complaints and weekend projects, as they happened.</p><div class="meta">23 posts &middot; since Oct 2026 <i>&darr;</i></div></div>
+<div class="snap"><article class="card" data-date="2026-12-04" data-n="1" data-t="12:31"><div class="c-head"><span class="c-date">Friday 4 December</span><span class="c-ago"></span></div><div class="post" id="2026-12-04-1231"><time>12:31</time><div><p>Today’s day has a such a beautiful vibe, plan to do some home improvements on the weekend. Wish me luck.</p></div></div></article></div>
+<div class="snap"><article class="card" data-date="2026-12-03" data-n="1" data-t="13:59"><div class="c-head"><span class="c-date">Thursday 3 December</span><span class="c-ago"></span></div><div class="post" id="2026-12-03-1359"><time>13:59</time><div><p>From Ubuntu to Debian, what a joy…</p></div></div></article></div>
+<div class="snap"><article class="card" data-date="2026-11-28" data-n="1" data-t="16:22"><div class="c-head"><span class="c-date">Saturday 28 November</span><span class="c-ago"></span></div><div class="post" id="2026-11-28-1622"><time>16:22</time><div><p>Making fažol eta 2.5 hours, eat time 20 minutes.</p></div></div></article></div>
+<div class="snap"><article class="card" data-date="2026-11-27" data-n="1" data-t="16:04"><div class="c-head"><span class="c-date">Friday 27 November</span><span class="c-ago"></span></div><div class="post" id="2026-11-27-1604"><time>16:04</time><div><p>I really have some issues with making plans for the weekend.</p></div></div></article></div>
+<div class="snap"><article class="card" data-date="2026-11-23" data-n="1" data-t="19:00"><div class="c-head"><span class="c-date">Monday 23 November</span><span class="c-ago"></span></div><div class="post" id="2026-11-23-1900"><time>19:00</time><div><p>Let’s see what GTA 6 is all about 🎮</p></div></div></article></div>
+<div class="snap"><article class="card" data-date="2026-11-22" data-n="1" data-t="23:55"><div class="c-head"><span class="c-date">Sunday 22 November</span><span class="c-ago"></span></div><div class="post" id="2026-11-22-2355"><time>23:55</time><div><p>Events are live, finally normal calendar for Zadar. No more digging and endless scrolling.</p></div></div></article></div>
+<div class="snap"><article class="card" data-date="2026-11-21" data-n="1" data-t="19:36"><div class="c-head"><span class="c-date">Saturday 21 November</span><span class="c-ago"></span></div><div class="post" id="2026-11-21-1936"><time>19:36</time><div><p>Eventfull Saturday. Added AI columnist named Miles and also Grok is doing a humanity damage report. Hopefully tomorrow at 11pm we will see how it lands. 🤞</p></div></div></article></div>
+<div class="snap"><article class="card" data-date="2026-11-20" data-n="2" data-t="16:04–22:25"><div class="c-head"><span class="c-date">Friday 20 November</span><span class="c-ago"></span></div><div class="post" id="2026-11-20-1604"><time>16:04</time><div><p>Oh, it is Friday. I need to make plans.</p></div></div><div class="post" id="2026-11-20-2225"><time>22:25</time><div><p>Dark gray or black?</p></div></div></article></div>
+<div class="snap"><article class="card" data-date="2026-11-19" data-n="1" data-t="17:44"><div class="c-head"><span class="c-date">Thursday 19 November</span><span class="c-ago"></span></div><div class="post" id="2026-11-19-1744"><time>17:44</time><div><p>It rains quite so often and I’m always so surprised and annoyed</p></div></div></article></div>
+<div class="snap"><article class="card" data-date="2026-11-18" data-n="1" data-t="13:51"><div class="c-head"><span class="c-date">Wednesday 18 November</span><span class="c-ago"></span></div><div class="post" id="2026-11-18-1351"><time>13:51</time><div><p>I actually managed to enjoy my coffee outside during the brief ten minutes of sunshine 🌞</p></div></div></article></div>
+<div class="snap"><article class="card" data-date="2026-11-17" data-n="4" data-t="00:48–23:46"><div class="c-head"><span class="c-date">Tuesday 17 November</span><span class="c-ago"></span></div><div class="post" id="2026-11-17-0048"><time>00:48</time><div><p>Weekend project is working but needs some debugging 🤮</p></div></div><div class="post" id="2026-11-17-1648"><time>16:48</time><div><p>I had no idea tomorrow was a holiday now I need to make plans 🥵</p></div></div><div class="post" id="2026-11-17-2058"><time>20:58</time><div><p>Why does this feel like old school Twitter?</p></div></div><div class="post" id="2026-11-17-2346"><time>23:46</time><div><p>Netflix and sleep 💤</p></div></div></article></div>
+<div class="snap"><article class="card" data-date="2026-11-16" data-n="3" data-t="06:02–08:50"><div class="c-head"><span class="c-date">Monday 16 November</span><span class="c-ago"></span></div><div class="post" id="2026-11-16-0602"><time>06:02</time><div><p>Rainy night didn’t sleep well 😴</p></div></div><div class="post" id="2026-11-16-0615"><time>06:15</time><div><p>I’ll try to get some sleep or get up and make a coffe who knows</p></div></div><div class="post" id="2026-11-16-0850"><time>08:50</time><div><p>Good morning world it is such a beautiful day 💪 live long and prosper 🖖</p></div></div></article></div>
+<div class="snap"><article class="card" data-date="2026-11-15" data-n="3" data-t="14:36–19:41"><div class="c-head"><span class="c-date">Sunday 15 November</span><span class="c-ago"></span></div><div class="post" id="2026-11-15-1436"><time>14:36</time><div><p>Just another calm Sunday</p></div></div><div class="post" id="2026-11-15-1753"><time>17:53</time><div><p>Love is love</p></div></div><div class="post" id="2026-11-15-1941"><time>19:41</time><div><p>This look fun</p></div></div></article></div>
+<div class="snap"><article class="card" data-date="2026-11-01" data-n="1" data-t="23:36"><div class="c-head"><span class="c-date">Sunday 1 November</span><span class="c-ago"></span></div><div class="post" id="2026-11-01-2336"><time>23:36</time><div><p>Hey hey</p></div></div></article></div>
+<div class="snap"><article class="card" data-date="2026-10-10" data-n="1" data-t="17:46"><div class="c-head"><span class="c-date">Saturday 10 October</span><span class="c-ago"></span></div><div class="post" id="2026-10-10-1746"><time>17:46</time><div><p>Hello im posting to iTechie!!!</p></div></div></article></div>
+    <div class="pad"></div>
+  </div>
+  <ul class="ruler" id="rail" aria-label="Timeline"></ul>
 </div>
 <script>
 (function () {
-  function ago(s) { var d = Date.now() / 1000 - s;
-    if (d < 60) return "just now"; if (d < 3600) return Math.floor(d / 60) + " min ago";
-    if (d < 86400) return Math.floor(d / 3600) + " h ago"; if (d < 7 * 86400) return Math.floor(d / 86400) + " d ago"; return null; }
-  document.querySelectorAll(".pt-time").forEach(function (a) { var t = ago(+a.dataset.ts); if (t) a.textContent = t; });
-  var q = document.getElementById("q"), posts = document.querySelectorAll(".pt-p"), months = document.querySelectorAll(".pt-month"), none = document.getElementById("none");
-  q.addEventListener("input", function () {
-    var v = q.value.trim().toLowerCase(), n = 0;
-    posts.forEach(function (p) { var hit = !v || p.dataset.s.indexOf(v) > -1; p.hidden = !hit; if (hit) n++; });
-    months.forEach(function (m) { m.hidden = !!v; });
-    none.hidden = n > 0;
+  var WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MO = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  var wheel = document.getElementById("wheel"), rail = document.getElementById("rail"), intro = wheel.querySelector(".intro");
+  var cards = [].slice.call(wheel.querySelectorAll(".card")), ticks = [], last = "";
+  if (!cards.length) return;
+  function dt(d) { var a = d.split("-"); return new Date(+a[0], +a[1] - 1, +a[2]); }
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  cards.forEach(function (c, i) {
+    var x = dt(c.dataset.date), ago = Math.round((today - x) / 864e5), n = +c.dataset.n;
+    c.querySelector(".c-ago").innerHTML = ago <= 0 ? "today" : "T&minus;" + ago + (ago === 1 ? " day" : " days");
+    var m = x.getFullYear() + "-" + x.getMonth(), li = document.createElement("li");
+    if (m !== last) { li.className = "mo"; li.dataset.m = MO[x.getMonth()] + " " + String(x.getFullYear()).slice(2); last = m; }
+    li.innerHTML = '<i></i><b><span class="lg">' + WD[x.getDay()] + " " + x.getDate() + " " + MO[x.getMonth()] + '</span><span class="sh">' + x.getDate() + " " + MO[x.getMonth()] +
+      "</span><small>" + n + (n === 1 ? " post · " : " posts · ") + c.dataset.t + "</small></b>";
+    rail.appendChild(li); ticks.push(li);
+    c.addEventListener("click", function () { if (!c.classList.contains("on")) go(i); });
   });
-  if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.classList.add("pt-hl"); }
+  function center(i, smooth) {
+    var s = cards[i].parentNode;
+    wheel.scrollTo({ top: s.offsetTop - wheel.clientHeight / 2 + s.offsetHeight / 2, behavior: smooth ? "smooth" : "auto" });
+  }
+  function go(i) { center(Math.max(0, Math.min(cards.length - 1, i)), true); }
+  var cur = -1, raf = null;
+  function paint() {
+    raf = null;
+    var k = Math.min(1, wheel.scrollTop / Math.max(1, intro.offsetHeight * 0.6));
+    intro.style.transform = "scale(" + (1 - k * 0.22).toFixed(3) + ") rotateX(" + (k * 18).toFixed(1) + "deg)";
+    intro.style.opacity = (1 - k * 0.75).toFixed(3);
+    var mid = wheel.scrollTop + wheel.clientHeight / 2, half = wheel.clientHeight / 2, best = 0, bd = 1e9;
+    cards.forEach(function (c, i) {
+      var s = c.parentNode, ctr = s.offsetTop + s.offsetHeight / 2, d = (ctr - mid) / half, a = Math.min(Math.abs(d), 1.4);
+      c.style.transform = "scale(" + (1 - a * 0.22).toFixed(3) + ") rotateX(" + (-d * 18).toFixed(1) + "deg)";
+      c.style.opacity = (1 - a * 0.6).toFixed(3);
+      if (Math.abs(ctr - mid) < bd) { bd = Math.abs(ctr - mid); best = i; }
+    });
+    if (best !== cur) {
+      if (cur >= 0) { cards[cur].classList.remove("on"); ticks[cur].classList.remove("on"); }
+      cur = best; cards[cur].classList.add("on"); ticks[cur].classList.add("on");
+      ticks.forEach(function (t, n) {
+        var dist = Math.abs(n - cur);
+        t.style.setProperty("--w", (dist === 0 ? 34 : dist === 1 ? 20 : dist === 2 ? 14 : 9) + "px");
+        t.classList.toggle("near", dist === 1);
+      });
+    }
+  }
+  wheel.addEventListener("scroll", function () { if (!raf) raf = requestAnimationFrame(paint); });
+  window.addEventListener("resize", paint);
+  var scrubbing = false;
+  function scrubTo(y) {
+    var r = rail.getBoundingClientRect(), f = Math.max(0, Math.min(1, (y - r.top) / r.height));
+    center(Math.round(f * (cards.length - 1)), !scrubbing);
+  }
+  rail.addEventListener("pointerdown", function (ev) { scrubbing = true; rail.setPointerCapture(ev.pointerId); scrubTo(ev.clientY); });
+  rail.addEventListener("pointermove", function (ev) { if (scrubbing) scrubTo(ev.clientY); });
+  rail.addEventListener("pointerup", function () { scrubbing = false; });
+  rail.addEventListener("pointercancel", function () { scrubbing = false; });
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "ArrowDown") { ev.preventDefault(); go(cur + 1); }
+    if (ev.key === "ArrowUp") { ev.preventDefault(); go(cur - 1); }
+  });
+  paint();
+  var target = location.hash && document.getElementById(location.hash.slice(1));   // links from the RSS feed / homepage
+  if (target && target.closest(".card")) { target.classList.add("hl"); center(cards.indexOf(target.closest(".card")), false); }
+  else center(0, false);
 })();
 </script>
 </body>
