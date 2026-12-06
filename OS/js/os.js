@@ -26,6 +26,7 @@
     home: '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>',
     power: '<svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>',
     reboot: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>',
+    gull: '<svg viewBox="0 0 24 24"><path d="M2 8c4-1 7 1 10 6 3-5 6-7 10-6"/><path d="M12 14l-1 2"/></svg>',
     post: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
     wifi: '<svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg>',
     game: '',
@@ -523,6 +524,7 @@
       web: args => Apps.browser(args[0] || '/'),
       top: () => print((META.stats || []).map(([k, v]) => `<span class="t-acc">${esc(k.padEnd(8))}</span>${esc(v)}`).join('\n') + `\n<span class="t-acc">${'FEEDS'.padEnd(8)}</span>${esc(META.feeds || '?')}\n<span class="t-acc">${'UPTIME'.padEnd(8)}</span>${esc(META.uptime || '?')}`),
       posts: () => Apps.pulse(),
+      galeb: () => Apps.pulse(),
       dmesg: () => print(BOOT_LINES.map(([t, st]) => `${esc(t)}${st ? ` ... <span class="${st === 'ok' ? 't-ok' : 't-err'}">${st.toUpperCase()}</span>` : ''}`).join('\n')),
       /* ---- standard tools (read-only system; writes only land in ~guest) ---- */
       head: args => print(esc(filt('head', args, readArgs(args)))),
@@ -788,7 +790,7 @@
     { id: 'files', name: 'Files', icon: 'folder', run: () => Apps.files() },
     { id: 'terminal', name: 'Terminal', icon: 'term', run: () => Apps.terminal() },
     { id: 'browser', name: 'Web', icon: 'globe', run: () => Apps.browser('/') },
-    { id: 'pulse', name: 'Pulse', icon: 'post', run: () => Apps.pulse() },
+    { id: 'galeb', name: 'Galeb', icon: 'gull', run: () => Apps.pulse() },
     { id: 'kino', name: 'Kino', icon: 'film', run: () => Apps.kino() },
     { id: 'writer', name: 'Writer', icon: 'doc', run: () => Apps.writer() },
     { id: 'relay', name: 'Relay', icon: 'chat', run: () => Apps.relay() },
@@ -808,13 +810,13 @@
       content: `[Desktop Entry]\nType=Application\nName=${a.name}\nExec=${web ? 'web ' + web[1] : a.id}\nIcon=${a.icon}\nTerminal=false\n` };
   }))(getNode(HOME + '/Desktop'));
 
-  /* ---------- Pulse: the Operator's posts, social-app style ---------- */
+  /* ---------- Galeb (was Pulse): the Operator's posts, social-app style ---------- */
   const hash = t => { let h = 2166136261; for (const c of String(t)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
   const ago = t => { const m = Math.max(1, Math.round((Date.now() / 1000 - t) / 60)); return m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : new Date(t * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
   const linkify = h => h.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
   Apps.pulse = () => {
     const NAME = 'Mate', HANDLE = '@mateCurkkovic';
-    const posts = LIVE.posts || [], win = createWindow({ title: 'Pulse — ' + HANDLE, icon: 'post', w: 540, h: 660 });
+    const posts = LIVE.posts || [], win = createWindow({ title: 'Galeb — ' + HANDLE, icon: 'gull', w: 540, h: 660 });
     const av = cls => `<img class="pl-av ${cls || ''}" src="/favicon.ico" alt="">`;
     win.body.innerHTML = `<div class="pulse"><div class="pl-cover"></div><div class="pl-prof">${av('big')}
       <b>${NAME}</b><small>${HANDLE}</small><p>Keeping a survival terminal alive on the Adriatic. Posting from the phone, mostly.</p>
@@ -872,16 +874,28 @@
   };
 
   /* ---------- Stars Say: real planet positions, made-up meanings ---------- */
-  const MEAN = { Sun: 'your core self', Moon: 'your mood', Mercury: 'messages and cables', Venus: 'love and fonts', Mars: 'drive and arguments', Jupiter: 'luck', Saturn: 'rules and deadlines', Uranus: 'surprises', Neptune: 'dreams and Wi-Fi' };
-  const FLAV = { Aries: 'rushes in without reading the docs', Taurus: 'refuses to move until the coffee is ready', Gemini: 'talks to two people at once', Cancer: 'stays home with snacks and a backup', Leo: 'wants an audience for every commit',
-    Virgo: 'quietly fixes your CSS', Libra: 'can\'t choose between two fonts', Scorpio: 'reads your logs at 3 a.m.', Sagittarius: 'books a ferry to an island with no signal', Capricorn: 'builds the backup of the backup',
-    Aquarius: 'invents a protocol nobody asked for', Pisces: 'forgets the charger, again' };
+  // Stars Say: real planet signs (Night Sky module), made-up horoscope: "Your <planet thing> <sign joke>."
+  const MEAN = { Sun: 'Your ego', Moon: 'Your mood', Mercury: 'Your inbox', Venus: 'Your love life', Mars: 'Your temper', Jupiter: 'Your luck', Saturn: 'Your boss', Uranus: 'Your router', Neptune: 'Your Wi-Fi' };
+  const FLAV = {   // three per sign: planets sharing a sign each get a different one
+    Aries: ['rushes in without reading the docs', 'hits Send before the attachment', 'restarts the server just to see what happens'],
+    Taurus: ['refuses to move until the coffee is ready', 'will not update, ever', 'orders the same burek as yesterday'],
+    Gemini: ['talks to two people at once', 'has 41 tabs open and needs all of them', 'agrees with both sides of the argument'],
+    Cancer: ['stays home with snacks and a backup', 'keeps every cable, just in case', 'gets emotional at the sunset on the Riva'],
+    Leo: ['wants an audience for every commit', 'posts the screenshot before the fix', 'expects applause for a working printer'],
+    Virgo: ['quietly fixes your CSS', 'alphabetises the spice drawer', 'finds the typo in your apology'],
+    Libra: ['can\'t choose between two fonts', 'asks for a second opinion on the first opinion', 'settles on a beige nobody likes'],
+    Scorpio: ['reads your logs at 3 a.m', 'keeps a list of everyone who left you on read', 'checks who viewed your profile. Twice'],
+    Sagittarius: ['books a ferry to an island with no signal', 'starts a new hobby before lunch', 'packs a passport for a trip to the shop'],
+    Capricorn: ['builds the backup of the backup', 'schedules a meeting about the meeting', 'files the receipts nobody asked for'],
+    Aquarius: ['invents a protocol nobody asked for', 'explains the future to a pigeon', 'runs Linux on the toaster'],
+    Pisces: ['forgets the charger, again', 'drifts off mid-sentence and calls it art', 'waits for a sign. This is it'] };
   Apps.stars = () => {
     const a = LIVE.astro || [], win = createWindow({ title: 'Stars Say', icon: 'moon', w: 560, h: 620 });
     const moon = a.find(x => x.n === 'Moon'), sun = a.find(x => x.n === 'Sun');
     win.body.innerHTML = `<div class="stars"><h2>Today, the stars say</h2><p class="st-sub">${new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}${moon && moon.ill != null ? ' · Moon ' + Math.round(moon.ill * 100) + '% lit' : ''}</p>
-      ${sun ? `<p class="st-big">Sun in <b>${esc(sun.s)}</b>: ${esc(FLAV[sun.s] || '')}. Plan accordingly.</p>` : ''}
-      ${a.map(x => `<div class="st-row"><b>${esc(x.n)}</b><span>in ${esc(x.s)} ${x.deg}°</span><p>Rules ${esc(MEAN[x.n] || 'something')}. In ${esc(x.s)}, it ${esc((FLAV[x.s] || 'does something').replace(/\.$/, ''))}.</p></div>`).join('') || '<p>The sky is not responding.</p>'}
+      ${sun ? `<p class="st-big">Sun in <b>${esc(sun.s)}</b>: ${esc((FLAV[sun.s] || [''])[0])}. Plan accordingly.</p>` : ''}
+      ${a.map((x, i) => { const k = a.slice(0, i).filter(y => y.s === x.s).length, f = FLAV[x.s] || ['does something'];
+        return `<div class="st-row"><b>${esc(x.n)}</b><span>in ${esc(x.s)} ${x.deg}°</span><p>${esc(MEAN[x.n] || 'Your day')} ${esc(f[k % f.length])}.</p></div>`; }).join('') || '<p>The sky is not responding.</p>'}
       <p class="st-foot">Planet positions are real, computed for Zadar by the Night Sky module. The meanings are entirely made up.</p></div>`;
     return win;
   };
@@ -928,16 +942,37 @@
   Apps.relay = (who) => {
     const list = LIVE.chat || [], win = createWindow({ title: 'Relay', icon: 'chat', w: 760, h: 540 });
     let cur = Math.max(0, list.findIndex(c => c.who === who));
+    // Miles is "online": the guest can write, he answers once with an excuse, then drops offline (this window only, nothing is sent anywhere)
+    const MILES_BUSY = ["I'm at my friend's place, we're playing GTA VI.", "I'm on the motorbike. The old one, obviously.", "the bura took my umbrella, I'm chasing it.",
+      "I'm at the Sea Organ recording \"ambience\" for a column.", "I'm in the queue at the post office. Day three.", "my mum is on the other line. She wins.",
+      "I'm at the market haggling over figs.", "deadline in 20 minutes. It was yesterday.", "I'm on the ferry, signal is goi…", "fjaka."];
+    let miles = 'online', extra = [];
+    const hm = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const send = () => {
+      const inp = $('.relay footer input', win.body), text = inp && inp.value.trim();
+      if (!text || miles !== 'online') return;
+      extra.push({ me: true, text, t: Date.now() }); miles = 'typing'; render();
+      setTimeout(() => { extra.push({ text: "Can't talk, " + MILES_BUSY[Math.floor(Math.random() * MILES_BUSY.length)], t: Date.now() }); miles = 'offline'; render(); }, 1200 + Math.random() * 1200);
+    };
     const render = () => {
       const c = list[cur]; if (!c) { win.body.innerHTML = '<div class="relay"><p>No conversations.</p></div>'; return; }
-      const n = c.msgs.length, base = Date.now() - 3600e3 * (2 + cur);
-      win.body.innerHTML = `<div class="relay"><nav>${list.map((x, i) => `<button data-i="${i}" class="${i === cur ? 'on' : ''}"><i></i><b>${esc(x.who)}</b><small>offline · ${esc(x.seen)}</small></button>`).join('')}</nav>
-        <section><header><b>${esc(c.who)}</b><small>offline · last seen ${esc(c.seen)}</small></header><div class="rl-log">${c.msgs.map((m, i) =>
-          `<div class="rl-msg"><p>${esc(m)}</p><time>${new Date(base - (n - 1 - i) * 47 * 60e3).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>`).join('')}</div>
-        <footer><input disabled placeholder="${esc(c.who)} is offline. Messages can't be delivered."><button class="btn" disabled>Send</button></footer></section></div>`;
+      const msgs = c.who === 'Grok' && c.msgs.length   // Grok's newest report, wrapped as a little chat
+        ? ['Hey! I finished research I will publish this!', c.msgs[c.msgs.length - 1], 'Let me know if it is ok....', 'Never mind it is live!'] : c.msgs;
+      const n = msgs.length, base = Date.now() - 3600e3 * (2 + cur);
+      const isM = x => x.who === 'Miles', on = x => isM(x) && miles !== 'offline';
+      const st = x => !isM(x) ? 'offline · ' + x.seen : miles === 'online' ? 'online' : miles === 'typing' ? 'typing…' : 'offline · just now';
+      const open = on(c) && miles === 'online', more = isM(c) ? extra : [];
+      win.body.innerHTML = `<div class="relay"><nav>${list.map((x, i) => `<button data-i="${i}" class="${i === cur ? 'on' : ''}"><i class="${on(x) ? 'on' : ''}"></i><b>${esc(x.who)}</b><small>${esc(st(x))}</small></button>`).join('')}</nav>
+        <section><header><b>${esc(c.who)}</b><small>${esc(isM(c) ? st(c) : 'offline · last seen ' + c.seen)}</small></header><div class="rl-log">${msgs.map((m, i) =>
+          `<div class="rl-msg"><p>${esc(m)}</p><time>${new Date(base - (n - 1 - i) * 47 * 60e3).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>`).join('')}${more.map(m =>
+          `<div class="rl-msg${m.me ? ' me' : ''}"><p>${esc(m.text)}</p><time>${hm(m.t)}</time></div>`).join('')}</div>
+        <footer>${open ? `<input maxlength="300" placeholder="Message ${esc(c.who)}…"><button class="btn" data-send>Send</button>`
+          : `<input disabled placeholder="${esc(c.who)} is offline. Messages can't be delivered."><button class="btn" disabled>Send</button>`}</footer></section></div>`;
+      if (open) $('.relay footer input', win.body).focus();
       const lg = $('.rl-log', win.body); lg.scrollTop = lg.scrollHeight;
     };
-    win.body.addEventListener('click', e => { const b = e.target.closest('nav [data-i]'); if (b) { cur = +b.dataset.i; render(); } });
+    win.body.addEventListener('click', e => { if (e.target.closest('[data-send]')) return send(); const b = e.target.closest('nav [data-i]'); if (b) { cur = +b.dataset.i; render(); } });
+    win.body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.relay footer input')) { e.stopPropagation(); send(); } });
     render();
     return win;
   };
@@ -1218,7 +1253,7 @@
   const item = id => { const a = app(id); return `<button class="sm-item" data-app="${a.id}">${I[a.icon]}${a.name}</button>`; };
   const place = (t, p, ic) => `<button class="sm-item" data-p="${p}">${I[ic]}${t}</button>`;
   const GROUPS = [
-    ['Apps', 'post', ['pulse', 'kino', 'writer', 'relay', 'calendar', 'stars'].map(item).join('')],
+    ['Apps', 'post', ['galeb', 'kino', 'writer', 'relay', 'calendar', 'stars'].map(item).join('')],
     ['Fun', 'pad', ['games', 'risk', 'quiz', 'sky'].map(item).join('')],
     ['Places', 'folder', place('Documents', HOME + '/Documents', 'folder') + place('Pictures', HOME + '/Pictures', 'image') + place('Space', HOME + '/Space', 'star') +
       place('Miles', HOME + '/Miles', 'doc') + place('My notes', GUEST, 'note') + place('Trash', HOME + '/Trash', 'trash')],

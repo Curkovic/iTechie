@@ -659,3 +659,8 @@ body.flicker #desktop { animation: flicker 6s infinite; }
 #toasts { pointer-events: none; } #toasts .toast.sticky { pointer-events: auto; }
 .icon .glyph.k-bin { color: var(--dim); }
 .icon .glyph.k-lock { color: var(--red); opacity: .8; }
+
+/* Relay: Miles online + the guest's own messages */
+.relay nav i.on { background: #3ddc84; box-shadow: 0 0 0 2px #0a0d12, 0 0 6px #3ddc8480; }
+.rl-msg.me { align-self: flex-end; background: #2a2a10; border: 1px solid #5c5a12; border-radius: 14px 4px 14px 14px; }
+.relay footer input:not(:disabled) { color: #e7ecef; border-color: #3a4652; }
