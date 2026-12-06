@@ -40,6 +40,7 @@
     trash: '<svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
     star: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg>',
     cal: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/></svg>',
+    risk: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/></svg>',
     pad: '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5M15 11h.01M18 14h.01"/></svg>',
   };
 
@@ -103,6 +104,7 @@
   function kindOf(name, n) {
     if (n.type === 'dir') return 'folder';
     if (n.locked) return 'lock';
+    if (n.app) return 'app';
     if (n.web) return /\.html?$/i.test(name) ? 'web' : 'image';
     const e = ext(name);
     if (['svg', 'png', 'jpg', 'jpeg', 'gif', 'webp'].includes(e)) return 'image';
@@ -128,6 +130,7 @@
   function glyph(name, n) {
     const k = kindOf(name, n);
     if (k === 'game') { let t = ''; try { t = JSON.parse(n.content).thumb || ''; } catch (e) { } return `<span class="glyph k-game"><img src="${esc(t)}" alt="" loading="lazy"></span>`; }
+    if (k === 'app') return `<span class="glyph k-app">${I[n.icon] || I.exe}</span>`;
     return `<span class="glyph k-${k}">${I[k === 'web' ? 'globe' : k] || I.text}</span>`;
   }
 
@@ -251,6 +254,7 @@
     if (!n) return toast('Error', 'File not found: ' + path);
     const k = kindOf(baseName(path), n);
     if (k === 'folder') return Apps.files(path);
+    if (k === 'app') return APPS.find(a => a.id === n.app).run();
     if (n.web) return Apps.browser(n.web, { local: true });
     if (k === 'image') return Apps.image(path);
     if (k === 'link') return Apps.browser(n.content.trim());
@@ -550,7 +554,7 @@
         walk(p, n); print(out.slice(0, 400).join('\n'));
       },
       less: args => C.cat(args), more: args => C.cat(args),
-      file: args => args.forEach(a => { const p = norm(a, cwd), n = getNode(p); if (!n) return err(`file: ${a}: no such file`); print(`${esc(a)}: ${n.type === 'dir' ? 'directory' : { image: /^<svg/.test(n.content) ? 'SVG image' : 'image (link)', link: 'internet shortcut', game: 'game shortcut', text: 'UTF-8 text' }[kindOf(p, n)] || 'data'}`); }),
+      file: args => args.forEach(a => { const p = norm(a, cwd), n = getNode(p); if (!n) return err(`file: ${a}: no such file`); print(`${esc(a)}: ${n.type === 'dir' ? 'directory' : { image: /^<svg/.test(n.content) ? 'SVG image' : 'image (link)', link: 'internet shortcut', game: 'game shortcut', app: 'desktop entry (application launcher)', text: 'UTF-8 text' }[kindOf(p, n)] || 'data'}`); }),
       stat: args => args.forEach(a => { const p = norm(a, cwd), n = getNode(p); if (!n) return err(`stat: ${a}: no such file`);
         print(`  File: ${esc(pretty(p))}\n  Size: ${n.type === 'dir' ? 4096 : n.content.length}\tType: ${n.type === 'dir' ? 'directory' : 'regular file'}\nAccess: ${readOnly(p) ? '(0444/-r--r--r--)  Uid: operator' : '(0644/-rw-r--r--)  Uid: guest'}\nModify: ${esc(META.updated || new Date().toString())}`); }),
       du: args => { const p = norm(args.find(a => !a.startsWith('-')) || '.', cwd), n = getNode(p); if (!n) return err('du: no such directory');
@@ -792,10 +796,17 @@
     { id: 'stars', name: 'Stars Say', icon: 'moon', run: () => Apps.stars() },
     { id: 'sky', name: 'Night Sky', icon: 'star', run: () => Apps.browser('/sky/') },
     { id: 'quiz', name: 'Quiz', icon: 'quiz', run: () => Apps.browser('/quiz/') },
+    { id: 'risk', name: 'Rizik', icon: 'risk', run: () => Apps.browser('/risk/') },
     { id: 'games', name: 'Games', icon: 'pad', run: () => Apps.files(HOME + '/Games') },
     { id: 'settings', name: 'Settings', icon: 'gear', run: () => Apps.settings() },
     { id: 'trash', name: 'Trash', icon: 'trash', run: () => Apps.files(HOME + '/Trash') },
   ];
+  // every desktop app is also a real launcher file in ~/Desktop, so Files and `ls ~/Desktop` match what the desktop shows
+  (dk => dk && dk.type === 'dir' && APPS.forEach(a => {
+    const web = String(a.run).match(/browser\('([^']+)'/);
+    dk.children[a.name + '.desktop'] = { type: 'file', app: a.id, icon: a.icon,
+      content: `[Desktop Entry]\nType=Application\nName=${a.name}\nExec=${web ? 'web ' + web[1] : a.id}\nIcon=${a.icon}\nTerminal=false\n` };
+  }))(getNode(HOME + '/Desktop'));
 
   /* ---------- Pulse: the Operator's posts, social-app style ---------- */
   const hash = t => { let h = 2166136261; for (const c of String(t)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
@@ -945,7 +956,7 @@
     return best || [x0 + (hash(name) % 1000) / 1000 * (x1 - x0), 4 + (hash(name + '!') % 700) / 10];
   }
   function renderIcons() {
-    const desk = getNode(HOME + '/Desktop'), files = desk && desk.type === 'dir' ? listDir(desk) : [];
+    const desk = getNode(HOME + '/Desktop'), files = desk && desk.type === 'dir' ? listDir(desk).filter(([, c]) => !c.app) : [];   // launchers = the app column
     const apps = APPS.map(a => `<button class="icon" data-app="${a.id}"><span class="glyph">${I[a.icon]}</span><span>${a.name}</span></button>`).join('');
     if (small()) { $('#icons').innerHTML = apps + files.map(f => fileIcon(f)).join(''); $('#mess').innerHTML = ''; return; }
     $('#icons').innerHTML = apps;
@@ -1208,7 +1219,7 @@
   const place = (t, p, ic) => `<button class="sm-item" data-p="${p}">${I[ic]}${t}</button>`;
   const GROUPS = [
     ['Apps', 'post', ['pulse', 'kino', 'writer', 'relay', 'calendar', 'stars'].map(item).join('')],
-    ['Fun', 'pad', ['games', 'quiz', 'sky'].map(item).join('')],
+    ['Fun', 'pad', ['games', 'risk', 'quiz', 'sky'].map(item).join('')],
     ['Places', 'folder', place('Documents', HOME + '/Documents', 'folder') + place('Pictures', HOME + '/Pictures', 'image') + place('Space', HOME + '/Space', 'star') +
       place('Miles', HOME + '/Miles', 'doc') + place('My notes', GUEST, 'note') + place('Trash', HOME + '/Trash', 'trash')],
     ['System', 'gear', item('settings') + `<button class="sm-item" data-a="about">${I.text}About this machine</button><button class="sm-item" data-a="top">${I.term}Node monitor</button>`],
