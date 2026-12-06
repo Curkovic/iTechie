@@ -411,7 +411,12 @@
     ['Launches', '/launches/'], ['Column', '/rogue/'], ['Incidents', '/incidents/'], ['Picks', '/picks/'], ['Posts', '/posts/'], ['Quiz', '/quiz/'], ['Arcade', '/games/']];
   Apps.browser = (startUrl = '/', opt = {}) => {
     const HOST = opt.local ? 'itechie.local' : 'itechie.eu';
+    // same game/page already open? bring that window to the front instead of opening a duplicate (the plain Web button still opens a new one)
+    const key = startUrl !== '/' ? HOST + startUrl : null;
+    const open = key && [...WM.wins.values()].find(w => w.startKey === key);
+    if (open) { focusWin(open); return open; }
     const win = createWindow({ title: 'Web', icon: 'globe', w: 1000, h: 640 });
+    win.startKey = key;
     win.body.innerHTML = `<div class="browser">
       <div class="bar"><button class="btn" data-a="back" title="Back">◀</button><button class="btn" data-a="fwd" title="Forward">▶</button>
       <button class="btn" data-a="reload" title="Reload">⟳</button><button class="btn" data-a="home" title="Home">⌂</button>
