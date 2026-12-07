@@ -45,6 +45,7 @@
     monitor: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg>',
     music: '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
     down: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
+    shield: '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
     pad: '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5M15 11h.01M18 14h.01"/></svg>',
   };
 
@@ -156,7 +157,8 @@
     t.innerHTML = `${sticky ? '<button class="toast-x" aria-label="Dismiss">\u2715</button>' : ''}<b>${esc(title)}</b>${esc(msg)}`;
     $('#toasts').append(t);
     const close = () => { t.classList.add('out'); setTimeout(() => t.remove(), 300); };
-    if (sticky) t.querySelector('.toast-x').onclick = close; else setTimeout(close, 3200);
+    if (sticky) t.querySelector('.toast-x').onclick = close;
+    setTimeout(close, sticky ? 30000 : 3200);   // sticky ones still go away after 30 s
   }
 
   /* ================= WINDOW MANAGER ================= */
@@ -808,6 +810,7 @@
     { id: 'writer', name: 'Writer', icon: 'doc', run: () => Apps.writer() },
     { id: 'relay', name: 'Relay', icon: 'chat', run: () => Apps.relay() },
     { id: 'calendar', name: 'Calendar', icon: 'cal', run: () => Apps.calendar() },
+    { id: 'vpn', name: 'OrbitVPN', icon: 'shield', run: () => Apps.vpn() },
     { id: 'stars', name: 'Stars Say', icon: 'moon', run: () => Apps.stars() },
     { id: 'sky', name: 'Night Sky', icon: 'star', run: () => Apps.browser('/sky/') },
     { id: 'games', name: 'Games', icon: 'pad', run: () => Apps.files(HOME + '/Games') },
@@ -826,6 +829,7 @@
   const ago = t => { const m = Math.max(1, Math.round((Date.now() / 1000 - t) / 60)); return m < 60 ? m + 'm' : m < 1440 ? Math.round(m / 60) + 'h' : new Date(t * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
   const linkify = h => h.replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>');
   Apps.pulse = () => {
+    store.set('itos.galebseen', Date.now() / 1000); setTimeout(renderIcons, 0);
     const NAME = 'Mate', HANDLE = '@mateCurkkovic';
     const posts = LIVE.posts || [], win = createWindow({ title: 'Galeb — ' + HANDLE, icon: 'gull', w: 540, h: 660 });
     const av = cls => `<img class="pl-av ${cls || ''}" src="/favicon.ico" alt="">`;
@@ -920,7 +924,7 @@
       if (a === 'verify') {
         KINO.code = String(1000 + Math.floor(Math.random() * 9000)); KINO.tries = 3;
         KINO.sms = { who: 'KINO', seen: 'just now', msgs: [`Your Kino verification code is ${KINO.code}. Don't share it with anyone.`], busy: "KINO doesn't accept replies." };
-        dispatchEvent(new Event('itos-sms')); toast('Relay', 'KINO: new message'); return redrawHouse();
+        dispatchEvent(new Event('itos-sms')); renderIcons(); toast('Relay', 'KINO: new message'); return redrawHouse();
       }
       if (a === 'code') {
         const v = ($('.kn-code', win.body)?.value || '').trim();
@@ -1014,8 +1018,55 @@
   };
 
   /* ---------- Relay: chat with the site's AIs (all offline, history only) ---------- */
+  /* ---------- OrbitVPN: servers are rocket launches; the connection status is the launch status ---------- */
+  const VPN = { on: false, srv: null, bytes: 0 };
+  const flag = cc => /^[A-Z]{2}$/.test(cc || '') ? String.fromCodePoint(...[...cc].map(c => 127397 + c.charCodeAt(0))) : '🏳';
+  const VPN_ST = { 'Launch Successful': ['Connected', 'ok'], 'Launch Failure': ['Connection failed', 'bad'], 'Partial Failure': ['Connection unstable', 'bad'],
+    'Launch in Flight': ['Connecting… (orbit insertion)', 'wait'], 'On Hold': ['Paused', 'wait'] };
+  const vpnTray = () => { const t = $('#tray-vpn'); if (t) t.hidden = !(VPN.on && VPN_ST[VPN.srv?.st]?.[1] === 'ok'); };
+  Apps.vpn = () => {
+    const all = LIVE.vpn || [], now = Date.now(), win = createWindow({ title: 'OrbitVPN', icon: 'shield', w: 520, h: 600 });
+    const best = [...all].filter(x => x.t <= now).sort((a, b) => b.t - a.t)[0] || all[0];
+    const upcoming = all.filter(x => x.t > now);
+    const dur = ms => { const h = Math.floor(ms / 36e5); return h >= 24 ? Math.floor(h / 24) + 'd ' + (h % 24) + 'h' : h + 'h ' + Math.floor(ms % 36e5 / 6e4) + 'm'; };
+    let busy = false, counter = null;
+    win.cleanups.push(() => clearInterval(counter));
+    const render = () => {
+      const s = VPN.srv, st = VPN.on && s ? (VPN_ST[s.st] || ['Waiting for server', 'wait']) : ['Not connected', 'off'], h = s ? hash(s.pad + s.n) : 0;
+      win.body.innerHTML = `<div class="ovpn"><div class="ovpn-ring ovpn-${busy ? 'busy' : st[1]}">${I.shield}</div>
+        <h2 class="ovpn-st">${busy ? 'Connecting…' : esc(st[0])}</h2>
+        <p class="ovpn-srv">${s ? `${flag(s.cc)} ${esc(s.cn || 'Unknown')} · ${esc(s.pad)}` : 'Fastest server: auto'}</p>
+        ${VPN.on && s && !busy ? `<p class="ovpn-meta">${esc(s.loc)}<br>via ${esc(s.n)} · ${esc(s.st)}</p>
+        <dl class="ovpn-dl"><dt>IP</dt><dd>10.${h % 250}.${(h >> 8) % 250}.${(h >> 16) % 250}</dd><dt>Ping</dt><dd>${20 + h % 180} ms</dd><dt>Data</dt><dd class="ovpn-data">${(VPN.bytes / 1e6).toFixed(1)} MB</dd></dl>` : ''}
+        <button class="kn-b main ovpn-go" data-a="${VPN.on ? 'off' : 'on'}" ${busy || !all.length ? 'disabled' : ''}>${VPN.on ? 'Disconnect' : 'Connect to best server'}</button>
+        <h3>Servers</h3><ul class="ovpn-list">${upcoming.map((x, i) => `<li data-u="${i}"><span>${flag(x.cc)} ${esc(x.cn || '?')}</span><small>${esc(x.loc)}</small>
+          <em class="${x.st === 'Go for Launch' ? 'ok' : 'mt'}">${x.st === 'Go for Launch' ? 'available T-' + dur(x.t - Date.now()) : 'maintenance'}</em></li>`).join('') || '<li>No servers listed.</li>'}</ul></div>`;
+    };
+    win.body.addEventListener('click', e => {
+      const a = e.target.closest('[data-a]')?.dataset.a, u = e.target.closest('[data-u]');
+      if (u) { const x = upcoming[+u.dataset.u]; return toast('OrbitVPN', `${x.cn}: server opens at T-0, in ${dur(x.t - Date.now())} (${x.n}).`); }
+      if (a === 'off') { VPN.on = false; clearInterval(counter); vpnTray(); return render(); }
+      if (a === 'on') {
+        busy = true; VPN.srv = best; render();
+        setTimeout(() => { busy = false; VPN.on = true; vpnTray(); render();
+          clearInterval(counter); counter = setInterval(() => { if (!VPN.on) return; VPN.bytes += 40e3 + Math.random() * 400e3; const d = $('.ovpn-data', win.body); if (d) d.textContent = (VPN.bytes / 1e6).toFixed(1) + ' MB'; }, 1000);
+        }, 2600);
+      }
+    });
+    render();
+    return win;
+  };
   // Kino household verification: the code arrives as an SMS in Relay (this session only)
   const KINO = { code: null, ok: false, tries: 3, sms: null };
+  // unread badges on desktop app icons (same red bubble as Mail in the dock)
+  const RELAY_READ = 'itos.relayread', RELAY_NEW = ['420guy_zd2004', 'Mom', 'HR_Posta'];
+  const relayKey = c => c.who === 'KINO' ? 'KINO:' + KINO.code : c.who;
+  function appBadge(id) {
+    if (id === 'relay') { const r = store.get(RELAY_READ, {}); return RELAY_NEW.filter(n => !r[n]).length + (KINO.sms && !r['KINO:' + KINO.code] ? 1 : 0); }
+    if (id === 'calendar') { const n = new Date(), p = x => String(x).padStart(2, '0'), t = n.getFullYear() + '-' + p(n.getMonth() + 1) + '-' + p(n.getDate()); return (LIVE.cal || []).filter(e => !e.x && e.d === t).length; }
+    if (id === 'galeb') { const seen = store.get('itos.galebseen', Date.now() / 1000 - 3 * 864e2), n = (LIVE.posts || []).filter(x => x.t > seen).length; return Math.min(n, 9); }
+    return 0;
+  }
   Apps.relay = (who) => {
     // game invites on top: a friend in a Rizik lobby and Mom spamming her quiz score (date-seeded so it changes daily)
     const dd = new Date().getDate(), topic = ['Croatia', 'Space', 'History', 'Survival', 'Science'][dd % 5];
@@ -1047,6 +1098,7 @@
     };
     const render = () => {
       const c = list[cur]; if (!c) { win.body.innerHTML = '<div class="relay"><p>No conversations.</p></div>'; return; }
+      { const r = store.get(RELAY_READ, {}); if (!r[relayKey(c)]) { r[relayKey(c)] = 1; store.set(RELAY_READ, r); renderIcons(); } }
       const msgs = c.who === 'Grok' && c.msgs.length   // Grok's newest report, wrapped as a little chat
         ? ['Hey! I finished research I will publish this!', c.msgs[c.msgs.length - 1], 'Let me know if it is ok....', 'Never mind it is live!'] : c.msgs;
       const n = msgs.length, base = Date.now() - 3600e3 * (2 + cur);
@@ -1084,7 +1136,7 @@
   }
   function renderIcons() {
     const desk = getNode(HOME + '/Desktop'), files = desk && desk.type === 'dir' ? listDir(desk).filter(([, c]) => !c.app) : [];   // launchers = the app column
-    const apps = APPS.map(a => `<button class="icon" data-app="${a.id}"><span class="glyph">${I[a.icon]}</span><span>${a.name}</span></button>`).join('');
+    const apps = APPS.map(a => { const b = appBadge(a.id); return `<button class="icon" data-app="${a.id}"><span class="glyph">${I[a.icon]}</span>${b ? `<i class="ic-badge">${b}</i>` : ''}<span>${a.name}</span></button>`; }).join('');
     if (small()) { $('#icons').innerHTML = apps + files.map(f => fileIcon(f)).join(''); $('#mess').innerHTML = ''; return; }
     $('#icons').innerHTML = apps;
     const W = innerWidth || 1, x0 = Math.min(60, ($('#icons').getBoundingClientRect().right + 14) / W * 100), x1 = Math.max(x0 + 10, 100 - (260 + 100) / W * 100);
@@ -1145,6 +1197,14 @@
     const nt = LIVE.night;
     if (nt && nt.text) list.push({ id: 'loreta-' + nt.d, box: 'inbox', from: 'Loreta', addr: 'loreta@itechie.eu', to: 'Mate', when: d(0.7), subj: 'let\'s go out?',
       body: `Hey cousin, I was planning to go out!\n\n${nt.text}\n\nPick one and let's go out! Or we can just stay home and you know.....\n\nRođo` });
+    const fl = LIVE.flight;   // the last plane over Zadar: a real flight, a check-in mail with the (fake) boarding pass attached
+    if (fl) list.push({ id: 'flight-' + fl.call, box: 'inbox', from: fl.carrier + ' · Online check-in', addr: 'checkin@boarding.local', to: 'Mate', when: d(2.5),
+      subj: `Check-in confirmed · ${fl.call} · ${fl.fi} → ${fl.ti}`,
+      body: `Dear passenger,\n\nthank you for checking in online. Your flight details:\n\n  Flight    ${fl.call}\n  Route     ${fl.from} (${fl.fi}) → ${fl.to} (${fl.ti})\n  Boarding  ${fl.board}\n  Gate      ${fl.gate}\n  Seat      ${fl.seat}\n\nYour boarding pass is attached. Please have it ready on your phone or printed, and be at the gate no later than 30 minutes before departure. Gate information may change; check the departure screens at the airport.\n\nWe wish you a pleasant flight.\n\n${fl.carrier}\nCustomer Service\n\nThis is an automated message. Please do not reply.`, att: fl.file });
+    const zd = LIVE.zd;   // daily newsletter from a local outlet: the city brief, the weather, the big headline
+    if (zd && zd.city) list.push({ id: 'zd-' + zd.date, box: 'inbox', from: 'ZD Danas · Morning Briefing', addr: 'newsletter@zddanas.local', to: 'Mate', when: d(4),
+      subj: zd.subj || 'Zadar today: ' + zd.city.split(/[,.;]/)[0].replace(/^\s+/, '').slice(0, 70),
+      body: `Good morning, reader.\n\nCITY\n${zd.city}${zd.weather ? `\n\nWEATHER\n${zd.weather}` : ''}${zd.head ? `\n\nHEADLINE\n${zd.head}` : ''}\n\n—\nZD Danas · your city, before coffee.\nYou are receiving this because you once read a newspaper.\nUnsubscribe: not supported.` });
     if (m) list.push({ id: 'reply-' + m.head, box: 'sent', from: 'Mate', addr: 'operator@itechie.eu', to: 'Miles', when: d(1.2), subj: 'Re: can I publish this?',
       body: `I won't read it. I guess it is alright.\n\n— M\n\n> new column is done: "${m.head}".` });
     const grok = (LIVE.chat || []).find(c => c.who === 'Grok');
@@ -1158,7 +1218,7 @@
     list.push({ id: 'blagoslov', box: 'spam', from: 'Župni ured', addr: 'obavijesti@zupa.local', to: 'ukucani', when: d(20), subj: 'OBAVIJEST: blagoslov kuće na Vašoj adresi',
       body: 'Poštovani ukućani,\n\nobavještavamo Vas da će se na Vašoj adresi održavati blagoslov kuće, u vremenu od 8 do 17 sati.\n\nMolimo da budete doma.\n\nTočno vrijeme dolaska nije moguće najaviti. Može biti u 8:05, može biti u 16:55, a može biti i baš onda kad odete do dućana po kruh. Zato Vas lijepo molimo da do dućana ne idete.\n\nPripremite stol, svijeću, čašu vode i raspelo, ako ga imate. Kava nije obavezna, ali se preporučuje. Kolači su dobrodošli, no nismo ih spomenuli.\n\nZvono neka radi. Interfon molimo ne ignorirati kao inače. Ako imate psa, neka bude u drugoj sobi, ili barem neka bude dobre volje.\n\nUkoliko niste kod kuće, pokušat ćemo ponovno. Ne znamo kada.\n\nHvala na razumijevanju i blagoslovljen dan!\n\nŽupni ured\n\n— ova poruka je automatski generirana, molimo ne odgovarajte na nju' });
     list.push({ id: 'node', box: 'inbox', from: 'node (cron)', addr: 'root@itechie', to: 'Mate', when: d(26), subj: 'build OK', body: `build OK · version ${META.version || '?'} · feeds ${META.feeds || '?'}\nuptime ${META.uptime || '?'}\n\nnothing to do. go outside.` });
-    return list.map(x => Object.assign(x, { unread: x.box === 'inbox' && /^(miles|loreta)-/.test(x.id) && !store.get(MAIL_READ, {})[x.id] }));
+    return list.map(x => Object.assign(x, { unread: x.box === 'inbox' && /^(miles|loreta|flight|zd)-/.test(x.id) && !store.get(MAIL_READ, {})[x.id] }));
   }
   const unreadCount = () => mails().filter(x => x.unread).length;
   Apps.mail = () => {
@@ -1239,12 +1299,35 @@
     return b;
   };
   paintBat(); setInterval(paintBat, 60000);
-  bat.addEventListener('click', e => {
-    e.stopPropagation(); const b = paintBat();
-    openTP('bat', `<h4>POWER</h4><div class="tp-big">${b.pct}%<small>${esc(b.state)}</small></div><div class="tp-bar"><i style="width:${b.pct}%"></i></div>
+  // battery menu: short, like a real desktop; details live in the Solar window
+  const saver = () => !!META.power || store.get('itos.saver', false);
+  const paintSaver = () => document.body.classList.toggle('saver', saver());
+  paintSaver();
+  Apps.solar = () => {
+    const b = paintBat(), win = createWindow({ title: 'Solar', icon: 'power', w: 380, h: 430 });
+    win.body.innerHTML = `<div class="sol"><h4>POWER</h4><div class="tp-big">${b.pct}%<small>${esc(b.state)}</small></div><div class="tp-bar"><i style="width:${b.pct}%"></i></div>
       <dl><dt>Source</dt><dd>solar panel on the roof · 48 V UPS</dd><dt>Sunrise</dt><dd>${hm(b.t.rise)}</dd><dt>Sunset</dt><dd>${hm(b.t.set)}</dd>
       <dt>Full by</dt><dd>${hm(b.full)}</dd><dt>Last night</dt><dd>${b.nightH.toFixed(1)} h of darkness → woke at ${b.low}%</dd><dt>Grid</dt><dd>${META.power ? esc(META.power) : 'stable'}</dd></dl>
-      <p>Charge follows the real sun over Zadar. Long winter nights cost more.</p>`);
+      <p>Charge follows the real sun over Zadar. Long winter nights cost more.</p></div>`;
+    return win;
+  };
+  bat.addEventListener('click', e => {
+    e.stopPropagation(); const b = paintBat(), now = new Date();
+    const src = META.power ? 'Battery · grid down' : /night/.test(b.state) ? 'Battery' : 'Solar panel';
+    const sub = /charging/.test(b.state) ? 'Charging · full by ' + hm(b.full) : /full/.test(b.state) ? 'Fully charged' : 'Discharging';
+    const wins = [...WM.wins.values()].sort((a, c) => c.el.style.zIndex - a.el.style.zIndex).slice(0, 3)
+      .map(w => `<div class="tpb-app">${w.task.querySelector('svg')?.outerHTML || ''}${esc((w.task.title || '').replace(/ — .*$/, ''))}</div>`);
+    if (now.getMinutes() === 59) wins.unshift(`<div class="tpb-app">${I.term}build.sh</div>`);
+    openTP('bat', `<div class="tpb-head"><b>Battery</b><span>${b.pct}%</span></div><p class="tpb-sub">Power source: ${src}<br>${sub}</p><hr>
+      <button class="tpb-btn" data-b="full">Charge to Full Now</button><hr>
+      <h5>Power Mode</h5><button class="tpb-btn tpb-mode${saver() ? ' on' : ''}" data-b="saver"><i>${I.power}</i>Power Saver</button><hr>
+      <h5>Using Significant Energy</h5>${wins.join('') || '<p class="tpb-sub">No apps using significant energy</p>'}<hr>
+      <button class="tpb-btn" data-b="settings">Power Settings…</button>`, panel => panel.addEventListener('click', ev => {
+        const k = ev.target.closest('[data-b]')?.dataset.b; if (!k) return;
+        if (k === 'full') { const r = now < b.t.rise ? b.t.rise : sunTimes(new Date(now.getTime() + 864e5)).rise; toast('Power', now >= b.t.rise && now < b.t.set ? 'Already charging from the sun. Full by ' + hm(b.full) + '.' : 'Waiting for the sun. Sunrise ' + hm(r) + '.'); }
+        if (k === 'saver') { if (META.power) return toast('Power', 'Power Saver stays on while the grid is down.'); store.set('itos.saver', !store.get('itos.saver', false)); paintSaver(); ev.target.closest('[data-b]').classList.toggle('on', saver()); }
+        if (k === 'settings') { tp.hidden = true; tpOwner = null; Apps.solar(); }
+      }));
   });
   // volume
   const VOLS = [[0, 'muted'], [1, 'the Riva at 3 a.m.'], [25, 'konoba background'], [50, 'Friday on Kalelarga'], [75, 'bura on the window'], [100, 'Sea Organ, high tide']];
@@ -1276,7 +1359,11 @@
     openTP('clock', `<div class="tp-time">${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</div>
       <p class="tp-date">${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })} · week ${wk}</p>
       <div class="tp-cal">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(x => `<b>${x}</b>`).join('')}${cells}</div>
-      <dl><dt>Sunrise</dt><dd>${hm(t.rise)}</dd><dt>Sunset</dt><dd>${hm(t.set)}</dd><dt>Daylight</dt><dd>${Math.floor(len / 60)} h ${Math.round(len % 60)} min</dd>${META.day ? `<dt>Today</dt><dd>${esc(META.day)}</dd>` : ''}</dl>
+      ${(() => { const n = new Date(), pad = x => String(x).padStart(2, '0'), today = n.getFullYear() + '-' + pad(n.getMonth() + 1) + '-' + pad(n.getDate()), now = pad(n.getHours()) + ':' + pad(n.getMinutes());
+        const e = (LIVE.cal || []).filter(x => !x.x && (x.d > today || (x.d === today && x.t && x.t > now))).sort((a, b) => (a.d + (a.t || '99')).localeCompare(b.d + (b.t || '99')))[0];
+        if (!e) return '';
+        const when = e.d === today ? 'today' : new Date(e.d + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+        return `<p class="tp-next"><span>Up next</span>${esc(e.n)} · ${esc(when)}${e.t ? ' ' + esc(e.t) : ''}${e.p ? `<small>${esc(e.p)}</small>` : ''}</p>`; })()}
       <button class="tp-open">Open Calendar ›</button>`, p => {
       const iv = setInterval(() => { if (tp.hidden || tpOwner !== 'clock') return clearInterval(iv); $('.tp-time', p).textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }); }, 1000);
       $('.tp-open', p).addEventListener('click', () => { tp.hidden = true; Apps.calendar(); });
@@ -1330,11 +1417,16 @@
   // wifi list (all fake, all local)
   const NETS = [['iTechie_Node', 'WPA3', 4, true], ['Zadar_Free_WiFi', 'open', 3], ['Konoba_Guest', 'WPA2', 2], ['Kafic_Na_Rivi_5G', 'WPA2', 3],
     ['Sea_Organ_AP', 'open', 1], ['NeighborsWiFi_pls', 'WPA2', 2], ['Bura_Mesh_Node', 'WPA3', 1], ['FBI_Surveillance_Van_3', 'WPA2', 2], ['iPhone (Ante)', 'WPA2', 4]];
-  const bars = n => '▂▄▆█'.slice(0, n).padEnd(4, '·');
+  // Wi-Fi strength as a fan of arcs (lit = signal), lock for secured networks
+  const bars = (n, sec) => `${sec && sec !== 'open' ? '<svg class="wf-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>' : ''}<svg class="wf-sig" viewBox="0 0 24 24">${
+    ['M10.6 18.6a2 2 0 0 1 2.8 0L12 20z', 'M8.2 15.8a5.5 5.5 0 0 1 7.6 0', 'M5.4 13a9.5 9.5 0 0 1 13.2 0', 'M2.6 10.2a13.5 13.5 0 0 1 18.8 0']
+      .map((d, i) => `<path d="${d}" class="${i < Math.max(1, n) ? 'lit' : ''}"/>`).join('')}</svg>`;
+  $('.tray-net').insertAdjacentHTML('beforebegin', `<span id="tray-vpn" class="tray-i" hidden title="OrbitVPN: connected">${I.shield}</span>`);
+  $('#tray-vpn').addEventListener('click', () => Apps.vpn());
   $('.tray-net').addEventListener('click', e => {
     e.stopPropagation(); const w = $('#wifi');
     if (!w.hidden) { w.hidden = true; return; }
-    w.innerHTML = `<h4>WI-FI</h4>${NETS.map(([n, sec, b, on], i) => `<button data-n="${i}" class="${on ? 'on' : ''}"><span>${esc(n)}</span><small>${on ? 'connected · ' : ''}${sec}</small><i>${bars(b)}</i></button>`).join('')}<p>Wi-Fi is on · 9 networks</p>`;
+    w.innerHTML = `<h4>WI-FI</h4>${NETS.map(([n, sec, b, on], i) => `<button data-n="${i}" class="${on ? 'on' : ''}"><span>${esc(n)}</span><small>${on ? 'connected · ' : ''}${sec}</small><i>${bars(b, sec)}</i></button>`).join('')}<p>Wi-Fi is on · 9 networks</p>`;
     w.hidden = false;
   });
   $('#wifi').addEventListener('click', e => {
@@ -1353,7 +1445,7 @@
   const item = id => { const a = app(id); return `<button class="sm-item" data-app="${a.id}">${I[a.icon]}${a.name}</button>`; };
   const place = (t, p, ic) => `<button class="sm-item" data-p="${p}">${I[ic]}${t}</button>`;
   const GROUPS = [
-    ['Apps', 'post', ['galeb', 'kino', 'writer', 'relay', 'calendar', 'stars'].map(item).join('')],
+    ['Apps', 'post', ['galeb', 'kino', 'writer', 'relay', 'calendar', 'vpn', 'stars'].map(item).join('')],
     ['Fun', 'pad', ['games', 'sky'].map(item).join('')],
     ['Places', 'folder', place('Documents', HOME + '/Documents', 'folder') + place('Pictures', HOME + '/Pictures', 'image') + place('Space', HOME + '/Space', 'star') +
       place('Miles', HOME + '/Miles', 'doc') + place('My notes', GUEST, 'note') + place('Trash', HOME + '/Trash', 'trash')],
@@ -1435,7 +1527,6 @@
     function finish() {
       clear(); lg.hidden = true; $('#boot').hidden = true; $('#desktop').hidden = false;
       BOOTED = Date.now(); tickClock(); renderIcons();
-      if (!store.get('itos.welcomed', false)) { store.set('itos.welcomed', true); setTimeout(() => openPath(HOME + '/Desktop/README.txt'), 250); }
       setTimeout(() => { try { Apps.writer().minimize(); Apps.files(HOME + '/Downloads').minimize(); } catch (e) { } }, 120);   // the owner's last session, still open
       clearInterval(window.__nag); window.__nag = setInterval(() => {
         if (document.hidden || Math.random() < 0.4) return;

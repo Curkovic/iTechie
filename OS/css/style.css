@@ -716,3 +716,71 @@ body.flicker #desktop { animation: flicker 6s infinite; }
 /* Kino: household code entry */
 .kn-code { width: 64px; padding: 2px 6px; background: #07080a; border: 1px solid #ffd36b88; color: #ffd36b; font: 14px var(--mono); letter-spacing: .3em; text-align: center; }
 .kn-house em { color: #ff8a8a; font-style: normal; }
+
+/* OrbitVPN (prefix .ovpn-) */
+.ovpn { min-height: 100%; padding: 22px 22px 16px; background: #07090d; color: #e7ecef; font-family: var(--sans); text-align: center; }
+.ovpn-ring { display: grid; place-items: center; width: 120px; height: 120px; margin: 6px auto 12px; border-radius: 50%; border: 3px solid #2a3138; color: #7d8c97; }
+.ovpn-ring svg { width: 56px; height: 56px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ovpn-ok { border-color: #3ddc84; color: #3ddc84; box-shadow: 0 0 24px #3ddc8444; }
+.ovpn-bad { border-color: #ff003c; color: #ff5c7c; }
+.ovpn-wait { border-color: #fcee0a; color: #fcee0a; }
+.ovpn-busy { border-color: #00f0ff; color: #00f0ff; border-top-color: transparent; animation: ovpn-spin 1s linear infinite; }
+.ovpn-busy svg { animation: ovpn-spin 1s linear infinite reverse; }
+@keyframes ovpn-spin { to { transform: rotate(360deg); } }
+.ovpn-st { margin: 0; font: 700 24px var(--sans); }
+.ovpn-srv { margin: 4px 0; font-size: 16px; }
+.ovpn-meta { margin: 4px 0 8px; color: #7d8c97; font-size: 13px; line-height: 1.4; }
+.ovpn-dl { display: grid; grid-template-columns: repeat(3, 1fr); margin: 10px auto; max-width: 340px; }
+.ovpn-dl dt { grid-row: 1; color: #7d8c97; font: 11px var(--mono); text-transform: uppercase; }
+.ovpn-dl dd { grid-row: 2; margin: 2px 0 0; font: 14px var(--mono); }
+.ovpn-go { margin: 10px 0 18px; padding: 10px 26px; }
+.ovpn h3 { text-align: left; margin: 6px 0; font: 700 13px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #7d8c97; }
+.ovpn-list { list-style: none; margin: 0; padding: 0; text-align: left; }
+.ovpn-list li { display: grid; grid-template-columns: 1fr auto; gap: 0 10px; padding: 8px 10px; border-bottom: 1px solid #141b22; cursor: pointer; }
+.ovpn-list li:hover { background: #111821; }
+.ovpn-list small { grid-row: 2; color: #7d8c97; font-size: 12px; }
+.ovpn-list em { grid-row: span 2; align-self: center; font: 12px var(--mono); font-style: normal; }
+.ovpn-list em.ok { color: #3ddc84; } .ovpn-list em.mt { color: #fcee0a; }
+#tray-vpn { color: #3ddc84; }
+
+/* Wi-Fi list: arc signal icon + lock */
+#wifi i { display: flex; align-items: center; gap: 4px; }
+#wifi i svg { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+#wifi .wf-sig { width: 22px; height: 22px; stroke-width: 2.2; }
+#wifi .wf-sig path { stroke: var(--dim); opacity: .35; }
+#wifi .wf-sig path:first-child { fill: var(--dim); }
+#wifi .wf-sig path.lit { stroke: var(--cyan); opacity: 1; }
+#wifi .wf-sig path.lit:first-child { fill: var(--cyan); }
+#wifi .wf-lock { width: 12px; height: 12px; stroke: var(--dim); stroke-width: 2; }
+
+/* Battery menu (prefix .tpb-) + Solar window (.sol) + power saver */
+.tpb-head { display: flex; justify-content: space-between; align-items: baseline; }
+.tpb-head b { font: 700 14px var(--sans); color: var(--bright, #f2f7fa); }
+.tpb-head span { color: var(--dim); }
+.tpb-sub { margin: 4px 0 0 !important; color: var(--dim); font-size: 12px !important; line-height: 1.45; }
+#trayp hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
+#trayp h5 { margin: 0 0 6px; font: 600 11px var(--mono); color: var(--dim); }
+.tpb-btn { display: flex; align-items: center; gap: 8px; width: 100%; padding: 4px 2px; text-align: left; color: var(--text); }
+.tpb-btn:hover { color: var(--accent); }
+.tpb-mode i { display: grid; place-items: center; color: var(--dim); }
+.tpb-mode.on i { color: var(--accent); }
+.tpb-mode::after { content: "Off"; margin-left: auto; color: var(--dim); font-size: 11px; }
+.tpb-mode.on::after { content: "On"; color: var(--accent); }
+.tpb-mode svg, .tpb-app svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tpb-app { display: flex; align-items: center; gap: 8px; padding: 3px 2px; }
+.tpb-app svg { color: var(--accent); }
+body.saver #desktop { filter: brightness(.72) saturate(.8); }
+.sol { padding: 14px 16px; font: 12px var(--mono); }
+.sol h4 { margin: 0 0 10px; font: 700 12px var(--mono); letter-spacing: .2em; color: var(--accent); }
+.sol dl { display: grid; grid-template-columns: 82px 1fr; gap: 4px 8px; margin: 10px 0 6px; }
+.sol dt { color: var(--dim); } .sol dd { margin: 0; }
+.sol p { margin: 8px 0 0; color: var(--dim); font-size: 11px; }
+
+/* clock panel: next event */
+#trayp .tp-next { margin: 10px 0 6px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--text); font-size: 12px; }
+#trayp .tp-next span { display: block; color: var(--dim); font-size: 11px; margin-bottom: 2px; }
+#trayp .tp-next small { display: block; color: var(--dim); }
+
+/* unread badges on desktop app icons (same as the Mail dock badge) */
+.icon { position: relative; }
+.ic-badge { position: absolute; top: 1px; left: calc(50% + 14px); z-index: 1; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--red); color: #fff; font: 700 10px/17px var(--mono); font-style: normal; text-align: center; }

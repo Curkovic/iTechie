@@ -36,27 +36,15 @@
     home: d({
       operator: d({
         Desktop: d({
-          'README.txt': f(`IF YOU ARE READING THIS
-=======================
+          'README.txt': f(`If you're reading this, you're not Miles. Miles never reads anything.
 
-You are on the Operator's terminal. He is away, out on the Riva,
-checking the water or asleep. Guest session, read-only: look around,
-touch nothing.
+Don't open passwords.txt.
+Don't reply to Mom.
+The battery is solar, so don't stay too long after sunset.
 
-This machine keeps Zadar's survival data up to date:
-  STATUS.txt          what is going on right now
-  Documents/          journal, survival notes, city and world logs
-  Space/              launches, people in orbit, asteroid watch
-  /system             the node itself
+Back soon. Probably.
 
-APPS
-  FILES       browse everything (double-click to open)
-  TERMINAL    type 'help'  (try: status, threat, neofetch)
-  WEB         the iTechie site, inside this machine
-  NIGHT SKY   what is above Zadar right now
-  ARCADE      for when the power is out and the battery is not
-
-Data on this machine refreshes about every half hour.`),
+— M`),
           'survival_kit.url': f('/kit.html'),
           'untitled.txt': f('bura tomorrow?? check before the ferry'),
           'untitled (2).txt': f(`homepage order:
@@ -70,7 +58,6 @@ headline, local, sky, city hall, word, quiz
           'fix_this_css.txt': f(`the quiz button: yellow text on white on hover. unreadable.
 -> fixed. it was the browser cache all along.
 NEVER trust the cache. bump the version.`),
-          'Screenshot 2026-11-28 at 23.41.svg': f(skyline(77, '#0d1014', '#16212b', '#fcee0a')),
           'homepage_old_backup': d({ 'index_v5.txt': f('the old homepage, before the obsession block and the column.\nkeep it. never look at it again.') }),
           'New Folder': d({}),
           'passwords.txt': f('nice try.\nuse a password manager. like a normal person.\n\n(this file is a reminder to myself. it has been here since 2023.)'),
