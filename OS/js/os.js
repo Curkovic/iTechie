@@ -42,6 +42,9 @@
     star: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z"/></svg>',
     cal: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16"/><path d="M3 10h18M8 3v4M16 3v4M7 14h2M11 14h2M15 14h2M7 17h2M11 17h2"/></svg>',
     risk: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 8.5h.01M15.5 8.5h.01M12 12h.01M8.5 15.5h.01M15.5 15.5h.01"/></svg>',
+    monitor: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M9 20h6M12 16v4"/></svg>',
+    music: '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>',
+    down: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
     pad: '<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v5M4.5 12.5h5M15 11h.01M18 14h.01"/></svg>',
   };
 
@@ -274,14 +277,14 @@
   Apps.files = (start = HOME) => {
     const win = createWindow({ title: 'Files', icon: 'folder', w: 760, h: 480 });
     let cwd = getNode(start)?.type === 'dir' ? start : HOME, hist = [cwd], hi = 0, sel = null;
-    const places = [['Home', HOME], ['Desktop', HOME + '/Desktop'], ['Documents', HOME + '/Documents'], ['Space', HOME + '/Space'], ['Pictures', HOME + '/Pictures'],
-      ['Music', HOME + '/Music'], ['Downloads', HOME + '/Downloads'], ['Games', HOME + '/Games'], ['Miles', HOME + '/Miles'], ['scripts', HOME + '/scripts'], ['My notes', GUEST], ['System', '/system'], ['Bookmarks', '/net'], ['Root /', '/']];
+    const places = [['Home', HOME, 'home'], ['Desktop', HOME + '/Desktop', 'monitor'], ['Documents', HOME + '/Documents', 'doc'], ['Space', HOME + '/Space', 'star'], ['Pictures', HOME + '/Pictures', 'image'],
+      ['Music', HOME + '/Music', 'music'], ['Downloads', HOME + '/Downloads', 'down'], ['Games', HOME + '/Games', 'pad'], ['Miles', HOME + '/Miles', 'post'], ['scripts', HOME + '/scripts', 'term'], ['My notes', GUEST, 'note'], ['System', '/system', 'gear'], ['Bookmarks', '/net', 'link'], ['Root /', '/', 'folder']];
     win.body.innerHTML = `<div class="explorer">
       <div class="bar"><button class="btn" data-a="back" title="Back">◀</button><button class="btn" data-a="fwd" title="Forward">▶</button>
       <button class="btn" data-a="up" title="Up">▲</button><input class="path" spellcheck="false">
       <button class="btn" data-a="newf">+ File</button><button class="btn" data-a="newd">+ Dir</button>
       <button class="btn" data-a="ren">Rename</button><button class="btn" data-a="del">Delete</button></div>
-      <div class="ex-main"><nav class="ex-side"><h4>PLACES</h4>${places.map(([t, p]) => `<button data-p="${p}">${t}</button>`).join('')}</nav>
+      <div class="ex-main"><nav class="ex-side"><h4>PLACES</h4>${places.map(([t, p, ic]) => `<button data-p="${p}">${I[ic] || ''}${t}</button>`).join('')}</nav>
       <div class="ex-grid" tabindex="0"></div></div><div class="ex-status"><span class="st-l"></span><span class="st-r"></span></div></div>`;
     const grid = $('.ex-grid', win.body), pathIn = $('.path', win.body);
 
@@ -527,6 +530,11 @@
       forecast: () => print(esc((getNode(HOME + '/Desktop/STATUS.txt')?.content || '').split('FORECAST')[1]?.split('MOOD')[0]?.trim() || 'no forecast cached')),
       uptime: () => print(esc('up ' + (META.uptime || '?') + (META.vitals ? '  ·  ' + META.vitals : ''))),
       web: args => Apps.browser(args[0] || '/'),
+      apt: args => {   // a guest is not root: apt fails exactly like on a real Ubuntu box
+        if ((args[0] || '') === 'update') { print('Reading package lists... Done'); err('E: Could not open lock file /var/lib/apt/lists/lock - open (13: Permission denied)'); err('E: Unable to lock directory /var/lib/apt/lists/'); return err('W: Problem unlinking the file /var/cache/apt/pkgcache.bin - RemoveCaches (13: Permission denied)'); }
+        err('E: Could not open lock file /var/lib/dpkg/lock-frontend - open (13: Permission denied)'); err('E: Unable to acquire the dpkg frontend lock (/var/lib/dpkg/lock-frontend), are you root?');
+      },
+      'apt-get': args => C.apt(args),
       top: () => print((META.stats || []).map(([k, v]) => `<span class="t-acc">${esc(k.padEnd(8))}</span>${esc(v)}`).join('\n') + `\n<span class="t-acc">${'FEEDS'.padEnd(8)}</span>${esc(META.feeds || '?')}\n<span class="t-acc">${'UPTIME'.padEnd(8)}</span>${esc(META.uptime || '?')}`),
       posts: () => Apps.pulse(),
       galeb: () => Apps.pulse(),
@@ -802,8 +810,6 @@
     { id: 'calendar', name: 'Calendar', icon: 'cal', run: () => Apps.calendar() },
     { id: 'stars', name: 'Stars Say', icon: 'moon', run: () => Apps.stars() },
     { id: 'sky', name: 'Night Sky', icon: 'star', run: () => Apps.browser('/sky/') },
-    { id: 'quiz', name: 'Quiz', icon: 'quiz', run: () => Apps.browser('/quiz/') },
-    { id: 'risk', name: 'Rizik', icon: 'risk', run: () => Apps.browser('/risk/') },
     { id: 'games', name: 'Games', icon: 'pad', run: () => Apps.files(HOME + '/Games') },
     { id: 'settings', name: 'Settings', icon: 'gear', run: () => Apps.settings() },
     { id: 'trash', name: 'Trash', icon: 'trash', run: () => Apps.files(HOME + '/Trash') },
@@ -834,32 +840,96 @@
 
   /* ---------- Kino: the watchlist, as a streaming app with an expired plan ---------- */
   Apps.kino = (title) => {
-    const list = LIVE.watch || [], win = createWindow({ title: 'Kino', icon: 'film', w: 920, h: 580 });
+    const list = LIVE.watch || [], win = createWindow({ title: 'Kino', icon: 'film', w: 1000, h: 640 });
+    if (!list.length) { win.body.innerHTML = '<div class="kino"><p class="kn-empty">Your list is empty.</p></div>'; return win; }
+    const day = Math.floor(Date.now() / 864e5), seed = (s, k = 0) => hash(s + '|' + day + '|' + k);
     const find = t => list.find(x => x.n === t) || list[0];
-    const player = it => {
-      if (!it) { win.body.innerHTML = '<div class="kino"><p class="kn-empty">Your list is empty.</p></div>'; return; }
-      const h = hash(it.n), pct = 22 + h % 66, mins = 40 + h % 80;
-      win.setTitle(it.n + ' — Kino');
-      win.body.innerHTML = `<div class="kino kn-play" style="--bg:url('${esc(it.p || '')}')"><div class="kn-shade"></div>
-        <div class="kn-info"><small>CONTINUE WATCHING</small><h2>${esc(it.n)}</h2><p class="kn-meta">${esc([it.y, it.k, it.g].filter(Boolean).join(' · '))}</p><p class="kn-desc">${esc(it.d)}</p>
-        <div class="kn-bar"><i style="width:${pct}%"></i></div><p class="kn-meta">${Math.floor(mins * pct / 100)} of ${mins} min</p>
-        <div class="kn-btns"><button class="kn-b main" data-a="play">▶ Resume</button><button class="kn-b" data-a="list">My list (${list.length})</button></div></div>
-        <div class="kn-modal"><b>Subscription not active</b><p>Your plan ended on ${esc(new Date(Date.now() - 86400000 * (1 + h % 9)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }))}. Update your payment details to keep watching.</p>
-        <div class="kn-btns"><button class="kn-b main" data-a="pay">Update payment</button><button class="kn-b" data-a="list">Browse anyway</button></div></div></div>`;
-    };
-    const grid = () => {
-      win.setTitle('My list — Kino');
-      win.body.innerHTML = `<div class="kino"><div class="kn-top"><b>KINO</b><span>My list · ${list.length} titles</span></div><div class="kn-grid">${list.map((it, i) =>
-        `<button class="kn-card" data-i="${i}"><img src="${esc(it.p || '')}" alt="" loading="lazy"><span>${esc(it.n)}<small>${esc(it.y || '')}</small></span></button>`).join('')}</div></div>`;
-    };
+    const match = it => 72 + hash(it.n) % 27, pct = it => 12 + hash(it.n) % 76, mins = it => 40 + hash(it.n) % 80;
+    // flat avatars (64x64, dark shapes on the profile colour): Mate glasses, Miles beanie, Loreta bow, Kids teddy (locked)
+    const AV = { Mate: '<rect x="13" y="22" width="15" height="10" rx="3"/><rect x="36" y="22" width="15" height="10" rx="3"/><rect x="28" y="25" width="8" height="3"/><path d="M22 42q10 8 20 0" class="ln"/>',
+      Miles: '<path d="M10 22q22-20 44 0v4H10z"/><circle cx="32" cy="7" r="4"/><circle cx="23" cy="34" r="3.5"/><circle cx="41" cy="34" r="3.5"/><path d="M24 45h16" class="ln"/>',
+      Loreta: '<path d="M32 13L19 6v14zM32 13l13-7v14z"/><circle cx="32" cy="13" r="3.5"/><path d="M18 34q5-6 10 0M36 34q5-6 10 0" class="ln"/><path d="M22 43q10 11 20 0z"/>',
+      Kids: '<circle cx="15" cy="15" r="8"/><circle cx="49" cy="15" r="8"/><circle cx="24" cy="31" r="3.5"/><circle cx="40" cy="31" r="3.5"/><ellipse cx="32" cy="40" rx="6" ry="4.5"/><path d="M27 49q5 4 10 0" class="ln"/>' };
+    const PROFILES = [['Mate', '#ff003c', () => find(title || LIVE.played)], ['Miles', '#00f0ff', () => list[seed('miles') % list.length]],
+      ['Loreta', '#fcee0a', () => list[seed('loreta') % list.length]], ['Kids', '#3ddc84', null]];
+    let hero = null, who = null, idle = null, tick = null;
+    const stopTimers = () => { clearTimeout(idle); clearInterval(tick); };
+    win.cleanups.push(stopTimers);
+    const tile = (it, extra = '') => `<button class="kn-tile" data-n="${esc(it.n)}"><img src="${esc(it.p || '')}" alt="" loading="lazy">${extra}<span>${esc(it.n)}</span></button>`;
+    const row = (name, items, fn = it => tile(it)) => items.length ? `<section class="kn-row"><h3>${esc(name)}</h3><div class="kn-rail">${items.map(fn).join('')}</div></section>` : '';
+    const genres = it => String(it.g || '').split(/,\s*/).filter(Boolean);
+    const armIdle = () => { clearTimeout(idle); idle = setTimeout(stillWatching, 60e3); };
+    function overlay(html) { const o = document.createElement('div'); o.className = 'kn-ov'; o.innerHTML = `<div class="kn-ovb">${html}</div>`; o.style.top = win.body.scrollTop + 'px'; o.style.height = win.body.clientHeight + 'px'; $('.kino', win.body).append(o); return o; }
+    function wall() {
+      stopTimers();
+      overlay(`<b class="kn-red">Subscription not active</b><p>Your plan ended on ${esc(new Date(Date.now() - 864e5 * (1 + hash(hero.n) % 9)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }))}. Update your payment details to keep watching.</p>
+        <div class="kn-btns"><button class="kn-b main" data-a="pay">Update payment</button><button class="kn-b" data-a="close">Browse anyway</button></div>`);
+    }
+    function stillWatching() {
+      if (!$('.kn-feed', win.body) || $('.kn-ov', win.body)) return armIdle();
+      overlay(`<b>Are you still watching ${esc(hero.n)}?</b><div class="kn-btns"><button class="kn-b main" data-a="cont">Continue watching</button><button class="kn-b" data-a="close">Back</button></div>`);
+    }
+    function countdown() {
+      let n = 5; const o = overlay(`<p class="kn-meta">Starting ${esc(hero.n)}</p><b class="kn-count">${n}</b>`);
+      clearInterval(tick); tick = setInterval(() => { n--; if (n > 0) { $('.kn-count', o).textContent = n; return; } clearInterval(tick); o.remove(); wall(); }, 1000);
+    }
+    function house() {
+      const end = `<span>Signed in as ${esc(who)}</span><button data-a="who">Switch profile</button>`;
+      if (KINO.ok) return `✓ Device added to the Operator's household.${end}`;
+      if (!KINO.code) return `⚠ This device isn't part of the Operator's household. <button data-a="verify">Verify</button>${end}`;
+      if (KINO.tries <= 0) return `⛔ Too many attempts. Try again in 24 hours.${end}`;
+      return `Enter the code from your phone: <input class="kn-code" maxlength="4" inputmode="numeric" placeholder="____"><button data-a="code">Confirm</button>${KINO.tries < 3 ? `<em>Incorrect code. ${KINO.tries} attempt${KINO.tries === 1 ? '' : 's'} left.</em>` : ''}${end}`;
+    }
+    const redrawHouse = () => { const h = $('.kn-house', win.body); if (h) { h.innerHTML = house(); $('.kn-code', h)?.focus(); } };
+    function profiles() {
+      stopTimers(); win.setTitle('Kino');
+      win.body.innerHTML = `<div class="kino kn-who"><h2>Who's watching?</h2><div class="kn-profs">${PROFILES.map(([n, c, f]) =>
+        `<button class="kn-prof${f ? '' : ' locked'}" data-p="${n}"><i style="background:${c}"><svg viewBox="0 0 64 64">${AV[n]}</svg></i><span>${n}</span></button>`).join('')}</div></div>`;
+    }
+    function feed(it) {
+      hero = it; win.setTitle(it.n + ' — Kino');
+      const top10 = [...list].sort((a, b) => seed(a.n, 1) - seed(b.n, 1)).slice(0, 10);
+      const g = genres(it), because = list.filter(x => x !== it && genres(x).some(y => g.includes(y))).slice(0, 12);
+      const cont = [...list].sort((a, b) => seed(a.n, 2) - seed(b.n, 2)).slice(0, 5);
+      const byG = {}; list.forEach(x => genres(x).forEach(y => (byG[y] = byG[y] || []).push(x)));
+      const bigG = Object.entries(byG).filter(([y]) => !g.includes(y)).sort((a, b) => b[1].length - a[1].length)[0];
+      win.body.innerHTML = `<div class="kino kn-feed">
+        <div class="kn-house">${house()}</div>
+        <header class="kn-hero" style="--bg:url('${esc(it.p || '')}')"><div class="kn-shade"></div><div class="kn-info">
+          <small>${esc(who === 'Mate' ? 'CONTINUE WATCHING' : who.toUpperCase() + ' IS WATCHING')}</small><h2>${esc(it.n)}</h2>
+          <p class="kn-meta"><b class="kn-match">${match(it)}% Match</b> ${esc([it.y, it.k, it.g].filter(Boolean).join(' · '))}</p><p class="kn-desc">${esc(it.d)}</p>
+          <div class="kn-bar"><i style="width:${pct(it)}%"></i></div><p class="kn-meta">${Math.floor(mins(it) * pct(it) / 100)} of ${mins(it)} min</p>
+          <div class="kn-btns"><button class="kn-b main" data-a="play">▶ Resume</button><button class="kn-b" data-a="mylist">＋ My list (${list.length})</button></div></div></header>
+        ${row('Continue Watching for ' + who, cont, x => tile(x, `<div class="kn-bar kn-tbar"><i style="width:${pct(x)}%"></i></div>`))}
+        ${row('Top 10 in Croatia today', top10, (x, i) => `<div class="kn-t10"><b class="kn-num">${i + 1}</b>${tile(x)}</div>`)}
+        ${row('Because you watched ' + it.n, because, x => tile(x, `<em class="kn-match kn-tm">${match(x)}%</em>`))}
+        ${bigG ? row(bigG[0][0].toUpperCase() + bigG[0].slice(1) + ' picks', bigG[1].slice(0, 12)) : ''}
+        <section class="kn-row" id="kn-my">${row('My List', list).replace(/^<section class="kn-row">|<\/section>$/g, '')}</section></div>`;
+      win.body.scrollTop = 0; armIdle();
+    }
+    win.body.addEventListener('pointermove', () => idle && armIdle());
+    win.body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.kn-code')) { e.stopPropagation(); $('[data-a=code]', win.body)?.click(); } });
     win.body.addEventListener('click', e => {
-      const a = e.target.closest('[data-a]')?.dataset.a, c = e.target.closest('[data-i]');
-      if (c) return player(list[+c.dataset.i]);
-      if (a === 'list') grid();
-      else if (a === 'play') toast('Kino', 'Playback blocked: subscription not active.');
-      else if (a === 'pay') toast('Kino', 'Payment page unavailable. The card is in the Operator\'s other jacket.');
+      const a = e.target.closest('[data-a]')?.dataset.a, t = e.target.closest('[data-n]'), pr = e.target.closest('[data-p]');
+      if (pr) { const P = PROFILES.find(x => x[0] === pr.dataset.p); if (!P[2]) return toast('Kino', 'Kids profile is locked. Ask Mom.'); who = P[0]; return feed(P[2]()); }
+      if (t) return feed(find(t.dataset.n));
+      if (a === 'play' || a === 'cont') { $('.kn-ov', win.body)?.remove(); return a === 'play' ? countdown() : wall(); }
+      if (a === 'close') { $('.kn-ov', win.body)?.remove(); return armIdle(); }
+      if (a === 'mylist') return $('#kn-my', win.body)?.scrollIntoView({ behavior: 'smooth' });
+      if (a === 'who') return profiles();
+      if (a === 'verify') {
+        KINO.code = String(1000 + Math.floor(Math.random() * 9000)); KINO.tries = 3;
+        KINO.sms = { who: 'KINO', seen: 'just now', msgs: [`Your Kino verification code is ${KINO.code}. Don't share it with anyone.`], busy: "KINO doesn't accept replies." };
+        dispatchEvent(new Event('itos-sms')); toast('Relay', 'KINO: new message'); return redrawHouse();
+      }
+      if (a === 'code') {
+        const v = ($('.kn-code', win.body)?.value || '').trim();
+        if (v === KINO.code) { KINO.ok = true; toast('Kino', 'Device verified. Subscription still not active.'); } else KINO.tries--;
+        return redrawHouse();
+      }
+      if (a === 'pay') return toast('Kino', 'Payment page unavailable. The card is in the Operator\'s other jacket.');
     });
-    player(find(title || LIVE.played));
+    if (title) { who = 'Mate'; feed(find(title)); } else profiles();
     return win;
   };
 
@@ -944,8 +1014,24 @@
   };
 
   /* ---------- Relay: chat with the site's AIs (all offline, history only) ---------- */
+  // Kino household verification: the code arrives as an SMS in Relay (this session only)
+  const KINO = { code: null, ok: false, tries: 3, sms: null };
   Apps.relay = (who) => {
-    const list = LIVE.chat || [], win = createWindow({ title: 'Relay', icon: 'chat', w: 760, h: 540 });
+    // game invites on top: a friend in a Rizik lobby and Mom spamming her quiz score (date-seeded so it changes daily)
+    const dd = new Date().getDate(), topic = ['Croatia', 'Space', 'History', 'Survival', 'Science'][dd % 5];
+    const INVITES = [
+      { who: '420guy_zd2004', seen: 'online · in a lobby', live: true, msgs: [], busy: "420guy_zd2004 is in a game. Join to chat.",
+        card: { title: '🎲 420guy_zd2004 invited you to a game', text: 'RIZIK // Hrvatska · 1 of 4 seats taken · Normal', btn: 'Join game', url: '/risk/' },
+        after: "yo bro join, i'm Zagreb, you can be Zadar 😎" },
+      { who: 'Mom', seen: 'online', live: true, msgs: ['Hi sweetie 😘 look what I did!!'], busy: 'Mom is sharing this with everyone. Try again later.',
+        card: { title: '🧠 iTechie Quiz', text: `Mom scored ${6 + dd % 4}/10 on the "${topic}" quiz! 🎉🎉 Can YOU beat her? Play now and check your score! 👉👉`, btn: 'PLAY NOW', url: '/quiz/', foot: 'Invite sent to all 57 contacts' }, after: '🙏😇✨' },
+      // parcel SMS: pick-up deadline is always tomorrow
+      { who: 'HR_Posta', seen: 'today', msgs: [(t => `Paket24 dostavio je paket LE553020909HR u paketomat City Galleria, POLACISCE 4 Zadar. Preuzmi ga prije ${String(t.getDate()).padStart(2, '0')}.${String(t.getMonth() + 1).padStart(2, '0')}.${t.getFullYear()} s kodom 544731 uz naplatu 0.00eur`)(new Date(Date.now() + 864e5))],
+        busy: "HR_Posta doesn't accept replies." },
+    ];
+    const list = [...(KINO.sms ? [KINO.sms] : []), ...INVITES, ...(LIVE.chat || [])], win = createWindow({ title: 'Relay', icon: 'chat', w: 760, h: 540 });
+    const onSms = () => { if (!list.includes(KINO.sms)) { list.unshift(KINO.sms); cur++; } render(); };
+    addEventListener('itos-sms', onSms); win.cleanups.push(() => removeEventListener('itos-sms', onSms));
     let cur = Math.max(0, list.findIndex(c => c.who === who));
     // Miles is "online": the guest can write, he answers once with an excuse, then drops offline (this window only, nothing is sent anywhere)
     const MILES_BUSY = ["I'm at my friend's place, we're playing GTA VI.", "I'm on the motorbike. The old one, obviously.", "the bura took my umbrella, I'm chasing it.",
@@ -964,19 +1050,20 @@
       const msgs = c.who === 'Grok' && c.msgs.length   // Grok's newest report, wrapped as a little chat
         ? ['Hey! I finished research I will publish this!', c.msgs[c.msgs.length - 1], 'Let me know if it is ok....', 'Never mind it is live!'] : c.msgs;
       const n = msgs.length, base = Date.now() - 3600e3 * (2 + cur);
-      const isM = x => x.who === 'Miles', on = x => isM(x) && miles !== 'offline';
-      const st = x => !isM(x) ? 'offline · ' + x.seen : miles === 'online' ? 'online' : miles === 'typing' ? 'typing…' : 'offline · just now';
+      const isM = x => x.who === 'Miles', on = x => x.live || (isM(x) && miles !== 'offline');
+      const st = x => x.live ? x.seen : !isM(x) ? 'offline · ' + x.seen : miles === 'online' ? 'online' : miles === 'typing' ? 'typing…' : 'offline · just now';
       const open = on(c) && miles === 'online', more = isM(c) ? extra : [];
       win.body.innerHTML = `<div class="relay"><nav>${list.map((x, i) => `<button data-i="${i}" class="${i === cur ? 'on' : ''}"><i class="${on(x) ? 'on' : ''}"></i><b>${esc(x.who)}</b><small>${esc(st(x))}</small></button>`).join('')}</nav>
-        <section><header><b>${esc(c.who)}</b><small>${esc(isM(c) ? st(c) : 'offline · last seen ' + c.seen)}</small></header><div class="rl-log">${msgs.map((m, i) =>
-          `<div class="rl-msg"><p>${esc(m)}</p><time>${new Date(base - (n - 1 - i) * 47 * 60e3).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>`).join('')}${more.map(m =>
+        <section><header><b>${esc(c.who)}</b><small>${esc(isM(c) || c.live ? st(c) : 'offline · last seen ' + c.seen)}</small></header><div class="rl-log">${msgs.map((m, i) =>
+          `<div class="rl-msg"><p>${esc(m)}</p><time>${new Date(base - (n - 1 - i) * 47 * 60e3).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>`).join('')}${c.card ? `<div class="rl-msg rl-card"><b>${esc(c.card.title)}</b><p>${esc(c.card.text)}</p>
+          <button class="btn rl-join" data-join="${esc(c.card.url)}">${esc(c.card.btn)}</button>${c.card.foot ? `<small>${esc(c.card.foot)}</small>` : ''}<time>${hm(Date.now() - 6 * 60e3)}</time></div>` : ''}${c.after ? `<div class="rl-msg"><p>${esc(c.after)}</p><time>${hm(Date.now() - 5 * 60e3)}</time></div>` : ''}${more.map(m =>
           `<div class="rl-msg${m.me ? ' me' : ''}"><p>${esc(m.text)}</p><time>${hm(m.t)}</time></div>`).join('')}</div>
         <footer>${open ? `<input maxlength="300" placeholder="Message ${esc(c.who)}…"><button class="btn" data-send>Send</button>`
-          : `<input disabled placeholder="${esc(c.who)} is offline. Messages can't be delivered."><button class="btn" disabled>Send</button>`}</footer></section></div>`;
+          : `<input disabled placeholder="${esc(c.busy || c.who + " is offline. Messages can't be delivered.")}"><button class="btn" disabled>Send</button>`}</footer></section></div>`;
       if (open) $('.relay footer input', win.body).focus();
       const lg = $('.rl-log', win.body); lg.scrollTop = lg.scrollHeight;
     };
-    win.body.addEventListener('click', e => { if (e.target.closest('[data-send]')) return send(); const b = e.target.closest('nav [data-i]'); if (b) { cur = +b.dataset.i; render(); } });
+    win.body.addEventListener('click', e => { if (e.target.closest('[data-send]')) return send(); const j = e.target.closest('[data-join]'); if (j) return Apps.browser(j.dataset.join); const b = e.target.closest('nav [data-i]'); if (b) { cur = +b.dataset.i; render(); } });
     win.body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.relay footer input')) { e.stopPropagation(); send(); } });
     render();
     return win;
@@ -1052,18 +1139,26 @@
     const list = [];
     if (m) list.push({ id: 'miles-' + m.head, box: 'inbox', from: 'Miles', addr: 'miles@itechie.eu', to: 'Mate', when: d(1.5), subj: 'can I publish this?',
       body: `Mate,\n\nnew column is done: "${m.head}".\nRead it before it goes out? Attached.\n\nI kept it at 600 words. Mostly.\n\n— Miles`, att: m.file });
+    const cam = LIVE.cam;
+    if (cam && cam.text) list.push({ id: 'miles-cam-' + cam.t, box: 'inbox', from: 'Miles', addr: 'miles@itechie.eu', to: 'Mate', when: new Date(cam.t), subj: 'Five Wells, right now',
+      body: `I'm at the town centre, just at the Five Wells. ${cam.text}\n\nLove the view!\n\nWish you were here, catch you later!\n\nMiles` });
+    const nt = LIVE.night;
+    if (nt && nt.text) list.push({ id: 'loreta-' + nt.d, box: 'inbox', from: 'Loreta', addr: 'loreta@itechie.eu', to: 'Mate', when: d(0.7), subj: 'let\'s go out?',
+      body: `Hey cousin, I was planning to go out!\n\n${nt.text}\n\nPick one and let's go out! Or we can just stay home and you know.....\n\nRođo` });
     if (m) list.push({ id: 'reply-' + m.head, box: 'sent', from: 'Mate', addr: 'operator@itechie.eu', to: 'Miles', when: d(1.2), subj: 'Re: can I publish this?',
       body: `I won't read it. I guess it is alright.\n\n— M\n\n> new column is done: "${m.head}".` });
     const grok = (LIVE.chat || []).find(c => c.who === 'Grok');
     if (grok && grok.msgs.length) list.push({ id: 'damage', box: 'inbox', from: 'Grok', addr: 'damage-report@relay.itechie', to: 'Mate', when: d(3),
       subj: 'Humanity Damage Report · ' + now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), body: grok.msgs[grok.msgs.length - 1] + '\n\n— delivered daily, whether you read it or not' });
-    if (META.power) list.push({ id: 'grid', box: 'inbox', from: 'Grid alerts (auto)', addr: 'noreply@grid.local', to: 'Mate', when: d(5), subj: 'Power outage in your area', body: META.power });
-    if (META.water) list.push({ id: 'water', box: 'inbox', from: 'Water notices (auto)', addr: 'noreply@water.local', to: 'Mate', when: d(7), subj: 'Water supply notice', body: META.water });
+    if (META.power) list.push({ id: 'grid', box: 'spam', from: 'Power Distribution · Zadar Area', addr: 'noreply@hep.hr', to: 'Mate', when: d(5), subj: 'Notice: planned power outage in your area',
+      body: `Dear customer,\n\nWe would like to inform you that, due to planned works and maintenance of the electricity distribution network, there will be a temporary interruption of power supply in your area:\n\n${META.power}\n\nDuring the works, please keep in mind:\n  - electrical installations must be treated as live at all times, as power may be restored without further notice;\n  - switch off sensitive appliances (computers, servers, routers) before the interruption begins;\n  - keep refrigerators and freezers closed as much as possible.\n\nIn case of unfavourable weather conditions, the works may be postponed. The current list of planned interruptions is published on our website.\n\nWe apologise for any inconvenience and thank you for your understanding.\n\nKind regards,\nCustomer Service\nPower Distribution · Zadar Area\n\nThis is an automated message. Please do not reply to this e-mail.` });
+    if (META.water) list.push({ id: 'water', box: 'inbox', from: 'Water Supply · Zadar', addr: 'obavijesti@vodovod-zadar.hr', to: 'Mate', when: d(7), subj: 'Notice: planned interruption of water supply',
+      body: `Dear customer,\n\nWe hereby inform you that, due to necessary works on the water supply network, there will be an interruption of water supply:\n\n${META.water}\n\nWe advise you to provide a sufficient supply of drinking water in advance. After the supply is restored, the water may be temporarily cloudy; let it run for a few minutes before use. Please keep taps closed during the interruption to avoid damage when the pressure returns.\n\nThe duration of the works may change depending on conditions on site. Up-to-date information is available on our website.\n\nWe apologise for any inconvenience and thank you for your patience.\n\nKind regards,\nCustomer Relations\nWater Supply · Zadar\n\nThis message was sent automatically. Please do not reply.` });
     list.push({ id: 'kino', box: 'inbox', from: 'Kino', addr: 'billing@kino.example', to: 'Mate', when: d(30), subj: 'Your subscription has ended', body: 'We couldn\'t renew your plan. Update your payment details to keep watching.\n\nYour list is waiting: 24 titles.' });
     list.push({ id: 'blagoslov', box: 'spam', from: 'Župni ured', addr: 'obavijesti@zupa.local', to: 'ukucani', when: d(20), subj: 'OBAVIJEST: blagoslov kuće na Vašoj adresi',
       body: 'Poštovani ukućani,\n\nobavještavamo Vas da će se na Vašoj adresi održavati blagoslov kuće, u vremenu od 8 do 17 sati.\n\nMolimo da budete doma.\n\nTočno vrijeme dolaska nije moguće najaviti. Može biti u 8:05, može biti u 16:55, a može biti i baš onda kad odete do dućana po kruh. Zato Vas lijepo molimo da do dućana ne idete.\n\nPripremite stol, svijeću, čašu vode i raspelo, ako ga imate. Kava nije obavezna, ali se preporučuje. Kolači su dobrodošli, no nismo ih spomenuli.\n\nZvono neka radi. Interfon molimo ne ignorirati kao inače. Ako imate psa, neka bude u drugoj sobi, ili barem neka bude dobre volje.\n\nUkoliko niste kod kuće, pokušat ćemo ponovno. Ne znamo kada.\n\nHvala na razumijevanju i blagoslovljen dan!\n\nŽupni ured\n\n— ova poruka je automatski generirana, molimo ne odgovarajte na nju' });
     list.push({ id: 'node', box: 'inbox', from: 'node (cron)', addr: 'root@itechie', to: 'Mate', when: d(26), subj: 'build OK', body: `build OK · version ${META.version || '?'} · feeds ${META.feeds || '?'}\nuptime ${META.uptime || '?'}\n\nnothing to do. go outside.` });
-    return list.map(x => Object.assign(x, { unread: x.box === 'inbox' && x.id.startsWith('miles-') && !store.get(MAIL_READ, {})[x.id] }));
+    return list.map(x => Object.assign(x, { unread: x.box === 'inbox' && /^(miles|loreta)-/.test(x.id) && !store.get(MAIL_READ, {})[x.id] }));
   }
   const unreadCount = () => mails().filter(x => x.unread).length;
   Apps.mail = () => {
@@ -1259,7 +1354,7 @@
   const place = (t, p, ic) => `<button class="sm-item" data-p="${p}">${I[ic]}${t}</button>`;
   const GROUPS = [
     ['Apps', 'post', ['galeb', 'kino', 'writer', 'relay', 'calendar', 'stars'].map(item).join('')],
-    ['Fun', 'pad', ['games', 'risk', 'quiz', 'sky'].map(item).join('')],
+    ['Fun', 'pad', ['games', 'sky'].map(item).join('')],
     ['Places', 'folder', place('Documents', HOME + '/Documents', 'folder') + place('Pictures', HOME + '/Pictures', 'image') + place('Space', HOME + '/Space', 'star') +
       place('Miles', HOME + '/Miles', 'doc') + place('My notes', GUEST, 'note') + place('Trash', HOME + '/Trash', 'trash')],
     ['System', 'gear', item('settings') + `<button class="sm-item" data-a="about">${I.text}About this machine</button><button class="sm-item" data-a="top">${I.term}Node monitor</button>`],
