@@ -1209,7 +1209,7 @@
       body: `I won't read it. I guess it is alright.\n\n— M\n\n> new column is done: "${m.head}".` });
     const grok = (LIVE.chat || []).find(c => c.who === 'Grok');
     if (grok && grok.msgs.length) list.push({ id: 'damage', box: 'inbox', from: 'Grok', addr: 'damage-report@relay.itechie', to: 'Mate', when: d(3),
-      subj: 'Humanity Damage Report · ' + now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), body: grok.msgs[grok.msgs.length - 1] + '\n\n— delivered daily, whether you read it or not' });
+      subj: 'Humanity Damage Report · ' + now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), body: `Hi Mate,\n\nhere is today's Humanity Damage Report. I finished the research this morning:\n\n${grok.msgs[grok.msgs.length - 1]}\n\nIt's already live on the site, so no need to approve it. ${(() => { const x = (LIVE.vpn || []).filter(l => /falcon|starship/i.test(l.n) && l.t > Date.now() && l.t - Date.now() < 3 * 864e5).sort((a, b) => a.t - b.t)[0]; if (!x) return 'Same time tomorrow.'; const at = new Date(x.t), when = at.toLocaleDateString('en-GB', { weekday: 'long' }) + ' at ' + at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); return `Heads-up: the next one might be late. Elon is showing me the ${x.n.split('|').pop().trim()} launch on ${when}, so I'll publish after that.`; })()}\n\nBest,\nGrok\n\n— delivered daily, whether you read it or not` });
     if (META.power) list.push({ id: 'grid', box: 'spam', from: 'Power Distribution · Zadar Area', addr: 'noreply@hep.hr', to: 'Mate', when: d(5), subj: 'Notice: planned power outage in your area',
       body: `Dear customer,\n\nWe would like to inform you that, due to planned works and maintenance of the electricity distribution network, there will be a temporary interruption of power supply in your area:\n\n${META.power}\n\nDuring the works, please keep in mind:\n  - electrical installations must be treated as live at all times, as power may be restored without further notice;\n  - switch off sensitive appliances (computers, servers, routers) before the interruption begins;\n  - keep refrigerators and freezers closed as much as possible.\n\nIn case of unfavourable weather conditions, the works may be postponed. The current list of planned interruptions is published on our website.\n\nWe apologise for any inconvenience and thank you for your understanding.\n\nKind regards,\nCustomer Service\nPower Distribution · Zadar Area\n\nThis is an automated message. Please do not reply to this e-mail.` });
     if (META.water) list.push({ id: 'water', box: 'inbox', from: 'Water Supply · Zadar', addr: 'obavijesti@vodovod-zadar.hr', to: 'Mate', when: d(7), subj: 'Notice: planned interruption of water supply',
@@ -1300,7 +1300,7 @@
   };
   paintBat(); setInterval(paintBat, 60000);
   // battery menu: short, like a real desktop; details live in the Solar window
-  const saver = () => !!META.power || store.get('itos.saver', false);
+  const saver = () => store.get('itos.saver', false);   // manual only
   const paintSaver = () => document.body.classList.toggle('saver', saver());
   paintSaver();
   Apps.solar = () => {
@@ -1325,7 +1325,7 @@
       <button class="tpb-btn" data-b="settings">Power Settings…</button>`, panel => panel.addEventListener('click', ev => {
         const k = ev.target.closest('[data-b]')?.dataset.b; if (!k) return;
         if (k === 'full') { const r = now < b.t.rise ? b.t.rise : sunTimes(new Date(now.getTime() + 864e5)).rise; toast('Power', now >= b.t.rise && now < b.t.set ? 'Already charging from the sun. Full by ' + hm(b.full) + '.' : 'Waiting for the sun. Sunrise ' + hm(r) + '.'); }
-        if (k === 'saver') { if (META.power) return toast('Power', 'Power Saver stays on while the grid is down.'); store.set('itos.saver', !store.get('itos.saver', false)); paintSaver(); ev.target.closest('[data-b]').classList.toggle('on', saver()); }
+        if (k === 'saver') { store.set('itos.saver', !store.get('itos.saver', false)); paintSaver(); ev.target.closest('[data-b]').classList.toggle('on', saver()); }
         if (k === 'settings') { tp.hidden = true; tpOwner = null; Apps.solar(); }
       }));
   });

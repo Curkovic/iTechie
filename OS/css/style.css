@@ -769,7 +769,7 @@ body.flicker #desktop { animation: flicker 6s infinite; }
 .tpb-mode svg, .tpb-app svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .tpb-app { display: flex; align-items: center; gap: 8px; padding: 3px 2px; }
 .tpb-app svg { color: var(--accent); }
-body.saver #desktop { filter: brightness(.72) saturate(.8); }
+body.saver #desktop::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.3); pointer-events: none; z-index: 0; }   /* wallpaper only: windows sit above */
 .sol { padding: 14px 16px; font: 12px var(--mono); }
 .sol h4 { margin: 0 0 10px; font: 700 12px var(--mono); letter-spacing: .2em; color: var(--accent); }
 .sol dl { display: grid; grid-template-columns: 82px 1fr; gap: 4px 8px; margin: 10px 0 6px; }
