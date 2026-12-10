@@ -1951,3 +1951,66 @@ body.lift-shake .wrap { animation: shake 0.12s linear 25; }
   .fd-h-txt small { margin-top: 3px; font-size: 0.6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 @media (min-width: 761px) { .fd-h-txt b { min-height: 2.2em; } }   /* every title gets 2 lines, so they all start on the same line */
+
+/* ===== homepage weekend block from /night/ (.ngh-*): Fri/Sat 21:00-05:00, cyan version of the /night/ hero ===== */
+@property --ngh-a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.ngh { --ngh-c: #00f0ff; --ngh-p: #ff2bd6; --ngh-l: #b6ff00; position: relative; display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; align-items: center; margin-top: 8px; padding: 14px 14px 14px 22px; overflow: hidden; isolation: isolate;
+  background: radial-gradient(circle at 15% 30%, rgba(0, 240, 255, 0.16), transparent 55%), radial-gradient(circle at 90% 90%, rgba(106, 0, 255, 0.22), transparent 60%), #05010a;
+  border: 1px solid rgba(0, 240, 255, 0.35); }
+.ngh[hidden] { display: none; }
+.ngh-title { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.ngh-dyk { margin: 0 0 8px; font: 400 0.74rem var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--ngh-l); text-shadow: 0 0 8px rgba(182, 255, 0, 0.6); }
+.ngh-dyk::before { content: "> "; color: var(--ngh-c); }
+.ngh-dyk::after { content: ""; display: inline-block; width: 0.55em; height: 1em; margin-left: 4px; vertical-align: -2px; background: var(--ngh-l); animation: ngh-blink 1s steps(1) infinite; }
+@keyframes ngh-blink { 50% { opacity: 0; } }
+/* CRT over the whole block: scanlines, vignette, a slow rolling bar, faint flicker */
+.ngh::before { content: ""; position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.28) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+  animation: ngh-crt 0.12s steps(2) infinite; }
+.ngh::after { content: ""; position: absolute; left: 0; right: 0; top: -30%; height: 30%; z-index: 5; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(0, 240, 255, 0.07) 50%, transparent); animation: ngh-roll 7s linear infinite; }
+@keyframes ngh-crt { 50% { opacity: 0.86; } }
+@keyframes ngh-roll { to { top: 100%; } }
+.ngh-h { display: block; text-decoration: none; font: 700 clamp(2.2rem, 5.4vw, 4.4rem)/0.86 "Rajdhani", sans-serif; text-transform: uppercase; }
+.ngh-h span { display: block; }
+.ngh-h .o { color: transparent; -webkit-text-stroke: 1.5px #fff; opacity: 0.9; }
+.ngh-h .n { color: #fff; text-shadow: 0 0 6px #fff, 0 0 16px var(--ngh-c), 0 0 38px var(--ngh-c), 0 0 70px var(--ngh-c); animation: ngh-flick 6s infinite; }
+.ngh-h .g { color: var(--ngh-p); text-shadow: 0 0 18px rgba(255, 43, 214, 0.7); }
+.ngh-h:hover .n { animation-duration: 0.8s; }
+@keyframes ngh-flick { 0%, 17%, 21%, 24%, 60%, 63%, 100% { opacity: 1; } 19%, 23%, 61% { opacity: 0.25; text-shadow: none; } }
+.ngh-sub { margin: 12px 0 0; font: 400 0.72rem var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: #b9a6cc; }
+.ngh-sub b { color: var(--ngh-l); font-weight: 400; }
+.ngh-sub a { color: var(--ngh-c); text-transform: none; letter-spacing: 0.04em; }
+.ngh-tonight { margin: 8px 0 0; font: 400 0.72rem var(--mono); color: #e9def3; }
+.ngh-tonight em { font-style: normal; padding: 2px 7px; margin-right: 6px; background: var(--ngh-l); color: #0a0012; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+.ngh-spin { position: relative; isolation: isolate; min-height: 256px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px; border-radius: 4px; }
+.ngh-spin::before { content: ""; position: absolute; inset: 0; z-index: -2; background: var(--img, none) center / cover no-repeat; filter: saturate(1.3) contrast(1.1) brightness(0.75); transition: transform 1s; }
+.ngh-spin::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 240, 255, 0.22), rgba(0, 30, 60, 0.3) 40%, rgba(5, 1, 10, 0.95) 90%), repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.25) 0 2px, transparent 2px 4px); }
+.ngh-spin:hover::before { transform: scale(1.05); }
+.ngh-ring { position: absolute; inset: 0; border-radius: 4px; padding: 2px; pointer-events: none; background: conic-gradient(from var(--ngh-a), var(--ngh-c), var(--ngh-p), var(--ngh-l), var(--ngh-c));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: ngh-rot 4s linear infinite; filter: drop-shadow(0 0 8px var(--ngh-c)); }
+@keyframes ngh-rot { to { --ngh-a: 360deg; } }
+.ngh-open { position: absolute; top: 16px; left: 20px; margin: 0; font: 900 0.82rem "Orbitron", sans-serif; letter-spacing: 0.3em; color: #e0fdff; text-shadow: 0 0 4px #fff, 0 0 12px var(--ngh-c), 0 0 28px var(--ngh-c); }
+.ngh-open span { animation: ngh-flick 5s infinite; }
+.ngh-open span + span { animation-duration: 7s; animation-delay: 1.3s; }
+.ngh-eq { position: absolute; right: 20px; top: 16px; display: flex; align-items: flex-end; gap: 3px; height: 30px; }
+.ngh-eq i { width: 4px; height: 100%; background: linear-gradient(to top, var(--ngh-p), var(--ngh-c)); transform-origin: bottom; animation: ngh-eq 0.8s ease-in-out infinite alternate; animation-delay: calc(var(--b) * -0.11s); box-shadow: 0 0 6px var(--ngh-c); }
+.ngh-eq i:nth-child(3n) { animation-duration: 0.55s; } .ngh-eq i:nth-child(4n+1) { animation-duration: 1.1s; }
+@keyframes ngh-eq { from { transform: scaleY(0.1); } to { transform: scaleY(1); } }
+.ngh-k { margin: 0 0 6px; font: 400 0.68rem var(--mono); letter-spacing: 0.2em; text-transform: uppercase; color: var(--ngh-p); text-shadow: 0 0 8px var(--ngh-p); }
+.ngh-spin h2 { margin: 0 0 4px; font: 700 clamp(1.6rem, 3.2vw, 2.5rem)/1 "Rajdhani", sans-serif; color: #fff; text-shadow: 0 0 4px #fff, 0 0 14px var(--ngh-c), 0 0 30px var(--ngh-c); }
+.ngh-a { margin: 0; font: 400 0.72rem var(--mono); color: #d9eef2; }
+.ngh-l { margin: 5px 0 10px; font: 400 0.74rem var(--mono); }
+.ngh-l a { color: #fff; text-decoration: none; border-bottom: 1px solid var(--ngh-c); }
+.ngh-l a:hover { color: var(--ngh-c); }
+.ngh-spin.rolling h2 { color: var(--ngh-l); text-shadow: 0 0 14px var(--ngh-l); filter: blur(0.5px); }
+.ngh-spin.landed .ngh-txt { animation: ngh-in 0.55s ease-out; }
+@keyframes ngh-in { 0% { opacity: 0; transform: translateY(12px); filter: blur(6px); } 60% { opacity: 1; filter: none; } 70% { opacity: 0.35; } 100% { opacity: 1; transform: none; } }
+.ngh-go { align-self: flex-start; cursor: pointer; padding: 10px 18px; font: 900 0.74rem "Orbitron", sans-serif; letter-spacing: 0.2em; color: #0a0012; background: var(--ngh-l); border: 0;
+  clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); box-shadow: 0 0 22px var(--ngh-l); transition: transform 0.15s, filter 0.15s; }
+.ngh-go:hover { transform: translateY(-2px); filter: brightness(1.15); }
+@media (max-width: 760px) { .ngh-x { display: none; } .ngh { grid-template-columns: 1fr; padding: 14px; } .ngh-spin { min-height: 230px; padding: 16px; } .ngh-eq { height: 22px; right: 14px; } .ngh-open { left: 16px; font-size: 0.7rem; } }
+@media (prefers-reduced-motion: reduce) { .ngh *, .ngh *::before, .ngh *::after { animation: none !important; transition: none !important; } }
+
+/* homepage: panel titles without the tinted strip, more terminal (Rogue AI keeps its red: #rogue wins) */
+.home-page .panel-head { background: transparent; }
