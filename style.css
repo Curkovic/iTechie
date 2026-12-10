@@ -2014,3 +2014,20 @@ body.lift-shake .wrap { animation: shake 0.12s linear 25; }
 
 /* homepage: panel titles without the tinted strip, more terminal (Rogue AI keeps its red: #rogue wins) */
 .home-page .panel-head { background: transparent; }
+
+/* ===== homepage block for /attractions/ (.axh-*): landmark of the day + Secret Zadar of the day ===== */
+.axh { display: grid; grid-template-columns: 1fr 1.15fr; gap: 14px; }
+.axh-land { position: relative; display: block; min-height: 200px; overflow: hidden; background: var(--head); isolation: isolate; text-decoration: none; }
+.axh-land img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; filter: sepia(0.2) saturate(0.9) brightness(0.85); transition: transform 1s, filter 0.5s; }
+.axh-land::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 35%, rgba(7, 8, 10, 0.92)); }
+.axh-land:hover img { transform: scale(1.06); filter: none; }
+.axh-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 14px; }
+.axh-cap small, .axh-sec small { display: block; font: 400 0.66rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: #d9a441; }
+.axh-cap b { display: block; margin-top: 4px; font: 700 1.35rem/1.05 "Rajdhani", sans-serif; color: var(--bright); }
+.axh-sec { display: flex; flex-direction: column; gap: 6px; padding: 4px 0 4px 16px; border-left: 2px solid var(--cyan); text-decoration: none; color: var(--text); }
+.axh-sec small { color: var(--cyan); }
+.axh-sec b { font: 700 1.3rem/1.15 "Rajdhani", sans-serif; color: var(--bright); }
+.axh-sec span { font: 400 0.8rem/1.55 var(--mono); color: var(--muted); }
+.axh-sec em { margin-top: auto; font: 400 0.72rem var(--mono); font-style: normal; letter-spacing: 0.1em; text-transform: uppercase; color: #d9a441; }
+.axh-sec:hover b { color: var(--cyan); }
+@media (max-width: 760px) { .axh { grid-template-columns: 1fr; } .axh-land { min-height: 170px; } }
