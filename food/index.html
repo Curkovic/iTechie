@@ -4,19 +4,37 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="color-scheme" content="dark" />
-<title>Where to eat? // Zadar restaurants // iTechie.eu</title>
+<title>Where to eat in Zadar? 85 restaurants // iTechie.eu</title>
 <meta name="description" content="85 restaurants in the City of Zadar, from the Old Town outwards, with a daily pick and a dice for the undecided." />
 <link rel="canonical" href="https://itechie.eu/food/" />
 <link rel="icon" href="/favicon.ico" />
-<link rel="stylesheet" href="/style.css?v=1796983113" />
+<link rel="stylesheet" href="/style.css?v=1796985644" />
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="blog fd-page">
+<aside class="txm" aria-hidden="true"><span class="txm-line">44.12&deg;N 15.23&deg;E // TRANSMISSION 345 &mdash; OVERCAST VEIL, JUGO CARRIES EMBER</span></aside>
 <div class="crt" aria-hidden="true"></div>
 <div class="wrap">
-  <nav class="crumb"><a href="/"><span class="chev">&lsaquo;</span> cd .. / return_to_root</a></nav>
+  <header>
+    <nav class="panel topbar" data-rise="1796970180" data-set="1797002400">
+      <a class="brand lvl-2" href="/" title="Threat level 2">iTechie<span>.eu</span></a><a class="egg" href="/OS/" aria-label="Operator's terminal"></a>
+      <span class="ver">v6.4491</span>
+      <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
+      <div class="nav" id="nav">
+        <a href="/quiz/">[ Quiz ]</a>
+        <a href="/events/">[ Events ]</a>
+        <a href="/rogue/">[ Column ]</a>
+        <a href="/city/">[ City ]</a>
+        <a href="/wtf.html">[ WTF? ]</a>
+      </div>
+      <div class="topbar-right">
+        <span class="clock" id="clock" hidden></span>
+        <a class="wx" href="/weather/" title="Full Zadar weather: 24 h, 7 days, wind, sea"><svg class="wx-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 15z"/><path d="M9 18l-1 3M13 18l-1 3M17 18l-1 3"/></svg><span>12°C rain</span></a>
+      </div>
+    </nav>
+  </header>
   <section class="panel fd" id="fd">
-    <div class="panel-head"><h1 style="margin:0;font:inherit">Where to eat?</h1><small>85 restaurants · City of Zadar</small></div>
+    <h1 class="fd-h1">Where to eat in Zadar? 85 restaurants</h1>
     <div class="panel-body">
       <div class="fd-hero" id="fd-hero" style="--fd-bg: url(&quot;https://zadar-travel.s3.amazonaws.com/90b7a68e-7649-4037-9f95-d66e6c73a992/conversions/jadera_zadar-thumb.jpg&quot;)">
         <span class="fd-hero-ico"><svg class="fd-ico" viewBox="0 0 64 40" aria-hidden="true"><path d="M8 30a24 22 0 0 1 48 0z"/><circle cx="32" cy="6" r="3"/><path d="M4 34h56"/><path d="M2 32q0 4 4 4h52q4 0 4-4"/></svg></span>
@@ -74,9 +92,10 @@
   dice.addEventListener("click", function () {
     var vis = cards.filter(function (c) { return !c.hidden; }); if (!vis.length) return;
     feature(pickFrom(vis), "The dice says" + (f ? " · " + f.toLowerCase() : ""), true);
-    hero.scrollIntoView({ behavior: "smooth", block: "start" });
+    hero.scrollIntoView({ behavior: "smooth", block: "nearest" });
   });
 })();
 </script>
+<script src="/script.js?v=1796980901"></script>
 </body>
 </html>

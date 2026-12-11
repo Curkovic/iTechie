@@ -2100,3 +2100,23 @@ body:not(.home-page) > .wrap > header { margin-bottom: 18px; }
 .cz-n[hidden], .cz-month[hidden] { display: none; }
 @media (max-width: 620px) { .cz-ev li { grid-template-columns: 1fr; gap: 2px; } .cz-n, .cz-wl li { grid-template-columns: 1fr; gap: 2px; } #cz-q { flex-basis: 100%; } }
 .cz-page aside .cz-ev li { grid-template-columns: 74px 1fr; gap: 10px; }   /* On in town in the narrow City column */
+.pk-page .panel-head { background: transparent; }   /* picks + articles: clear title bars like the homepage */
+.pk-page .log-head .log-lead { margin-top: 18px; }   /* intro not glued to the badge (same as the column archive) */
+.nw-page .panel-head { background: transparent; }
+.nw-page .log-head .log-lead { margin-top: 18px; }   /* headlines archive: same spacing as picks/column */
+body:not(.home-page) .daybar { background: var(--cyan); }   /* daylight line takes each page's accent (red column, yellow picks, green headlines, cyan elsewhere); homepage keeps yellow */
+.fd-h1 { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }   /* food: title bar removed, heading kept for Google + screen readers */
+
+/* homepage mini night sky (var/sky/mini.html) */
+.msk { display: block; max-width: 230px; margin: 0 auto 10px; }
+.msk-map { display: block; width: 100%; height: auto; }
+.msk-dome { fill: rgba(0, 240, 255, 0.03); stroke: var(--line-strong); stroke-width: 0.6; }
+.msk:hover .msk-dome { stroke: var(--cyan); }
+.msk-ln { fill: none; stroke: rgba(0, 240, 255, 0.22); stroke-width: 0.3; }
+.msk-st { fill: var(--bright); }
+.msk-pl { fill: var(--yellow); }
+.msk-moon { fill: var(--bright); }
+.msk-lb { font: 3.6px var(--mono); fill: var(--bright); text-anchor: middle; }
+.msk-plb { fill: var(--yellow); }
+.msk-cd { font: 4px var(--mono); fill: var(--muted); text-anchor: middle; }
+.msk-when { margin: 0 0 8px; font: 400 0.68rem var(--mono); color: var(--muted); text-align: center; }
