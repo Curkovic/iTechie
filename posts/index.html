@@ -15,7 +15,7 @@
 <meta property="og:image" content="https://itechie.eu/og.jpg" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="/favicon.ico" />
-<link rel="stylesheet" href="/style.css?v=1796985644" />
+<link rel="stylesheet" href="/style.css?v=1796998641" />
 <style>
 :root { --bg: #07080a; --panel: #0d1014; --line: rgba(0, 240, 255, 0.16); --line-strong: rgba(0, 240, 255, 0.45);
   --cyan: #00f0ff; --yellow: #fcee0a; --text: #d7dee3; --muted: #6b7780; --bright: #f2f6f8;
@@ -90,18 +90,26 @@ body.tmp::after { content: ""; position: fixed; inset: 0; pointer-events: none; 
 .post.hl p { color: var(--yellow); }
 .tm-crumb a { color: var(--muted); } .tm-crumb a:hover { color: var(--bright); }
 .count a { color: var(--cyan); }
-.post.pph { display: block; position: relative; aspect-ratio: var(--pph-ar); max-height: 70vh; margin: 8px 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel) center / cover no-repeat; }
-.pph-in { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; padding: 48px 16px 14px; background: linear-gradient(transparent, rgba(4, 6, 8, 0.88)); }
-.pph-in p, .card.on .pph-in p { color: var(--bright); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
-@media (max-width: 760px) { .pph-in { grid-template-columns: 1fr; gap: 2px; padding: 40px 12px 10px; } }
+.card.cph { position: relative; height: 340px; padding: 0; overflow: hidden; background: var(--panel) center / cover no-repeat; }
+.card.on.cph { cursor: zoom-in; }
+.cph .c-head { position: absolute; top: 0; left: 0; right: 0; margin: 0; padding: 16px 22px 34px; background: linear-gradient(rgba(4, 6, 8, 0.85), transparent); }
+.pph-in { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 12px; padding: 48px 22px 16px; background: linear-gradient(transparent, rgba(4, 6, 8, 0.88)); }
+.pph-in time { font: 400 0.76rem var(--mono); color: var(--cyan); padding-top: 3px; }
+.pph-in p { margin: 0; font-size: 1.12rem; line-height: 1.42; color: var(--bright); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+.pph-box { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(4, 6, 8, 0.92); cursor: zoom-out; }
+.pph-box[hidden] { display: none; }
+.pph-box img { max-width: 92vw; max-height: 88vh; border: 1px solid var(--line-strong); border-radius: 10px; }
+@media (max-width: 760px) { .card.cph { height: 280px; } .cph .c-head { padding: 12px 16px 28px; } .pph-in { grid-template-columns: 1fr; gap: 2px; padding: 40px 16px 12px; } }
 </style>
 </head>
 <body class="tmp">
 <div class="tm">
-  <div class="top"><span class="tm-crumb"><a href="/">&lsaquo; cd ..</a> / <b>operator_log</b> // time machine</span><span class="count">30 transmissions &middot; 19 days &middot; <a href="/posts/feed.xml">RSS</a></span></div>
+  <div class="top"><span class="tm-crumb"><a href="/">&lsaquo; cd ..</a> / <b>operator_log</b> // time machine</span><span class="count">31 transmissions &middot; 19 days &middot; <a href="/posts/feed.xml">RSS</a></span></div>
   <div class="wheel" id="wheel">
-    <div class="pad intro"><h1>Operator <span>log</span></h1><p>Short transmissions from Zadar: thoughts, weather complaints and weekend projects, as they happened.</p><div class="meta">30 posts &middot; since Oct 2026 <i>&darr;</i></div></div>
-<div class="snap"><article class="card" data-date="2026-12-11" data-n="2" data-t="09:52–14:53"><div class="c-head"><span class="c-date">Friday 11 December</span><span class="c-ago"></span></div><div class="post" id="2026-12-11-0952"><time>09:52</time><div><p>Fritule 6€ 😅</p></div></div><div class="post pph" id="2026-12-11-1453" style="--pph-ar:1080/1440;background-image:url(&quot;https://pub-c4c2e4c9b31545cc9b89b57ae2b0c70a.r2.dev/posts/2026-12-11-145348-just-my-post-with-image.jpg&quot;)"><div class="pph-in"><time>14:53</time><div><p>Just my post with image 🖖</p></div></div></div></article></div>
+    <div class="pad intro"><h1>Operator <span>log</span></h1><p>Short transmissions from Zadar: thoughts, weather complaints and weekend projects, as they happened.</p><div class="meta">31 posts &middot; since Oct 2026 <i>&darr;</i></div></div>
+<div class="snap"><article class="card cph" id="2026-12-11-1527" data-date="2026-12-11" data-n="3" data-t="09:52–15:27" data-full="https://pub-c4c2e4c9b31545cc9b89b57ae2b0c70a.r2.dev/posts/2026-12-11-152710-second-photo-just-because-testing-ui.jpg" title="Open photo"><div class="c-head"><span class="c-date">Friday 11 December</span><span class="c-ago"></span></div><div class="pph-in"><time>15:27</time><div><p>Second photo just because…. testing UI</p></div></div></article></div>
+<div class="snap"><article class="card cph" id="2026-12-11-1453" data-date="2026-12-11" data-n="3" data-t="09:52–15:27" data-full="https://pub-c4c2e4c9b31545cc9b89b57ae2b0c70a.r2.dev/posts/2026-12-11-145348-just-my-post-with-image.jpg" title="Open photo"><div class="c-head"><span class="c-date">Friday 11 December</span><span class="c-ago"></span></div><div class="pph-in"><time>14:53</time><div><p>Just my post with image 🖖</p></div></div></article></div>
+<div class="snap"><article class="card" data-date="2026-12-11" data-n="3" data-t="09:52–15:27"><div class="c-head"><span class="c-date">Friday 11 December</span><span class="c-ago"></span></div><div class="post" id="2026-12-11-0952"><time>09:52</time><div><p>Fritule 6€ 😅</p></div></div></article></div>
 <div class="snap"><article class="card" data-date="2026-12-10" data-n="1" data-t="22:27"><div class="c-head"><span class="c-date">Thursday 10 December</span><span class="c-ago"></span></div><div class="post" id="2026-12-10-2227"><time>22:27</time><div><p>Added so much stuff…. Click click click</p></div></div></article></div>
 <div class="snap"><article class="card" data-date="2026-12-06" data-n="2" data-t="16:51–23:49"><div class="c-head"><span class="c-date">Sunday 6 December</span><span class="c-ago"></span></div><div class="post" id="2026-12-06-1651"><time>16:51</time><div><p>Spent part of the day testing Claude Code, it’s alright it didn’t destroy the site. It added an admin button.</p></div></div><div class="post" id="2026-12-06-2349"><time>23:49</time><div><p>Why GitHub Pages? Because it is free? Why static? So it doesn’t run away.</p></div></div></article></div>
 <div class="snap"><article class="card" data-date="2026-12-05" data-n="1" data-t="20:56"><div class="c-head"><span class="c-date">Saturday 5 December</span><span class="c-ago"></span></div><div class="post" id="2026-12-05-2056"><time>20:56</time><div><p>My friend is coming over to finish GTA VI mission I’m avoiding. I’m not playing video game inside of a video game, giving inception vibes.</p></div></div></article></div>
@@ -124,6 +132,7 @@ body.tmp::after { content: ""; position: fixed; inset: 0; pointer-events: none; 
   </div>
   <ul class="ruler" id="rail" aria-label="Timeline"></ul>
 </div>
+<div class="pph-box" id="pph-box" hidden><img alt="Photo from the post"></div>
 <script>
 (function () {
   var WD = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MO = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -132,14 +141,16 @@ body.tmp::after { content: ""; position: fixed; inset: 0; pointer-events: none; 
   if (!cards.length) return;
   function dt(d) { var a = d.split("-"); return new Date(+a[0], +a[1] - 1, +a[2]); }
   var today = new Date(); today.setHours(0, 0, 0, 0);
+  var tk = [], first = [];               // card -> its day's tick; tick -> its first card
   cards.forEach(function (c, i) {
     var x = dt(c.dataset.date), ago = Math.round((today - x) / 864e5), n = +c.dataset.n;
     c.querySelector(".c-ago").innerHTML = ago <= 0 ? "today" : "T&minus;" + ago + (ago === 1 ? " day" : " days");
+    if (i && c.dataset.date === cards[i - 1].dataset.date) { tk.push(ticks.length - 1); c.addEventListener("click", function () { if (!c.classList.contains("on")) go(i); }); return; }
     var m = x.getFullYear() + "-" + x.getMonth(), li = document.createElement("li");
     if (m !== last) { li.className = "mo"; li.dataset.m = MO[x.getMonth()] + " " + String(x.getFullYear()).slice(2); last = m; }
     li.innerHTML = '<i></i><b><span class="lg">' + WD[x.getDay()] + " " + x.getDate() + " " + MO[x.getMonth()] + '</span><span class="sh">' + x.getDate() + " " + MO[x.getMonth()] +
       "</span><small>" + n + (n === 1 ? " post · " : " posts · ") + c.dataset.t + "</small></b>";
-    rail.appendChild(li); ticks.push(li);
+    rail.appendChild(li); ticks.push(li); first.push(i); tk.push(ticks.length - 1);
     c.addEventListener("click", function () { if (!c.classList.contains("on")) go(i); });
   });
   function center(i, smooth) {
@@ -161,10 +172,10 @@ body.tmp::after { content: ""; position: fixed; inset: 0; pointer-events: none; 
       if (Math.abs(ctr - mid) < bd) { bd = Math.abs(ctr - mid); best = i; }
     });
     if (best !== cur) {
-      if (cur >= 0) { cards[cur].classList.remove("on"); ticks[cur].classList.remove("on"); }
-      cur = best; cards[cur].classList.add("on"); ticks[cur].classList.add("on");
+      if (cur >= 0) { cards[cur].classList.remove("on"); ticks[tk[cur]].classList.remove("on"); }
+      cur = best; cards[cur].classList.add("on"); ticks[tk[cur]].classList.add("on");
       ticks.forEach(function (t, n) {
-        var dist = Math.abs(n - cur);
+        var dist = Math.abs(n - tk[cur]);
         t.style.setProperty("--w", (dist === 0 ? 34 : dist === 1 ? 20 : dist === 2 ? 14 : 9) + "px");
         t.classList.toggle("near", dist === 1);
       });
@@ -175,7 +186,7 @@ body.tmp::after { content: ""; position: fixed; inset: 0; pointer-events: none; 
   var scrubbing = false;
   function scrubTo(y) {
     var r = rail.getBoundingClientRect(), f = Math.max(0, Math.min(1, (y - r.top) / r.height));
-    center(Math.round(f * (cards.length - 1)), !scrubbing);
+    center(first[Math.round(f * (ticks.length - 1))], !scrubbing);
   }
   rail.addEventListener("pointerdown", function (ev) { scrubbing = true; rail.setPointerCapture(ev.pointerId); scrubTo(ev.clientY); });
   rail.addEventListener("pointermove", function (ev) { if (scrubbing) scrubTo(ev.clientY); });
@@ -185,9 +196,31 @@ body.tmp::after { content: ""; position: fixed; inset: 0; pointer-events: none; 
     if (ev.key === "ArrowDown") { ev.preventDefault(); go(cur + 1); }
     if (ev.key === "ArrowUp") { ev.preventDefault(); go(cur - 1); }
   });
+  /* photo posts load only when their card comes near the screen (the log can be long) */
+  var lazy = [].slice.call(document.querySelectorAll(".card.cph"));
+  function show(c) { c.style.backgroundImage = 'url("' + c.dataset.full + '")'; }
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { show(en.target); io.unobserve(en.target); } }); },
+                                      { root: wheel, rootMargin: "100% 0px" });
+    lazy.forEach(function (c) { io.observe(c); });
+  } else lazy.forEach(show);
+  /* photo posts: the photo fills its own card, click (on the focused card) opens the whole photo */
+  var box = document.getElementById("pph-box"), boxImg = box.querySelector("img");
+  document.addEventListener("click", function (ev) {
+    var p = ev.target.closest(".card.cph.on");
+    if (!p || ev.target.closest("a")) return;
+    boxImg.src = p.dataset.full; box.hidden = false;
+  });
+  box.addEventListener("click", function () { box.hidden = true; });
+  document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") box.hidden = true; });
   paint();
   var target = location.hash && document.getElementById(location.hash.slice(1));   // links from the RSS feed / homepage
-  if (target && target.closest(".card")) { target.classList.add("hl"); center(cards.indexOf(target.closest(".card")), false); }
+  if (target && target.closest(".card")) {
+    target.classList.add("hl");
+    var ti = cards.indexOf(target.closest(".card"));
+    center(ti, false);
+    window.addEventListener("load", function () { setTimeout(function () { center(ti, false); }, 0); });   // the browser's own jump to #id runs late and would push the card off-centre
+  }
   else center(0, false);
 })();
 </script>

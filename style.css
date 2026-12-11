@@ -2120,3 +2120,27 @@ body:not(.home-page) .daybar { background: var(--cyan); }   /* daylight line tak
 .msk-plb { fill: var(--yellow); }
 .msk-cd { font: 4px var(--mono); fill: var(--muted); text-anchor: middle; }
 .msk-when { margin: 0 0 8px; font: 400 0.68rem var(--mono); color: var(--muted); text-align: center; }
+
+/* homepage Operator posts: mini ruler (like /posts/) + photo tile for a post with a photo */
+#operator .tx { position: relative; padding-left: 18px; gap: 10px; }
+#operator .tx::before { content: ""; position: absolute; left: 0; top: 4px; bottom: 4px; width: 1px; background: var(--line); }
+#operator .tx-item { position: relative; border-left: 0; padding-left: 0; }
+#operator .tx-item::before { content: ""; position: absolute; left: -18px; top: 6px; width: 7px; height: 2px; border-radius: 2px; background: var(--line-strong); opacity: 0.7; }
+#operator .tx-item:nth-child(2)::before { width: 11px; opacity: 1; }
+#operator .tx-item.latest::before { width: 15px; opacity: 1; background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+.tx-phl { display: block; position: relative; height: 120px; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--panel) center / cover no-repeat; color: var(--bright); text-decoration: none; }
+.tx-phl:hover { border-color: var(--line-strong); }
+.tx-phin { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 10px 8px; background: linear-gradient(transparent, rgba(4, 6, 8, 0.88)); }
+.tx-phin p { margin: 0; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8); }
+
+/* Operator panel, simpler: only the status dot stays, before OPERATOR; the post ticks grow out of the panel wall */
+#operator .panel-head .op-av { font-size: 0; margin: 0 10px 0 0; align-items: center; }
+#operator .panel-head .op-av::before { width: 7px; height: 7px; margin: 0; top: 0; }
+#operator .tx { padding-left: 8px; }
+#operator .tx::before { display: none; }
+#operator .tx-item::before { left: -24px; width: 9px; }
+#operator .tx-item:nth-child(2)::before { width: 13px; }
+#operator .tx-item.latest::before { width: 18px; }
+#operator .panel-head .op-av::before { box-shadow: 0 0 8px currentColor; animation: pulse 1.6s infinite; }   /* the one status dot pulses like the old live dot */
+#op-links .btns { margin-top: 0; }   /* contact buttons: own block under Operator, no title bar */
+#operator .tx { margin-bottom: 0; }

@@ -175,6 +175,8 @@ html.js .ax-card.ax-rv.in:hover{transform:translateY(-4px)}
 }
 @media (hover:none){.ax-cap small{display:none}.ax-big .ax-cap small{display:block;max-height:5em;opacity:1}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html.js .ax-rv{opacity:1;transform:none}}
+/* phones: same look, cheaper to scroll (iPhone stuttered): no grain layer, no blur behind the menu, no live photo filters, no endless hero zoom */
+@media (max-width:760px),(hover:none){.ax-grain{display:none}.ax-nav,.crumb a{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(11,9,8,.95)}.ax-hero-bg{animation:none}.ax-card img,.ax-mu-img img{filter:none;opacity:.8}.ax-long::before{filter:none;opacity:.5}}
 </style>
 </head>
 <body>
