@@ -2248,3 +2248,12 @@ body:not(.home-page) .daybar { background: var(--cyan); }   /* daylight line tak
 .hh-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
 .hh-arch .log-card:hover .hh-thumb img { transform: scale(1.03); }
 .hh-arch .log-lead .rg-ava { box-shadow: 0 0 0 1px rgba(255, 79, 184, 0.6), 0 0 12px rgba(255, 79, 184, 0.35); }   /* Josh's portrait: pink ring */
+/* Hello Humans: Josh's newest postcard in the header gap after the version number, top to bottom of the bar */
+.hh-page .topbar, .hh-arch .topbar { position: relative; }
+.hh-pc { position: absolute; top: 0; bottom: 0; left: 205px; pointer-events: none; }
+.hh-pc img { width: 100%; height: 100%; object-fit: contain; display: block; }
+@media (max-width: 760px) { .hh-pc { left: 205px; bottom: auto; height: 50px; } }
+/* Hello Humans on phones: weather under the clock, postcard fills the bar top to bottom */
+@media (max-width: 760px) {
+  .hh-pc { left: 208px; bottom: 0; height: auto; max-width: 92px; z-index: 0; } .hh-page .topbar > *:not(.hh-pc):not(.daybar), .hh-arch .topbar > *:not(.hh-pc):not(.daybar) { position: relative; z-index: 1; } .hh-page .topbar .wx, .hh-arch .topbar .wx, .hh-page .menu-btn, .hh-arch .menu-btn { background: var(--panel); }
+}
