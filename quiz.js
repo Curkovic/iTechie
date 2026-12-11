@@ -15,7 +15,8 @@
   try { data = JSON.parse(document.getElementById("quiz-data").textContent || "[]"); } catch (e) { data = []; }
   data = data.filter(function (x) { return x && x.q && Array.isArray(x.a) && x.a.length >= 2 && typeof x.c === "number" && x.a[x.c] != null; });
   var POOL = data.length;   // bigger pools: every play draws 10 random questions
-  if (data.length > 10) { for (var s = data.length - 1; s > 0; s--) { var r = Math.floor(Math.random() * (s + 1)); var tmp = data[s]; data[s] = data[r]; data[r] = tmp; } data = data.slice(0, 10); }
+  var MODE = meta("quiz-mode");   /* "random": one random question at a time from every quiz (/quiz/random.html) */
+  if (MODE !== "random" && data.length > 10) { for (var s = data.length - 1; s > 0; s--) { var r = Math.floor(Math.random() * (s + 1)); var tmp = data[s]; data[s] = data[r]; data[r] = tmp; } data = data.slice(0, 10); }
 
   var ICONS = {
     space: '<circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="3.5" transform="rotate(-20 12 12)"/>',
@@ -51,18 +52,43 @@
   }
   function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
+  /* ---- dice roll + synth sounds (same as /night/; Web Audio starts only after a click) ---- */
+  var ac;
+  function actx() { if (!ac) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ac = new C(); } if (ac.state === "suspended") ac.resume(); return ac; }
+  function blip(f, at, dur, type, vol) {
+    var a = actx(); if (!a) return;
+    var o = a.createOscillator(), g = a.createGain(), t = a.currentTime + (at || 0);
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.03);
+  }
+  function tickSnd(n) { blip(480 + n * 30, 0, 0.045, "square", 0.035); }
+  function winSnd() { [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) { blip(f, i * 0.07, 0.55, "triangle", 0.07); }); blip(261.63, 0.28, 0.7, "sawtooth", 0.025); blip(2093, 0.3, 0.25, "sine", 0.03); }
+  function failSnd() { blip(220, 0, 0.18, "sawtooth", 0.05); blip(146.8, 0.16, 0.38, "sawtooth", 0.05); }
+  function any(l) { return l[Math.floor(Math.random() * l.length)]; }
+  function roll(node, names, land, done) {   /* flicker through names, slowing down, then land */
+    var n = 0; node.classList.add("qz-rolling"); actx();
+    (function tick() {
+      node.textContent = any(names); tickSnd(n);
+      if (++n < 16) return setTimeout(tick, 35 + n * n * 1.4);
+      node.classList.remove("qz-rolling"); node.textContent = land; done();
+    })();
+  }
+
   /* ---- layout: top bar + progress + stage ---- */
   app.innerHTML = "";
   var top = el("div", "qz-top");
-  var brand = el("a", "qz-brand"); brand.href = "/"; brand.appendChild(document.createTextNode("iTechie")); brand.appendChild(el("span", "", ".eu"));
+  var brand = el("nav", "crumb qz-crumb"), back = el("a", ""); back.href = "/quiz/";   /* back to all quizzes: the same crumb as ARCHIVES.html (style.css .crumb) */
+  back.appendChild(el("span", "chev", "\u2039")); back.appendChild(document.createTextNode(" cd .. / return_to_quiz")); brand.appendChild(back);
   var close = el("a", "qz-close", "✕"); close.href = "/quiz/"; close.setAttribute("aria-label", "Close quiz");
-  top.appendChild(brand); top.appendChild(el("span", "qz-title", TITLE)); top.appendChild(close);
+  top.appendChild(brand); top.appendChild(el("span", "qz-title", TITLE));   /* no ✕: the crumb already goes back to /quiz/ */
   var prog = el("div", "qz-prog"); prog.setAttribute("aria-hidden", "true");
   var count = el("div", "qz-count");
   var stage = el("main", "qz-stage"); stage.setAttribute("aria-live", "polite");
   app.appendChild(top); app.appendChild(prog); app.appendChild(count); app.appendChild(stage);
 
-  var state, keyHandler = null;
+  var state, keyHandler = null, ROLL = /[?&]roll\b/.test(location.search);
+  if (ROLL && history.replaceState) history.replaceState(null, "", location.pathname);   /* reload = plain quiz */
   function onKey(fn) { keyHandler = fn; }
   document.addEventListener("keydown", function (ev) { if (keyHandler && !ev.metaKey && !ev.ctrlKey && !ev.altKey) keyHandler(ev); });
 
@@ -92,9 +118,28 @@
     }
     card.appendChild(el("p", "qz-meta", data.length + " questions" + (POOL > data.length ? " (drawn from " + POOL + ", new set every time)" : "") + " · about " + Math.max(1, Math.round(data.length * 0.3)) + " minutes"));
     var go = el("button", "qz-btn", "Start"); go.type = "button";
-    go.addEventListener("click", function () { state.started = true; ask(); });
+    var pending = ROLL; ROLL = false;
+    go.addEventListener("click", function () {
+      if (pending) return rollTitle();
+      state.started = true; ask();
+    });
     card.appendChild(go);
     stage.innerHTML = ""; stage.appendChild(card); go.focus({ preventScroll: true });
+    if (pending) {   /* came from "Random quiz": nothing gives the quiz away until the roll lands; the tap starts it, so the sound can play */
+      var h = card.querySelector(".qz-h1"), tTop = top.querySelector(".qz-title"), names = [TITLE], docT = document.title;
+      [].forEach.call(card.querySelectorAll(".qz-ico, .qz-lead, .qz-meta"), function (n) { n.classList.add("qz-hid"); });
+      h.textContent = "? ? ?"; tTop.textContent = "Random quiz"; count.textContent = ""; document.title = "Random quiz // iTechie.eu";
+      go.disabled = true;   /* rolls by itself on load (silent: browsers allow sound only after a tap on this page) */
+      fetch("/quiz/titles.json").then(function (r) { return r.json(); }).then(function (l) { if (l.length) names = l; }).catch(function () {}).then(rollTitle);
+    }
+    function rollTitle() {
+      pending = false; go.disabled = true;
+      roll(h, names, TITLE, function () {
+        winSnd(); tTop.textContent = TITLE; document.title = docT; drawProgress();
+        [].forEach.call(card.querySelectorAll(".qz-hid"), function (n) { n.classList.remove("qz-hid"); });
+        go.textContent = "Start"; go.disabled = false; go.focus({ preventScroll: true });
+      });
+    }
     onKey(function (ev) { if (ev.key === "Enter") { ev.preventDefault(); go.click(); } });
   }
 
@@ -139,6 +184,48 @@
     onKey(function (ev) { var n = parseInt(ev.key, 10); if (n >= 1 && n <= buttons.length) buttons[n - 1].b.click(); });
   }
 
+  /* ---- random question mode: roll a question in this card, answer, roll another ---- */
+  function randomQ() {
+    prog.innerHTML = "";
+    var card = el("div", "qz-card"), from = el("p", "qz-meta qz-from", " ");
+    var q = el("h2", "qz-q", " "), opts = el("div", "qz-opts"), foot = el("div", "");
+    card.appendChild(from); card.appendChild(q); card.appendChild(opts); card.appendChild(foot);
+    stage.innerHTML = ""; stage.appendChild(card);
+    var busy = false;
+    function next() {
+      if (busy || !data.length) return; busy = true; onKey(null);
+      var item = any(data); opts.innerHTML = ""; foot.innerHTML = ""; from.textContent = "\u00a0"; count.textContent = "";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      roll(q, data.map(function (x) { return x.q; }), item.q, function () {
+        busy = false; from.textContent = "from: " + (item.t || "a quiz");
+        var buttons = [];
+        shuffle(item.a.map(function (_, k) { return k; })).forEach(function (k, pos) {
+          var b = el("button", "qz-opt"); b.type = "button";
+          b.appendChild(el("kbd", "", String(pos + 1))); b.appendChild(el("span", "", item.a[k]));
+          b.addEventListener("click", function () { choose(k); });
+          buttons.push({ b: b, k: k }); opts.appendChild(b);
+        });
+        onKey(function (ev) { var n = parseInt(ev.key, 10); if (n >= 1 && n <= buttons.length) buttons[n - 1].b.click(); });
+        function choose(k) {
+          if (foot.firstChild) return;
+          var right = k === item.c; right ? winSnd() : failSnd();
+          buttons.forEach(function (o) { o.b.disabled = true; if (o.k === item.c) o.b.classList.add("right"); else if (o.k === k) o.b.classList.add("wrong"); });
+          var ex = el("p", "qz-explain " + (right ? "ok" : "bad"));
+          ex.appendChild(el("b", "", right ? "✓ correct" : "✗ wrong"));
+          ex.appendChild(document.createTextNode(item.e || (right ? "" : "Correct answer: " + item.a[item.c])));
+          foot.appendChild(ex);
+          var act = el("div", "qz-actions"), more = el("button", "qz-btn", "Another one"); more.type = "button";
+          more.addEventListener("click", next);
+          var full = el("a", "qz-btn ghost", "Play the full quiz"); full.href = "/quiz/" + item.n + ".html";
+          act.appendChild(more); act.appendChild(full); foot.appendChild(act);
+          more.focus({ preventScroll: true }); more.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          onKey(function (ev) { if (ev.key === "Enter") { ev.preventDefault(); more.click(); } });
+        }
+      });
+    }
+    next();   /* first roll starts on load (silent until the first tap); "Another one" rolls with sound */
+  }
+
   /* ---- result + full review ---- */
   function result() {
     state.started = false; drawProgress();
@@ -173,5 +260,5 @@
     onKey(null);
   }
 
-  start();
+  MODE === "random" ? randomQ() : start();
 })();

@@ -8,8 +8,8 @@
 <meta name="description" content="24 free quizzes, 10 random questions per play: space, science, tech, world, Croatia, history and survival. No sign-up, no tracking." />
 <link rel="canonical" href="https://itechie.eu/quiz/" />
 <link rel="icon" href="/favicon.ico" />
-<link rel="stylesheet" href="/style.css?v=1797001194" />
-<link rel="stylesheet" href="/quiz.css?v=1797001194" />
+<link rel="stylesheet" href="/style.css?v=1797004479" />
+<link rel="stylesheet" href="/quiz.css?v=1797004479" />
 </head>
 <body class="blog qh-page">
 <aside class="txm" aria-hidden="true"><span class="txm-line">44.12&deg;N 15.23&deg;E // TRANSMISSION 345 &mdash; OVERCAST VEIL, JUGO CARRIES EMBER</span></aside>
@@ -18,7 +18,7 @@
   <header>
     <nav class="panel topbar" data-rise="1796970180" data-set="1797002400">
       <a class="brand lvl-2" href="/" title="Threat level 2">iTechie<span>.eu</span></a><a class="egg" href="/OS/" aria-label="Operator's terminal"></a>
-      <span class="ver">v6.4498</span>
+      <span class="ver">v6.4499</span>
       <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
       <div class="nav" id="nav">
         <a href="/quiz/" aria-current="page">[ Quiz ]</a>
@@ -41,7 +41,7 @@
         <div><p class="qh-big" id="qh-avg">&mdash;</p><p class="qh-k">your average best</p></div>
         <div><p class="qh-big" id="qh-perfect">0</p><p class="qh-k">perfect scores</p></div>
       </div>
-      <div class="qh-actions"><a class="qz-btn qh-rand" id="qh-rand" href="/quiz/1.html">Random quiz &rsaquo;</a>
+      <div class="qh-actions"><a class="qz-btn qh-rand" id="qh-rand" href="/quiz/1.html">Random quiz &rsaquo;</a> <a class="qz-btn qh-rand" href="/quiz/random.html">Random question &rsaquo;</a>
       <p class="qh-note">Scores stay in your browser only. Nothing is sent anywhere.</p></div>
     </div>
   </section>
@@ -76,7 +76,7 @@
   var rand = document.getElementById("qh-rand");
   function pickRandom() {
     var vis = cards.filter(function (c) { return !c.hidden; }), fresh = vis.filter(function (c) { return !best[c.dataset.q]; });
-    var pool = fresh.length ? fresh : vis; if (pool.length) rand.href = pool[Math.floor(Math.random() * pool.length)].getAttribute("href");
+    var pool = fresh.length ? fresh : vis; if (pool.length) rand.href = pool[Math.floor(Math.random() * pool.length)].getAttribute("href") + "?roll";
   }
   pickRandom();
   document.querySelectorAll(".qh-chip").forEach(function (b) {

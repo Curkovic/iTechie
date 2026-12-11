@@ -2172,3 +2172,58 @@ body:not(.home-page) .daybar { background: var(--cyan); }   /* daylight line tak
   .lp-hero .lp-img { right: 26%; }
 }
 .lp-hero + .lp-desc { padding-top: 14px; border-top: 1px solid var(--line); }   /* no AI brief: description keeps its gap under the poster */
+
+/* crew dossiers (/crew/): one page per astronaut, kept as an archive; space pages share the orange accent */
+.cr-page { --cyan: #ff7a1a; }
+.cr-page .panel-head { background: transparent; }
+.cr-back { margin: 0 0 10px; font: 400 0.7rem var(--mono); letter-spacing: 0.08em; }
+.cr-back a { color: var(--muted); } .cr-back a:hover { color: var(--cyan); }
+.cr-grid { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 26px; align-items: start; }
+.cr-ph { margin: 0; }
+.cr-ph img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: top; border: 1px solid var(--line-strong); filter: grayscale(0.25) contrast(1.05); }
+.cr-ph figcaption { margin-top: 4px; font: 400 0.6rem var(--mono); color: var(--muted); }
+.cr-noph { display: flex; align-items: center; justify-content: center; aspect-ratio: 3 / 4; border: 1px dashed var(--line); font: 400 0.65rem var(--mono); color: var(--muted); }
+.cr-name { margin: 0 0 4px; font: 700 2rem/1.1 "Rajdhani", sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: var(--bright); }
+.cr-desc { margin: 0 0 16px; font: 400 0.78rem var(--mono); color: var(--cyan); }
+.cr-rows { grid-template-columns: 120px minmax(0, 1fr); } .cr-rows dd { text-align: left; }
+.cr-st.on { color: var(--green); } .cr-st.off { color: var(--muted); }
+.cr-sum { margin: 20px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font: 500 1.08rem/1.55 "Rajdhani", sans-serif; color: var(--bright); }
+.cr-src { margin: 10px 0 0; font: 400 0.66rem var(--mono); color: var(--muted); } .cr-src a { color: var(--cyan); }
+.cr-lead { margin: 0 0 14px; color: var(--muted); }
+.cr-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.cr-card { display: block; padding: 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); text-decoration: none; transition: border-color 0.2s; }
+.cr-card:hover { border-color: var(--cyan); }
+.cr-card img, .cr-noimg { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; object-position: top; margin-bottom: 8px; }
+.cr-noimg { display: flex; align-items: center; justify-content: center; border: 1px dashed var(--line); font: 700 2rem var(--mono); color: var(--muted); }
+.cr-card b { display: block; font: 600 1.02rem "Rajdhani", sans-serif; color: var(--bright); }
+.cr-card small { display: block; margin: 2px 0 6px; font: 400 0.62rem var(--mono); color: var(--muted); }
+.cr-card .cr-st { font: 400 0.6rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.cr-ret { opacity: 0.6; } .cr-ret img { filter: grayscale(1); }
+@media (max-width: 700px) { .cr-grid { grid-template-columns: 1fr; } .cr-ph { max-width: 220px; } }
+
+/* ISS passes over Zadar (var/sky/iss.html): launches side column */
+.iss-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.iss-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.iss-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.iss-when { font: 400 0.8rem var(--mono); color: var(--bright); }
+.iss-path { grid-column: 1; font: 400 0.66rem var(--mono); color: var(--muted); }
+.iss-mag { grid-row: 1 / span 2; grid-column: 2; align-self: center; font: 400 0.62rem var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.iss-mag.on { color: var(--yellow); }
+.lp-main { display: flex; flex-direction: column; gap: 18px; min-width: 0; } .lp-main .panel { margin: 0; }   /* launches left column: Upcoming + ISS over Zadar */
+
+/* quiz list: random question panel + the dice roll from /night/ */
+.qh-actions .qh-rand + .qh-rand { margin-left: 8px; }
+.qh-rolling { color: var(--bright) !important; animation: qh-flick 0.12s steps(2) infinite; }   /* rolling: plain white flicker, no glow */
+@keyframes qh-flick { 50% { opacity: 0.55; } }
+.qh-rq .panel-body { padding: 18px; }
+.qh-rq-q { margin: 0 0 14px; font: 600 1.25rem/1.35 "Rajdhani", sans-serif; color: var(--bright); min-height: 1.35em; }
+.qh-rq-a { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qh-rq-a .quiz-opt:disabled { cursor: default; opacity: 0.55; }
+.qh-rq-a .quiz-opt.qh-ok { opacity: 1; border-color: var(--green); color: var(--green); box-shadow: 0 0 14px rgba(0, 255, 102, 0.25); }
+.qh-rq-a .quiz-opt.qh-no { opacity: 1; border-color: var(--red); color: var(--red); }
+.qh-rq-e { margin: 14px 0 0; font-size: 1rem; line-height: 1.45; color: var(--text); }
+.qh-rq-e.ok::first-word, .qh-rq-e.ok { border-left: 2px solid var(--green); padding-left: 10px; }
+.qh-rq-e.no { border-left: 2px solid var(--red); padding-left: 10px; }
+.qh-rq-next { margin: 14px 0 0; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.qh-rq-full { font: 400 0.72rem var(--mono); color: var(--muted); } .qh-rq-full:hover { color: var(--cyan); }
+@media (max-width: 620px) { .qh-rq-a { grid-template-columns: 1fr; } .qh-actions .qh-rand + .qh-rand { margin: 8px 0 0; } }

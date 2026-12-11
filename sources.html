@@ -48,6 +48,18 @@
               <td>See repository</td>
             </tr>
             <tr>
+              <td>Crew dossiers</td>
+              <td><a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a> page summaries and portraits (Wikimedia REST API)</td>
+              <td>/crew/: one page per person who has been in space while this site runs (kept after they return). Portrait and facts from Wikipedia, fetched once; the short dossier text is written once by AI from those Wikipedia facts.</td>
+              <td>CC BY-SA 4.0 (text); portraits per their Wikimedia licence, mostly public domain (NASA)</td>
+            </tr>
+            <tr>
+              <td>ISS over Zadar</td>
+              <td><a href="https://celestrak.org/" rel="noopener">CelesTrak</a> orbital elements (TLE) for the ISS, computed with <a href="https://rhodesmill.org/skyfield/" rel="noopener">Skyfield</a></td>
+              <td>Visible ISS passes over Zadar for the next 5 days (station in sunlight, sky dark, at least 10&deg; up): launches page and the homepage Night Sky panel. Elements fetched once a day; no AI.</td>
+              <td>Free public data</td>
+            </tr>
+            <tr>
               <td>Local news (Zadar)</td>
               <td>RSS feeds of <a href="https://ezadar.net.hr/" rel="noopener">eZadar</a>, the Zadar section of <a href="https://slobodnadalmacija.hr/dalmacija/zadar" rel="noopener">Slobodna Dalmacija</a> (via the Zadarski list feed), <a href="https://057info.hr/" rel="noopener">057info</a> and <a href="https://023.hr/" rel="noopener">023.hr</a></td>
               <td>Zadar Node panel: one story per outlet with title, thumbnail and link to the full article (daily, evening). Each feed's own order decides, no AI ranking; sport is skipped. The AI only translates the titles.</td>

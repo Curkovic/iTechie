@@ -87,3 +87,12 @@ body.quiz-page { margin: 0; overflow-x: hidden; }
 /* link buttons (Random quiz): keep dark text on hover, the site-wide a:hover yellow made it unreadable */
 a.qz-btn:hover { color: var(--bg); }
 a.qz-btn.ghost:hover { color: var(--bright); }
+/* rolling text (random quiz title, random question): plain white flicker */
+.qz-rolling { color: var(--bright) !important; animation: qz-flick 0.12s steps(2) infinite; }
+@keyframes qz-flick { 50% { opacity: 0.55; } }
+.qz-from { margin-bottom: 10px; min-height: 1em; }
+.qz-hid { visibility: hidden; }
+.qz-cd { font: 400 0.78rem var(--mono); color: var(--muted); letter-spacing: 0.04em; white-space: nowrap; } .qz-cd:hover { color: var(--cyan); }
+.qz-cd { font: 400 0.7rem var(--mono); color: var(--cyan); text-transform: uppercase; letter-spacing: 0.12em; }   /* same type as .qz-title next to it */
+.qz-crumb { margin: 0; flex-shrink: 0; }   /* crumb sits inside the quiz top bar */
+.qz-top { min-height: 40px; } .qz-top .qz-title { text-align: right; }   /* crumb left, quiz name right */
