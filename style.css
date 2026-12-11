@@ -2227,3 +2227,24 @@ body:not(.home-page) .daybar { background: var(--cyan); }   /* daylight line tak
 .qh-rq-next { margin: 14px 0 0; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .qh-rq-full { font: 400 0.72rem var(--mono); color: var(--muted); } .qh-rq-full:hover { color: var(--cyan); }
 @media (max-width: 620px) { .qh-rq-a { grid-template-columns: 1fr; } .qh-actions .qh-rand + .qh-rand { margin: 8px 0 0; } }
+/* quiz hub: random quiz + random question, equal size, side by side (phone too), with icons */
+.qh-rbtns { display: inline-grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.qh-rbtns .qh-rand { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0 !important; white-space: nowrap; }
+.qh-ri { width: 1.3em; height: 1.3em; flex-shrink: 0; }
+@media (max-width: 620px) {
+  .qh-rbtns { display: grid; width: 100%; gap: 8px; }
+  .qh-rbtns .qh-rand { padding-left: 8px; padding-right: 8px; font-size: 0.82rem; letter-spacing: 0.06em; gap: 7px; }
+}
+/* ---------- Hello Humans (/hello/): letters from Josh, Miles's layout (rg-) in pink ---------- */
+.hh-page, .hh-arch { --cyan: #ff4fb8; --red: #ff4fb8; }
+.hh-page .topbar, .hh-arch .topbar { border-color: rgba(255, 79, 184, 0.35); }
+.hh-fig { margin: 8px 0 24px; }
+.hh-fig img, .hh-page .rg-p img { display: block; width: 100%; height: auto; border: 1px solid var(--line-strong); }
+.hh-h2 { margin: 30px 0 12px; font: 700 1.3rem/1.2 "Rajdhani", sans-serif; letter-spacing: 0.02em; color: var(--bright); }
+.hh-h2 span { font: 400 0.8em var(--mono); color: var(--cyan); }
+.hh-q { margin: 0 0 18px; padding: 10px 16px; border-left: 2px solid var(--cyan); background: rgba(255, 79, 184, 0.06); font-size: 1.12rem; line-height: 1.6; color: var(--bright); }
+.hh-ul { margin: 0 0 16px; padding-left: 1.2em; font-size: 1.05rem; line-height: 1.7; color: var(--text); }
+.hh-thumb { display: block; aspect-ratio: 16 / 9; overflow: hidden; margin-bottom: 12px; border: 1px solid var(--line); }
+.hh-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s ease; }
+.hh-arch .log-card:hover .hh-thumb img { transform: scale(1.03); }
+.hh-arch .log-lead .rg-ava { box-shadow: 0 0 0 1px rgba(255, 79, 184, 0.6), 0 0 12px rgba(255, 79, 184, 0.35); }   /* Josh's portrait: pink ring */

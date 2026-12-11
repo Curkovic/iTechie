@@ -163,7 +163,7 @@
 
     function choose(k) {
       if (state.answers[state.i] != null) return;
-      var right = k === item.c;
+      var right = k === item.c; right ? winSnd() : failSnd();   /* same sounds as the random question */
       state.answers[state.i] = { picked: k, right: right };
       buttons.forEach(function (o) {
         o.b.disabled = true;
