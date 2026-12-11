@@ -182,7 +182,7 @@
 
 // easter egg: header top line = today's daylight progress in Zadar (sunrise -> sunset), empty at night
 (function () {
-  var bar = document.querySelector(".topbar"), sky = document.querySelector(".sky[data-rise][data-set]");
+  var bar = document.querySelector(".topbar"), sky = document.querySelector(".sky[data-rise][data-set]") || document.querySelector(".topbar[data-rise][data-set]");   // other pages: times on the shared header
   if (!bar || !sky) return;
   var line = document.createElement("span"); line.className = "daybar"; line.setAttribute("aria-hidden", "true"); bar.appendChild(line);
   var rise = +sky.dataset.rise, set = +sky.dataset.set, day = set - rise;
@@ -201,7 +201,7 @@
 
 // logo easter egg: every 1-4 min the logo backspaces itself, types a Dalmatian word, then types itself back
 (function () {
-  var logo = document.querySelector(".brand"); if (!logo) return;
+  var logo = document.querySelector(".brand"); if (!logo || !document.body.classList.contains("home-page")) return;   // homepage only
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var WORDS = ["fjaka", "pomalo", "bura", "jugo", "maraschino", "sjor", "bonaca", "kuzis", "cakula", "dir", "pjat",
                "marenda", "skoj", "tovar", "borsa", "kalelarga", "makijato", "di si"];

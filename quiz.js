@@ -55,7 +55,7 @@
   app.innerHTML = "";
   var top = el("div", "qz-top");
   var brand = el("a", "qz-brand"); brand.href = "/"; brand.appendChild(document.createTextNode("iTechie")); brand.appendChild(el("span", "", ".eu"));
-  var close = el("a", "qz-close", "✕"); close.href = "/#quiz"; close.setAttribute("aria-label", "Close quiz");
+  var close = el("a", "qz-close", "✕"); close.href = "/quiz/"; close.setAttribute("aria-label", "Close quiz");
   top.appendChild(brand); top.appendChild(el("span", "qz-title", TITLE)); top.appendChild(close);
   var prog = el("div", "qz-prog"); prog.setAttribute("aria-hidden", "true");
   var count = el("div", "qz-count");
@@ -165,7 +165,7 @@
     });
     var actions = el("div", "qz-actions");
     var again = el("button", "qz-btn", "Try again"); again.type = "button"; again.addEventListener("click", start);
-    var more = el("a", "qz-btn ghost", "More quizzes"); more.href = "/#quiz";
+    var more = el("a", "qz-btn ghost", "More quizzes"); more.href = "/quiz/";
     actions.appendChild(again); actions.appendChild(more);
     card.appendChild(actions); card.appendChild(list);
     stage.innerHTML = ""; stage.appendChild(card);

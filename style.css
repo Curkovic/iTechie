@@ -2031,3 +2031,72 @@ body.lift-shake .wrap { animation: shake 0.12s linear 25; }
 .axh-sec em { margin-top: auto; font: 400 0.72rem var(--mono); font-style: normal; letter-spacing: 0.1em; text-transform: uppercase; color: #d9a441; }
 .axh-sec:hover b { color: var(--cyan); }
 @media (max-width: 760px) { .axh { grid-template-columns: 1fr; } .axh-land { min-height: 170px; } }
+
+/* ---------- shared header (chrome.py) on the Rogue AI Column pages: Miles red instead of cyan ---------- */
+.rg-page .topbar, .rg-arch .topbar { border-color: rgba(255, 0, 60, 0.35); }
+.rg-page .brand span, .rg-arch .brand span { color: var(--red); }
+.rg-page .nav a:hover, .rg-arch .nav a:hover, .rg-page .nav a[aria-current], .rg-arch .nav a[aria-current] { color: var(--red); }
+.rg-page header, .rg-arch header { margin-bottom: 18px; }
+.rg-arch .log-head .log-lead { margin-top: 18px; }   /* "Miles is an AI columnist" not glued to the badge */
+/* equal space above and below "Miles is an AI columnist": portrait no longer pushes the stats down (desktop) */
+.rg-arch .log-head .log-lead { margin-bottom: 0; }
+@media (min-width: 621px) {
+  .rg-arch .log-head { position: relative; }
+  .rg-arch .log-lead .rg-ava { float: none; position: absolute; right: 0; top: 0; margin: 0; }
+}
+/* Miles column pages: same red as the column archive; block title bar clear like the homepage */
+.rg-page { --cyan: var(--red); }
+.rg-page .panel-head, .rg-arch .panel-head { background: transparent; }
+/* shared header on inner pages: current page lit in the menu, breathing room under the header, clear block title bars */
+.nav a[aria-current] { color: var(--cyan); }
+body:not(.home-page) > .wrap > header { margin-bottom: 18px; }
+.cp-page .panel-head { background: transparent; }
+.prose h1.cp-h1 { margin: 0 0 8px; font: 500 1.15rem var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--cyan); }   /* WTF page headline (was the h2 under the old title bar) */
+.wp-page .panel-head { background: transparent; }   /* weather page: clear block title bars like the homepage */
+.qh-page .panel-head { background: transparent; }   /* quiz list: clear block title bars like the homepage */
+/* events: today's AI line, now under the shared header instead of inside the old breadcrumb */
+.ev-ai-line { margin: 0 0 16px 4px; }
+.ev-ai-line .ev-crumb-ai { margin-left: 0; display: inline; }
+
+/* ---------- /city in the homepage's language (city_page.py, prefix cz-) ---------- */
+.cz-page .panel-head { background: transparent; }
+.cz-page .ticker .tag { background: var(--cyan); color: #000; }
+.cz-page .grid { margin-top: 20px; }
+.cz-hall { margin-top: 14px; }
+.cz-brief { margin: 0 0 12px; font-size: 1.08rem; line-height: 1.6; color: var(--bright); }
+.cz-fc { margin: 0 0 14px; color: var(--text); line-height: 1.55; }
+.cz-tag { display: block; margin-bottom: 2px; font: 400 0.64rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); }
+.cz-cnt { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.35); }
+.cz-cnt li { flex: 1 1 120px; padding: 10px 14px; border-left: 1px solid var(--line); }
+.cz-cnt li:first-child { border-left: 0; }
+.cz-cnt b { display: block; font: 700 1.5rem var(--head-font); color: var(--bright); }
+.cz-cnt small { font: 400 0.62rem var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.cz-lamp { font: 400 0.66rem var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--green); }
+.cz-lamp.on { color: var(--red); animation: cz-blink 1.4s steps(2) infinite; }
+@keyframes cz-blink { 50% { opacity: 0.35; } }
+.cz-alert { margin: 0 0 12px; padding: 8px 12px; border-left: 3px solid var(--red); background: rgba(255, 0, 60, 0.08); color: var(--bright); }
+.cz-wl, .cz-ev, .cz-list, .cz-around { margin: 0; padding: 0; list-style: none; }
+.cz-wl li { display: grid; grid-template-columns: 56px 1fr; gap: 10px; padding: 8px 0; border-top: 1px dashed var(--line); font-size: 0.92rem; line-height: 1.45; }
+.cz-wl li:first-child { border-top: 0; }
+.cz-wl time, .cz-ev time, .cz-n time { font: 400 0.72rem var(--mono); color: var(--cyan); padding-top: 2px; }
+.cz-src { margin: 12px 0 0; font: 400 0.66rem var(--mono); color: var(--muted); }
+.cz-around li { padding: 7px 0; border-top: 1px dashed var(--line); font: 400 0.8rem var(--mono); }
+.cz-around li:first-child { border-top: 0; }
+.cz-ev li { display: grid; grid-template-columns: 110px 1fr; gap: 12px; padding: 9px 0; border-top: 1px dashed var(--line); }
+.cz-ev li:first-child { border-top: 0; }
+.cz-ev time small { display: block; color: var(--muted); }
+.cz-ev a, .cz-n a { color: var(--bright); font-weight: 600; }
+.cz-ev span small, .cz-n small { display: block; font-size: 0.8rem; color: var(--muted); }
+.cz-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.cz-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.cz-chips button { padding: 5px 10px; border: 1px solid var(--line-strong); background: transparent; color: var(--text); font: 400 0.7rem var(--mono); letter-spacing: 0.08em; cursor: pointer; }
+.cz-chips button.on { background: var(--cyan); border-color: var(--cyan); color: #000; }
+#cz-q { flex: 0 1 240px; padding: 6px 10px; border: 1px solid var(--line-strong); background: rgba(0, 0, 0, 0.4); color: var(--bright); font: 400 0.78rem var(--mono); }
+.cz-month { padding: 14px 0 6px; font: 400 0.66rem var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--yellow); }
+.cz-n { display: grid; grid-template-columns: 56px 1fr; gap: 12px; padding: 10px 0; border-top: 1px dashed var(--line); }
+.cz-n p { margin: 3px 0; font-size: 0.92rem; line-height: 1.45; color: var(--text); }
+.cz-k { display: inline-block; margin-right: 8px; font: normal 400 0.6rem var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--cyan); }
+.cz-k-works { color: var(--yellow); } .cz-k-money { color: var(--green); } .cz-k-council { color: #ff4fd8; } .cz-k-events { color: #ffb020; }
+.cz-n[hidden], .cz-month[hidden] { display: none; }
+@media (max-width: 620px) { .cz-ev li { grid-template-columns: 1fr; gap: 2px; } .cz-n, .cz-wl li { grid-template-columns: 1fr; gap: 2px; } #cz-q { flex-basis: 100%; } }
+.cz-page aside .cz-ev li { grid-template-columns: 74px 1fr; gap: 10px; }   /* On in town in the narrow City column */
