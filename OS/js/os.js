@@ -1079,7 +1079,7 @@
     const dd = new Date().getDate(), topic = ['Croatia', 'Space', 'History', 'Survival', 'Science'][dd % 5];
     const INVITES = [
       { who: '420guy_zd2004', seen: 'online · in a lobby', live: true, msgs: [], busy: "420guy_zd2004 is in a game. Join to chat.",
-        card: { title: '🎲 420guy_zd2004 invited you to a game', text: 'RIZIK // Hrvatska · 1 of 4 seats taken · Normal', btn: 'Join game', url: '/risk/' },
+        card: { title: '🎲 420guy_zd2004 invited you to a game', text: 'RIZIK // Hrvatska · 1 of 4 seats taken · Normal', btn: 'Join game', url: '/rizik/' },
         after: "yo bro join, i'm Zagreb, you can be Zadar 😎" },
       { who: 'Mom', seen: 'online', live: true, msgs: ['Hi sweetie 😘 look what I did!!'], busy: 'Mom is sharing this with everyone. Try again later.',
         card: { title: '🧠 iTechie Quiz', text: `Mom scored ${6 + dd % 4}/10 on the "${topic}" quiz! 🎉🎉 Can YOU beat her? Play now and check your score! 👉👉`, btn: 'PLAY NOW', url: '/quiz/', foot: 'Invite sent to all 57 contacts' }, after: '🙏😇✨' },

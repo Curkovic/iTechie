@@ -2269,3 +2269,4 @@ body:not(.home-page) .daybar { background: var(--cyan); }   /* daylight line tak
 .log-card:hover .dp-thumb img { transform: scale(1.03); }
 .dp-arch .log-card h2 { font-family: "Rajdhani", sans-serif; font-weight: 700; font-size: 1.45rem; letter-spacing: 0.02em; }   /* Dispatches cards: Rajdhani has č ć đ š ž */
 @media (max-width: 620px) { .dp-page .rg-by { white-space: nowrap; font-size: min(0.64rem, 2.75vw); letter-spacing: 0.03em; } }   /* Dispatch byline: one line on phones */
+.hh-arch .log-card:hover { border-left-color: var(--bright); }   /* Hello Humans: hover line white, not yellow */
