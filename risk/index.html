@@ -24,6 +24,14 @@ header{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:
 header h1{margin:0;font:900 22px "Orbitron",sans-serif;letter-spacing:.12em;color:var(--cy);text-shadow:0 0 12px rgba(0,240,255,.45)}
 header h1 small{font:700 12px "Orbitron";color:var(--mu);letter-spacing:.2em;margin-left:8px}
 header .sp{flex:1}
+.rz-crumb a{display:inline-flex;align-items:center;gap:9px;font:700 .56rem "Orbitron",sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#f2f7fa;opacity:.65;transition:opacity .2s,background .2s;padding:3px 6px}
+.rz-crumb a:hover{opacity:1;background:rgba(0,240,255,.12)}
+.rz-crumb .chev{color:var(--cy);font-size:1.4em;line-height:0;transition:transform .2s}
+.rz-crumb a:hover .chev{transform:translateX(-4px)}
+.rz-crumb a::after{content:"";display:inline-block;width:.55em;height:1.1em;margin-left:2px;background:var(--cy);vertical-align:-.2em;animation:rz-blink 1.06s steps(1) infinite}
+@keyframes rz-blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.rz-crumb a::after{animation:none}}
+@media (max-width:600px){header{flex-wrap:wrap;row-gap:6px}.rz-crumb{flex-basis:100%}}
 header button{font-size:13px}
 main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0;height:calc(100vh - 53px)}
 #mapwrap{position:relative;overflow:hidden;border-right:1px solid var(--line);background:radial-gradient(ellipse at 40% 60%,#0a1a1e 0%,#07080a 70%)}
@@ -95,8 +103,7 @@ input[type=range]{width:100%;accent-color:var(--cy)}
 </head>
 <body>
 <header>
-  <a href="/" title="Back to iTechie.eu">&larr; iTechie</a>
-  <h1>RIZIK<small>// HRVATSKA</small></h1>
+  <nav class="rz-crumb"><a href="/"><span class="chev">&lsaquo;</span> cd .. / return_to_root</a></nav>
   <span class="sp"></span>
   <span id="speedw" class="row" style="font-size:13px;color:var(--mu)">Bot speed
     <select id="speed" style="background:var(--bg);color:var(--tx);border:1px solid var(--line);font:600 13px Rajdhani">
