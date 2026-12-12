@@ -1206,7 +1206,7 @@
       body: `Hey cousin, I was planning to go out!\n\n${nt.text}\n\nPick one and let's go out! Or we can just stay home and you know.....\n\nRođo` });
     const jo = LIVE.josh;   // Josh (Hello Humans): his newest letter, postcard attached (opens from ~/Pictures/from_Josh)
     if (jo && jo.title) list.push({ id: 'josh-' + jo.date + jo.title, box: 'inbox', from: 'Josh 👽', addr: 'josh@glimmer.station', to: 'Mate', when: d(0.4), subj: 'Dear human: ' + jo.title,
-      body: `Dear human,\n\nnew letter filed from Glimmer Station: "${jo.title}".\n${jo.summary ? '\n' + jo.summary + '\n' : ''}\nIt is up at itechie.eu${jo.url}\n\nI sent a postcard too. The station says hi.\n\n— Josh\nfield researcher, humanity department` , att: jo.att || '' });
+      body: `Dear human,\n\nnew letter filed from Glimmer Station: "${jo.title}".\n${jo.summary ? '\n' + jo.summary + '\n' : ''}\nIt is up at itechie.eu${jo.url}\n\nI sent a postcard too. The station says hi.\n\n— Josh\nfield researcher, humanity department` , att: jo.att || '', link: jo.url });
     const fl = LIVE.flight;   // the last plane over Zadar: a real flight, a check-in mail with the (fake) boarding pass attached
     if (fl) list.push({ id: 'flight-' + fl.call, box: 'inbox', from: fl.carrier + ' · Online check-in', addr: 'checkin@boarding.local', to: 'Mate', when: d(2.5),
       subj: `Check-in confirmed · ${fl.call} · ${fl.fi} → ${fl.ti}`,
@@ -1242,13 +1242,14 @@
         ${[['inbox', 'Inbox'], ['sent', 'Sent'], ['drafts', 'Drafts'], ['spam', 'Spam']].map(([k, t]) => `<button data-box="${k}" class="${k === box ? 'on' : ''}">${t}${k === 'inbox' && n ? ` <b>${n}</b>` : ''}</button>`).join('')}</nav>
         <ul>${list.map(x => `<li data-id="${esc(x.id)}" class="${x.unread ? 'unread' : ''} ${x.id === cur ? 'on' : ''}"><b>${esc(box === 'sent' ? 'To: ' + x.to : x.from)}</b><time>${fmt(x.when)}</time><span>${esc(x.subj)}</span><small>${esc(x.body.split('\n').find(l => l.trim()) || '')}</small></li>`).join('') || '<li class="empty">Nothing here.</li>'}</ul>
         <article>${c ? `<h3>${esc(c.subj)}</h3><p class="ml-hd"><b>${esc(c.from)}</b> &lt;${esc(c.addr)}&gt; → ${esc(c.to)}<time>${fmt(c.when)}</time></p>
-          <pre>${esc(c.body)}</pre>${c.att ? `<button class="ml-att" data-att="${esc(c.att)}">${I.doc}<span>${esc(baseName(c.att))}</span><small>attachment · opens in Viewer</small></button>` : ''}
+          <pre>${c.link ? esc(c.body).replace(esc('itechie.eu' + c.link), m => `<a href="${esc(c.link)}" data-web="${esc(c.link)}">${m}</a>`) : esc(c.body)}</pre>${c.att ? `<button class="ml-att" data-att="${esc(c.att)}">${I.doc}<span>${esc(baseName(c.att))}</span><small>attachment · opens in Viewer</small></button>` : ''}
           <div class="ml-act"><button class="btn" disabled>Reply</button><button class="btn" disabled>Forward</button><span>guest session: sending is disabled</span></div>`
           : '<p class="ml-empty">Select a message.</p>'}</article></div>`;
     };
     win.body.addEventListener('click', e => {
-      const b = e.target.closest('[data-box]'), li = e.target.closest('li[data-id]'), at = e.target.closest('[data-att]');
-      if (b) { box = b.dataset.box; cur = null; render(); }
+      const b = e.target.closest('[data-box]'), li = e.target.closest('li[data-id]'), at = e.target.closest('[data-att]'), wl = e.target.closest('[data-web]');
+      if (wl) { e.preventDefault(); Apps.browser(wl.dataset.web); }   // link in a mail (Josh's letter) opens in the Web app
+      else if (b) { box = b.dataset.box; cur = null; render(); }
       else if (li) { cur = li.dataset.id; const r = store.get(MAIL_READ, {}); r[cur] = 1; store.set(MAIL_READ, r); render(); renderDock(); }
       else if (at) { getNode(at.dataset.att) ? openPath(at.dataset.att) : toast('Mail', 'Attachment not found.'); }
     });

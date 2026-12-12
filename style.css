@@ -2257,3 +2257,8 @@ body:not(.home-page) .daybar { background: var(--cyan); }   /* daylight line tak
 @media (max-width: 760px) {
   .hh-pc { left: 208px; bottom: 0; height: auto; max-width: 92px; z-index: 0; } .hh-page .topbar > *:not(.hh-pc):not(.daybar), .hh-arch .topbar > *:not(.hh-pc):not(.daybar) { position: relative; z-index: 1; } .hh-page .topbar .wx, .hh-arch .topbar .wx, .hh-page .menu-btn, .hh-arch .menu-btn { background: var(--panel); }
 }
+/* ---------- Dispatches (/dispatches/ article): Miles's layout (rg-) in the site yellow ---------- */
+.dp-page { --cyan: var(--yellow); --red: var(--yellow); }
+.rg-page.dp-page .topbar { border-color: var(--line); }
+.dp-fig { margin: 0 0 24px; }
+.dp-fig img { display: block; width: 100%; height: auto; border: 1px solid var(--line-strong); }
