@@ -2270,3 +2270,17 @@ body:not(.home-page) .daybar { background: var(--cyan); }   /* daylight line tak
 .dp-arch .log-card h2 { font-family: "Rajdhani", sans-serif; font-weight: 700; font-size: 1.45rem; letter-spacing: 0.02em; }   /* Dispatches cards: Rajdhani has č ć đ š ž */
 @media (max-width: 620px) { .dp-page .rg-by { white-space: nowrap; font-size: min(0.64rem, 2.75vw); letter-spacing: 0.03em; } }   /* Dispatch byline: one line on phones */
 .hh-arch .log-card:hover { border-left-color: var(--bright); }   /* Hello Humans: hover line white, not yellow */
+/* Hello Humans: Josh's postcard of the day (moved out of the header). Default: above the footer, centred */
+.hh-pcb { display: flex; justify-content: center; margin: 8px 0 18px; pointer-events: none; }
+.hh-pcb img { width: 150px; height: auto; display: block; }
+/* wide screens: stands on the bottom edge of the empty space left of the page, behind everything */
+@media (min-width: 1700px) {
+  .hh-pcb { position: fixed; bottom: 0; left: calc((50% - 580px - 60px) / 2 - 95px); margin: 0; z-index: 0; }
+  .hh-pcb img { width: 190px; }
+}
+/* Josh's postcard: right next to the page (not centred in the empty space), so it fits on laptops too */
+@media (min-width: 1400px) {
+  .hh-pcb { position: fixed; bottom: 0; left: auto; right: calc(50% + 580px + 14px); margin: 0; z-index: 0; }
+  .hh-pcb img { width: min(190px, calc(50vw - 580px - 28px)); }
+}
+@media (max-width: 1399px) { .hh-pcb { margin-top: 48px; } }   /* Josh postcard above the footer: head space from the letter */
