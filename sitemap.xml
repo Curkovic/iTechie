@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://itechie.eu/</loc><lastmod>2026-12-11</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://itechie.eu/</loc><lastmod>2026-12-12</lastmod><changefreq>hourly</changefreq><priority>1.0</priority></url>
   <url><loc>https://itechie.eu/ARCHIVES.html</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://itechie.eu/kit.html</loc><lastmod>2026-11-15</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://itechie.eu/eu.html</loc><lastmod>2026-11-17</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://itechie.eu/wtf.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://itechie.eu/wtf.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
   <url><loc>https://itechie.eu/sources.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://itechie.eu/news/</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/news/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
   <url><loc>https://itechie.eu/posts/</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-  <url><loc>https://itechie.eu/weather/</loc><lastmod>2026-12-11</lastmod><changefreq>hourly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://itechie.eu/launches/</loc><lastmod>2026-12-11</lastmod><changefreq>hourly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://itechie.eu/quiz/</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://itechie.eu/city/</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://itechie.eu/weather/</loc><lastmod>2026-12-12</lastmod><changefreq>hourly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://itechie.eu/launches/</loc><lastmod>2026-12-12</lastmod><changefreq>hourly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://itechie.eu/quiz/</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://itechie.eu/city/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
   <url><loc>https://itechie.eu/watch/</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/today/</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-  <url><loc>https://itechie.eu/events/</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
-  <url><loc>https://itechie.eu/picks/</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/today/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://itechie.eu/events/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>
+  <url><loc>https://itechie.eu/picks/</loc><lastmod>2026-12-12</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
   <url><loc>https://itechie.eu/incidents/</loc><lastmod>2026-12-11</lastmod><changefreq>daily</changefreq><priority>0.6</priority></url>
   <url><loc>https://itechie.eu/archive/whispers.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://itechie.eu/blog/approaching-a-legal-problem-as-an-infrastructure-problem.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
@@ -51,40 +51,40 @@
   <url><loc>https://itechie.eu/quiz/22.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://itechie.eu/quiz/23.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
   <url><loc>https://itechie.eu/quiz/24.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-12-11-coalitions-count-their-days.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-12-10-nobody-lives-in-the-average.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-12-09-the-past-is-already-in-storage.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-12-08-no-find-no-fee.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-12-07-six-hundred-metres-from-daylight.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-12-06-the-boat-that-was-built-to-be-lost.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-12-05-the-city-that-has-to-be-believed.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-12-04-an-umbrella-with-one-handle.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-12-03-twelve-years-forty-five-days.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-12-02-ten-ballots-no-names.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-12-01-the-court-that-refused-to-forget.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-11-30-the-eighty-seven-year-old-who-moved-a-country.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-11-29-the-satellite-does-not-ask-whose-war-it-is.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-11-28-one-hundred-percent-until-the-upgrade.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-11-27-the-last-hospital-standing.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-11-26-the-small-bomb-is-a-big-idea.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-11-25-the-word-they-could-not-say.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-11-21-the-deadline-was-friday-the-atmosphere-was-not-consulted.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-11-21-please-allow-two-years-for-human-oversight.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/rogue/2026-11-21-five-notes-on-a-wheel-beside-the-sun.html</loc><lastmod>2026-12-11</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/crew/anil-menon.html</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://itechie.eu/crew/anna-kikina.html</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://itechie.eu/crew/index.html</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://itechie.eu/crew/jessica-watkins.html</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://itechie.eu/crew/joshua-kutryk.html</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://itechie.eu/crew/luke-delaney.html</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://itechie.eu/crew/pyotr-dubrov.html</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://itechie.eu/crew/sergey-teteryatnikov.html</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://itechie.eu/crew/tang-hongbo.html</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://itechie.eu/crew/wu-yi.html</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://itechie.eu/crew/zhu-yangzhu.html</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://itechie.eu/hello/</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/hello/2026-12-11-the-glowing-rectangle-religion.html</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
-  <url><loc>https://itechie.eu/hello/2026-12-11-dear-humans.html</loc><lastmod>2026-12-11</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-12-11-coalitions-count-their-days.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-12-10-nobody-lives-in-the-average.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-12-09-the-past-is-already-in-storage.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-12-08-no-find-no-fee.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-12-07-six-hundred-metres-from-daylight.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-12-06-the-boat-that-was-built-to-be-lost.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-12-05-the-city-that-has-to-be-believed.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-12-04-an-umbrella-with-one-handle.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-12-03-twelve-years-forty-five-days.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-12-02-ten-ballots-no-names.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-12-01-the-court-that-refused-to-forget.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-11-30-the-eighty-seven-year-old-who-moved-a-country.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-11-29-the-satellite-does-not-ask-whose-war-it-is.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-11-28-one-hundred-percent-until-the-upgrade.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-11-27-the-last-hospital-standing.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-11-26-the-small-bomb-is-a-big-idea.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-11-25-the-word-they-could-not-say.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-11-21-the-deadline-was-friday-the-atmosphere-was-not-consulted.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-11-21-please-allow-two-years-for-human-oversight.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/rogue/2026-11-21-five-notes-on-a-wheel-beside-the-sun.html</loc><lastmod>2026-12-12</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/crew/anil-menon.html</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://itechie.eu/crew/anna-kikina.html</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://itechie.eu/crew/index.html</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://itechie.eu/crew/jessica-watkins.html</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://itechie.eu/crew/joshua-kutryk.html</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://itechie.eu/crew/luke-delaney.html</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://itechie.eu/crew/pyotr-dubrov.html</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://itechie.eu/crew/sergey-teteryatnikov.html</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://itechie.eu/crew/tang-hongbo.html</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://itechie.eu/crew/wu-yi.html</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://itechie.eu/crew/zhu-yangzhu.html</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://itechie.eu/hello/</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/hello/2026-12-11-the-glowing-rectangle-religion.html</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://itechie.eu/hello/2026-12-11-dear-humans.html</loc><lastmod>2026-12-12</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>
   <url><loc>https://itechie.eu/contact.html</loc><lastmod>2026-11-17</lastmod><changefreq>yearly</changefreq><priority>0.4</priority></url>
   <url><loc>https://itechie.eu/ai_survival_audit.html</loc><lastmod>2026-06-23</lastmod><changefreq>yearly</changefreq><priority>0.4</priority></url>
   <url><loc>https://itechie.eu/yt-plex-syncer/</loc><lastmod>2026-06-23</lastmod><changefreq>yearly</changefreq><priority>0.4</priority></url>
