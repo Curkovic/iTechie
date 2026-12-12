@@ -525,6 +525,7 @@
   forecast           today's weather       uptime           how long the node is up
   web [path]         open the browser      files [dir]      open file manager
   netscan            scan the site         neofetch         system info
+  who                who is logged in (from orbit)
   whoami · date · uname · history · clear · reboot · exit
 <span class="t-dim">writing commands (mkdir, touch, rm, mv, echo &gt;) are disabled for guests</span>`),
       status: () => C.cat(['~/Desktop/STATUS.txt']),
@@ -685,6 +686,12 @@
       browse: args => Apps.browser(args[0] || '/'),
       files: args => Apps.files(args[0] ? norm(args[0], cwd) : cwd),
       whoami: () => print('guest  <span class="t-dim">(the Operator is away)</span>'),
+      who: () => {   // the people in orbit right now, logged in from their stations (live crew list)
+        const o = LIVE.orbit || [], since = d => d ? new Date(d + 'T00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }) : '?';
+        print([`guest${' '.repeat(22)}pts/0   ${since(new Date().toISOString().slice(0, 10))}  (zadar)`]
+          .concat(o.map(m => esc(m.n.padEnd(26).slice(0, 26)) + ' ' + esc(('orb/' + m.st).padEnd(7)) + ' ' + since(m.since) + '  (' + esc(m.ag) + ')'))
+          .join('\n') + `\n<span class="t-dim">${o.length} user${o.length === 1 ? '' : 's'} off-planet · dossiers: open /crew/</span>`);
+      },
       date: () => print(new Date().toString().replace(/ GMT.*$/, '')),
       uname: args => print(args.includes('-a') ? `ITECHIE ${esc(META.version || '')} zadar-node #1 SMP survival x86_64 ITECHIE//OS` : 'ITECHIE'),
       history: () => print(history.map((h, i) => `${String(i + 1).padStart(4)}  ${esc(h)}`).join('\n')),
@@ -838,7 +845,7 @@
       <small>Zadar, HR · ${posts.length} posts · <b>${312 + posts.length * 7}</b> followers · <b>48</b> following</small></div>
       <div class="pl-tabs"><span class="on">Posts</span><span>Replies</span><span>Media</span><span>Likes</span></div>
       ${posts.map(p => { const h = hash(p.text); return `<article class="pl-post">${av()}<div><div class="pl-meta"><b>${NAME}</b> <small>${HANDLE} · ${ago(p.t)}</small></div>
-        <p>${linkify(esc(p.text)).replace(/\n/g, '<br>')}</p><div class="pl-act"><span>↩ ${h % 9}</span><span>⟲ ${(h >> 4) % 14}</span><span>♡ ${3 + (h >> 8) % 60}</span><span>▥ ${120 + (h >> 12) % 900}</span></div></div></article>`; }).join('') || '<p class="pl-empty">No posts yet.</p>'}</div>`;
+        <p>${linkify(esc(p.text)).replace(/\n/g, '<br>')}</p>${p.img ? `<img class="pl-img" src="${esc(p.img)}" alt="" loading="lazy"${p.w && p.h ? ` style="aspect-ratio:${+p.w}/${+p.h}"` : ''}>` : ''}<div class="pl-act"><span>↩ ${h % 9}</span><span>⟲ ${(h >> 4) % 14}</span><span>♡ ${3 + (h >> 8) % 60}</span><span>▥ ${120 + (h >> 12) % 900}</span></div></div></article>`; }).join('') || '<p class="pl-empty">No posts yet.</p>'}</div>`;
     return win;
   };
 
@@ -1197,6 +1204,9 @@
     const nt = LIVE.night;
     if (nt && nt.text) list.push({ id: 'loreta-' + nt.d, box: 'inbox', from: 'Loreta', addr: 'loreta@itechie.eu', to: 'Mate', when: d(0.7), subj: 'let\'s go out?',
       body: `Hey cousin, I was planning to go out!\n\n${nt.text}\n\nPick one and let's go out! Or we can just stay home and you know.....\n\nRođo` });
+    const jo = LIVE.josh;   // Josh (Hello Humans): his newest letter, postcard attached (opens from ~/Pictures/from_Josh)
+    if (jo && jo.title) list.push({ id: 'josh-' + jo.date + jo.title, box: 'inbox', from: 'Josh 👽', addr: 'josh@glimmer.station', to: 'Mate', when: d(0.4), subj: 'Dear human: ' + jo.title,
+      body: `Dear human,\n\nnew letter filed from Glimmer Station: "${jo.title}".\n${jo.summary ? '\n' + jo.summary + '\n' : ''}\nIt is up at itechie.eu${jo.url}\n\nI sent a postcard too. The station says hi.\n\n— Josh\nfield researcher, humanity department` , att: jo.att || '' });
     const fl = LIVE.flight;   // the last plane over Zadar: a real flight, a check-in mail with the (fake) boarding pass attached
     if (fl) list.push({ id: 'flight-' + fl.call, box: 'inbox', from: fl.carrier + ' · Online check-in', addr: 'checkin@boarding.local', to: 'Mate', when: d(2.5),
       subj: `Check-in confirmed · ${fl.call} · ${fl.fi} → ${fl.ti}`,
@@ -1218,7 +1228,7 @@
     list.push({ id: 'blagoslov', box: 'spam', from: 'Župni ured', addr: 'obavijesti@zupa.local', to: 'ukucani', when: d(20), subj: 'OBAVIJEST: blagoslov kuće na Vašoj adresi',
       body: 'Poštovani ukućani,\n\nobavještavamo Vas da će se na Vašoj adresi održavati blagoslov kuće, u vremenu od 8 do 17 sati.\n\nMolimo da budete doma.\n\nTočno vrijeme dolaska nije moguće najaviti. Može biti u 8:05, može biti u 16:55, a može biti i baš onda kad odete do dućana po kruh. Zato Vas lijepo molimo da do dućana ne idete.\n\nPripremite stol, svijeću, čašu vode i raspelo, ako ga imate. Kava nije obavezna, ali se preporučuje. Kolači su dobrodošli, no nismo ih spomenuli.\n\nZvono neka radi. Interfon molimo ne ignorirati kao inače. Ako imate psa, neka bude u drugoj sobi, ili barem neka bude dobre volje.\n\nUkoliko niste kod kuće, pokušat ćemo ponovno. Ne znamo kada.\n\nHvala na razumijevanju i blagoslovljen dan!\n\nŽupni ured\n\n— ova poruka je automatski generirana, molimo ne odgovarajte na nju' });
     list.push({ id: 'node', box: 'inbox', from: 'node (cron)', addr: 'root@itechie', to: 'Mate', when: d(26), subj: 'build OK', body: `build OK · version ${META.version || '?'} · feeds ${META.feeds || '?'}\nuptime ${META.uptime || '?'}\n\nnothing to do. go outside.` });
-    return list.map(x => Object.assign(x, { unread: x.box === 'inbox' && /^(miles|loreta|flight|zd)-/.test(x.id) && !store.get(MAIL_READ, {})[x.id] }));
+    return list.map(x => Object.assign(x, { unread: x.box === 'inbox' && /^(miles|loreta|flight|zd|josh)-/.test(x.id) && !store.get(MAIL_READ, {})[x.id] }));
   }
   const unreadCount = () => mails().filter(x => x.unread).length;
   Apps.mail = () => {

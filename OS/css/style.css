@@ -784,3 +784,4 @@ body.saver #desktop::before { content: ""; position: absolute; inset: 0; backgro
 /* unread badges on desktop app icons (same as the Mail dock badge) */
 .icon { position: relative; }
 .ic-badge { position: absolute; top: 1px; left: calc(50% + 14px); z-index: 1; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--red); color: #fff; font: 700 10px/17px var(--mono); font-style: normal; text-align: center; }
+.pl-img { display: block; width: 100%; max-height: 420px; object-fit: cover; margin: 0 0 10px; border: 1px solid #1d2630; border-radius: 12px; }   /* Galeb: photo on a phone post */
