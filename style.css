@@ -2310,3 +2310,9 @@ body:not(.home-page) .daybar { background: var(--cyan); }   /* daylight line tak
 .aiw-pc.on { transform: translate(-50%, 15%); }
 @media (max-width: 620px) { .aiw-pc { width: 150px; } }
 @media (prefers-reduced-motion: reduce) { .aiw-pc { transition: none; } }
+/* Recommendation + /watch/: where to watch in Croatia (TMDB, data by JustWatch) */
+.pick-where { grid-column: 1 / -1; margin: 6px 0 0; font: 400 0.68rem/1.5 var(--mono); color: var(--text); }
+.pick-where b { color: var(--yellow); font-weight: 700; letter-spacing: 0.06em; }
+.pick-where small { color: var(--muted); font-size: 0.9em; margin-left: 4px; }
+.wt-text .pick-where { font-size: 0.75rem; }
+.wt-text .pick-where { margin-top: 14px; }

@@ -46,6 +46,9 @@ a{color:var(--cyan)}
 .crumb a:hover{transform:translateX(-4px);box-shadow:0 0 14px var(--pink),0 0 40px var(--pink),inset 0 0 12px var(--pink)}
 .crumb .ng-arrow{font:700 2.6rem/.8 var(--disp);color:#fff;text-shadow:0 0 4px #fff,0 0 12px var(--pink),0 0 28px var(--pink),0 0 50px var(--pink);animation:ng-flick 7s infinite;transform:translateY(-2px)}
 .crumb a:hover .ng-arrow{animation:ng-nudge .6s ease-in-out infinite alternate}
+/* no boxes around the cd link and Submit a spot (Mate): text colours stay */
+.crumb a,.crumb a:hover,.ng-submit,.ng-submit:hover{border:0;box-shadow:none;background:none;padding-left:0;padding-right:0}
+.ng-submit:hover,.ng-submit:hover span{color:#fff;text-shadow:0 0 4px #fff,0 0 12px var(--lime),0 0 26px var(--lime)}
 @keyframes ng-nudge{to{transform:translate(-5px,-2px)}}
 @keyframes ng-blink{50%{opacity:0}}
 
