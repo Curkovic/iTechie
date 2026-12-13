@@ -4,50 +4,127 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
-<meta name="theme-color" content="#07080a" />
+<meta name="theme-color" content="#020608" />
 <title>72-Hour Survival Check // iTechie.eu</title>
 <meta name="description" content="Could you get through 3 days without power, water or shops? 16 honest questions, a readiness score and your personal shopping list." />
+<link rel="canonical" href="https://itechie.eu/kit.html" />
 <link rel="icon" href="/favicon.ico" />
-<link rel="stylesheet" href="/style.css" />
-<link rel="stylesheet" href="/quiz.css" />
 <style>
-.kt-people { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 22px; }
-.kt-people button { width: 46px; height: 42px; font: 500 0.95rem var(--mono); color: var(--text); background: var(--panel-2); border: 1px solid var(--line); cursor: pointer; }
-.kt-people button[aria-pressed="true"] { color: var(--bg); background: var(--cyan); border-color: var(--cyan); }
-.kt-label { margin: 0; font: 400 0.7rem var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
-.qz-opts.kt3 { grid-template-columns: repeat(3, 1fr); }
-@media (max-width: 560px) { .qz-opts.kt3 { grid-template-columns: 1fr; } }
-.qz-opt.mid { opacity: 1; border-color: var(--yellow); color: var(--yellow); background: rgba(252, 238, 10, 0.06); }
-.qz-opt.mid kbd { color: var(--yellow); border-color: var(--yellow); }
-.qz-prog i.mid { background: var(--yellow); border-color: var(--yellow); }
-.qz-explain.mid b { color: var(--yellow); }
-.kt-hours { margin: 4px 0 0; font: 400 0.8rem var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
-.kt-h2 { margin: 26px 0 0; font: 700 0.75rem var(--head-font); letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); }
-.qz-review li.mid { border-left-color: var(--yellow); }
-.qz-review li.mid .mark { color: var(--yellow); }
-.qz-review .rc { font: 400 0.62rem var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
-.kt-done { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
-.kt-done li { font: 400 0.7rem var(--mono); color: var(--green); border: 1px solid rgba(0, 255, 102, 0.35); padding: 3px 8px; }
-.kt-privacy { margin: 18px 0 0; font: 400 0.66rem var(--mono); color: var(--muted); }
-@media print {
-  body { background: #fff !important; color: #000 !important; }
-  .crt, .qz-top, .qz-prog, .qz-count, .qz-actions, .kt-privacy { display: none !important; }
-  .qz-card { border: 0 !important; background: none !important; box-shadow: none !important; clip-path: none !important; }
-  .qz-review li { background: none !important; border: 1px solid #999 !important; break-inside: avoid; }
-  .qz-review .rq, .qz-review .ra, .qz-review .re, .qz-verdict, .qz-h1 { color: #000 !important; }
-  .qz-score { color: #000 !important; text-shadow: none !important; }
+@font-face{font-family:"Rajdhani";font-weight:700;font-display:swap;src:url("/fonts/rajdhani-latin-700-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Rajdhani";font-weight:700;font-display:swap;src:url("/fonts/rajdhani-latin-ext-700-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:"Rajdhani";font-weight:600;font-display:swap;src:url("/fonts/rajdhani-latin-600-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Rajdhani";font-weight:600;font-display:swap;src:url("/fonts/rajdhani-latin-ext-600-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:"Fira Code";font-weight:400;font-display:swap;src:url("/fonts/fira-code-latin-400-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Fira Code";font-weight:400;font-display:swap;src:url("/fonts/fira-code-latin-ext-400-normal.woff2") format("woff2");unicode-range:U+0100-02BA}
+:root{--bg:#020608;--ink:#cfe9ee;--dim:#6f8f97;--line:rgba(0,240,255,.16);--mono:"Fira Code",ui-monospace,monospace;--disp:"Rajdhani",system-ui,sans-serif;
+--ok:#36f1a0;--cy:#00f0ff;--mid:#ffb000;--bad:#ff2b4e;--c:var(--cy);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,rgba(0,240,255,.10),transparent 60%),var(--bg);color:var(--ink);font:400 14px/1.55 var(--mono);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:49;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.6))}
+.kt-grid-bg{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px;opacity:.35;
+ -webkit-mask:linear-gradient(180deg,#000,transparent 70%);mask:linear-gradient(180deg,#000,transparent 70%);animation:kt-pan 30s linear infinite}
+@keyframes kt-pan{to{background-position:0 48px,48px 0}}
+a{color:var(--cy)}
+.kt-wrap{position:relative;z-index:2;width:min(860px,calc(100% - 28px));margin:0 auto;padding:16px 0 50px}
+.kt-top{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+.kt-top a{color:var(--ink);text-decoration:none;text-shadow:0 0 8px rgba(0,240,255,.5)}.kt-top a:hover{color:var(--cy)}
+.kt-top .kt-th{color:var(--dim)}.kt-top .kt-th b{color:var(--cy);font-weight:400}
+.kt-boot{margin:18px 0 0;color:var(--dim);font-size:.75rem;min-height:1.5em}.kt-boot b{color:var(--cy);font-weight:400}
+.kt-boot::after{content:"_";animation:kt-blink 1s steps(1) infinite}@keyframes kt-blink{50%{opacity:0}}
+
+.kt-prog{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;margin:16px 0 0}
+.kt-prog i{height:8px;background:rgba(255,255,255,.07);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%);transition:background .3s}
+.kt-prog i.cur{background:var(--cy);box-shadow:0 0 10px var(--cy);animation:kt-pulse 1.2s ease-in-out infinite}
+.kt-prog i.ok{background:var(--ok)}.kt-prog i.mid{background:var(--mid)}.kt-prog i.bad{background:var(--bad)}
+@keyframes kt-pulse{50%{opacity:.45}}
+
+.kt-card{position:relative;margin:22px 0 0;padding:28px 28px 24px;background:linear-gradient(180deg,rgba(0,240,255,.06),rgba(0,0,0,.4));border:1px solid var(--line);
+ clip-path:polygon(0 0,calc(100% - 22px) 0,100% 22px,100% 100%,22px 100%,0 calc(100% - 22px));animation:kt-in .55s cubic-bezier(.2,.8,.2,1)}
+.kt-card::before{content:"";position:absolute;left:0;top:0;width:3px;height:100%;background:var(--c);box-shadow:0 0 14px var(--c)}
+.kt-card::after{content:"";position:absolute;left:0;right:0;top:-40%;height:40%;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(0,240,255,.07),transparent);animation:kt-scan 6s linear infinite}
+@keyframes kt-scan{to{top:120%}}@keyframes kt-in{from{opacity:0;transform:translateY(16px)}}
+.kt-k{margin:0;font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.kt-h1{margin:6px 0 0;font:700 clamp(2.4rem,7vw,4.2rem)/.95 var(--disp);letter-spacing:.03em;text-transform:uppercase;color:#fff;text-shadow:0 0 18px rgba(0,240,255,.35)}
+.kt-h1 span{color:var(--cy);text-shadow:0 0 18px var(--cy),0 0 50px rgba(0,240,255,.4)}
+.kt-lead{margin:14px 0 22px;color:#a9c4ca;max-width:640px}
+.kt-label{margin:0 0 8px;font-size:.7rem;text-transform:uppercase;letter-spacing:.16em;color:var(--dim)}
+.kt-people{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.kt-people button{width:52px;height:46px;font:700 1.2rem var(--disp);color:var(--ink);background:rgba(255,255,255,.04);border:1px solid var(--line);cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+.kt-people button:hover{border-color:var(--cy)}
+.kt-people button[aria-pressed="true"]{color:var(--bg);background:var(--cy);border-color:var(--cy);box-shadow:0 0 16px var(--cy)}
+.kt-meta{margin:0;font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.kt-acts{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+.kt-btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;font:700 1.05rem var(--disp);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:var(--bg);background:var(--cy);border:0;cursor:pointer;
+ clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);box-shadow:0 0 18px rgba(0,240,255,.4);transition:filter .2s,transform .2s}
+.kt-btn:hover{filter:brightness(1.2);transform:translateX(2px)}
+.kt-btn.ghost{color:var(--cy);background:rgba(0,240,255,.08);box-shadow:inset 0 0 0 1px var(--cy)}
+
+.kt-count{margin:0;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}.kt-count b{color:var(--cy);font-weight:400}
+.kt-q{margin:10px 0 20px;font:700 clamp(1.5rem,3.6vw,2.1rem)/1.15 var(--disp);color:#fff}
+.kt-opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kt-opt{display:flex;align-items:center;gap:12px;padding:14px 16px;font:700 1.2rem var(--disp);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--line);cursor:pointer;
+ transition:border-color .2s,background .2s,transform .2s}
+.kt-opt kbd{font:400 .7rem var(--mono);padding:2px 7px;border:1px solid var(--line);color:var(--dim)}
+.kt-opt:hover:not(:disabled){border-color:var(--cy);background:rgba(0,240,255,.08);transform:translateY(-2px)}
+.kt-opt:disabled{cursor:default;opacity:.35}
+.kt-opt.ok{opacity:1;color:var(--ok);border-color:var(--ok);background:rgba(54,241,160,.08);box-shadow:0 0 16px rgba(54,241,160,.25)}
+.kt-opt.mid{opacity:1;color:var(--mid);border-color:var(--mid);background:rgba(255,176,0,.08);box-shadow:0 0 16px rgba(255,176,0,.25)}
+.kt-opt.bad{opacity:1;color:var(--bad);border-color:var(--bad);background:rgba(255,43,78,.08);box-shadow:0 0 16px rgba(255,43,78,.25)}
+.kt-opt.ok kbd,.kt-opt.mid kbd,.kt-opt.bad kbd{color:inherit;border-color:currentColor}
+.kt-explain{margin:18px 0 0;padding:12px 14px;border-left:2px solid var(--c);background:rgba(255,255,255,.03);color:#b9d2d7;animation:kt-in .4s}
+.kt-explain b{display:block;margin-bottom:4px;font:700 1rem var(--disp);letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+.kt-explain.ok{--c:var(--ok)}.kt-explain.mid{--c:var(--mid)}.kt-explain.bad{--c:var(--bad)}
+
+.kt-score{display:flex;align-items:flex-end;gap:12px;margin:8px 0 0}
+.kt-num{position:relative;font:700 clamp(6rem,16vw,10rem)/.8 var(--disp);color:var(--c);text-shadow:0 0 22px var(--c),0 0 60px color-mix(in srgb,var(--c) 45%,transparent)}
+.kt-num::before,.kt-num::after{content:attr(data-n);position:absolute;inset:0;opacity:0}
+.kt-num::before{color:#ff2bd6;clip-path:inset(0 0 62% 0);animation:kt-gl 4s steps(1) infinite}
+.kt-num::after{color:#00f0ff;clip-path:inset(60% 0 0 0);animation:kt-gl 3.3s steps(1) infinite reverse}
+@keyframes kt-gl{0%,88%,100%{transform:none;opacity:0}90%{transform:translate(-5px,1px);opacity:.8}93%{transform:translate(4px,-2px);opacity:.8}96%{transform:translate(-2px,0);opacity:.6}}
+.kt-pct{font:700 1.8rem var(--disp);color:var(--dim);padding-bottom:10px}
+.kt-bar{display:flex;gap:6px;margin:16px 0 10px;max-width:460px}
+.kt-bar i{flex:1;height:14px;background:rgba(255,255,255,.07);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.kt-bar i.on{background:var(--c);box-shadow:0 0 14px var(--c);animation:kt-fill .5s backwards}
+@keyframes kt-fill{from{opacity:0;transform:scaleX(.2)}}
+.kt-hours{margin:0;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}.kt-hours b{color:var(--c);font-weight:400}
+.kt-verdict{margin:10px 0 0;font:700 1.4rem/1.2 var(--disp);color:#fff}
+.kt-h2{display:flex;align-items:baseline;gap:12px;margin:28px 0 10px;font:700 1.15rem var(--disp);letter-spacing:.16em;text-transform:uppercase;color:#fff}
+.kt-h2 small{font:400 .68rem var(--mono);letter-spacing:.1em;color:var(--dim)}
+.kt-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.kt-list li{position:relative;padding:10px 12px 10px 46px;background:rgba(255,255,255,.03);border-left:2px solid var(--bad);animation:kt-in .5s backwards;animation-delay:calc(var(--i) * .06s)}
+.kt-list li.mid{border-color:var(--mid)}
+.kt-list .mark{position:absolute;left:12px;top:10px;font:700 1.2rem/1 var(--disp);color:var(--bad)}.kt-list li.mid .mark{color:var(--mid)}
+.kt-list .rc{margin:0;font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.kt-list .rq{margin:2px 0 4px;font:700 1.05rem/1.25 var(--disp);color:#fff}
+.kt-list .re{margin:0;font-size:.76rem;color:#a9c4ca}
+.kt-done{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.kt-done li{font-size:.72rem;color:var(--ok);border:1px solid rgba(54,241,160,.35);background:rgba(54,241,160,.05);padding:4px 9px}
+.kt-privacy{margin:20px 0 0;font-size:.68rem;color:var(--dim)}
+.kt-cross{margin:26px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:.7rem;color:var(--dim)}
+@media (max-width:620px){.kt-card{padding:22px 18px 20px}.kt-opts{grid-template-columns:1fr}.kt-prog{gap:2px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{
+ body{background:#fff!important;color:#000!important}body::before,body::after,.kt-grid-bg,.kt-top,.kt-boot,.kt-prog,.kt-acts,.kt-privacy,.kt-cross{display:none!important}
+ .kt-card{border:0!important;background:none!important;clip-path:none!important;animation:none!important}.kt-card::before,.kt-card::after{display:none}
+ .kt-list li{background:none!important;border:1px solid #999!important;break-inside:avoid}.kt-list .rq,.kt-list .re,.kt-verdict,.kt-h2,.kt-num{color:#000!important;text-shadow:none!important}
 }
 </style>
 </head>
-<body class="quiz-page">
-<div class="crt" aria-hidden="true"></div>
-<div class="qz" id="kit-app">
-  <noscript><p class="qz-meta">This check needs JavaScript. <a href="/">Back to iTechie.eu</a></p></noscript>
-</div>
+<body>
+<div class="kt-grid-bg" aria-hidden="true"></div>
+<main class="kt-wrap">
+  <div class="kt-top">
+    <a href="/" aria-label="back to iTechie.eu">&lsaquo; cd .. / return_to_root</a>
+    <a class="kt-th" href="/threat/">threat console <b>&rsaquo;</b></a>
+  </div>
+  <p class="kt-boot" id="kt-boot" aria-hidden="true"></p>
+  <div id="kit-app"><noscript><p class="kt-meta">This check needs JavaScript. <a href="/">Back to iTechie.eu</a></p></noscript></div>
+</main>
 <script>
 (function () {
   "use strict";
-  // Each item: category, question, tip (n = people in the household). Yes = 2, Partly = 1, No = 0.
+  // Each item: category, question, tip (n = people in the household), short name. Yes = 2, Partly = 1, No = 0.
   var Q = [
     ["Water & food", "Do you have at least 4 litres of drinking water per person per day, for 3 days?", function (n) { return "Aim for 12 litres per person: " + 12 * n + " L for your household. Sealed bottles, stored dark and cool, replaced every 6–12 months."; }, "Water"],
     ["Water & food", "Enough food for 3 days that needs no fridge and no cooking?", function (n) { return "Think canned fish and beans, crackers, nuts, peanut butter, dried fruit, chocolate. Roughly 2,000 kcal per person per day: " + 3 * n + " person-days in total."; }, "Food"],
@@ -66,34 +143,34 @@
     ["Shelter & plan", "A household plan: where you'd meet if separated, and who calls whom?", function () { return "Agree on a meeting point near home and one farther away. In Croatia, the public sirens are tested on the first Saturday of every month at noon, so you'll know a test from the real thing."; }, "Family plan"],
     ["Shelter & plan", "If you have pets: food, water and a carrier for them too? (No pets? Answer Yes.)", function () { return "Pets need 3 days of food and water as well, plus a leash or carrier and their vet papers. Shelters may require a carrier."; }, "Pet supplies"]
   ];
-  var ICON = '<path d="M8 7V5a4 4 0 0 1 8 0v2"/><rect x="4" y="7" width="16" height="14" rx="2"/><path d="M4 12h16M10 12v3h4v-3"/>';
   var LABELS = ["Yes", "Partly", "No"], POINTS = [2, 1, 0], CLS = ["ok", "mid", "bad"];
   var app = document.getElementById("kit-app");
   var people = 1, i = 0, ans = [], locked = false;
+  var calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
-  function icon() { var s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("class", "qz-ico"); s.setAttribute("fill", "none"); s.setAttribute("stroke", "currentColor"); s.setAttribute("stroke-width", "1.6"); s.setAttribute("stroke-linecap", "round"); s.setAttribute("stroke-linejoin", "round"); s.innerHTML = ICON; return s; }
+  function boot(lines) {
+    var b = document.getElementById("kt-boot"), k = 0;
+    if (calm) { b.textContent = "> " + lines[lines.length - 1]; return; }
+    (function n() { if (k >= lines.length) return; b.innerHTML = "&gt; " + lines[k].replace(/(ok|ready|READY.*|SCORE.*)$/, "<b>$1</b>"); k++; setTimeout(n, 240); })();
+  }
   function shell(showProg) {
     app.innerHTML = "";
-    var top = el("div", "qz-top");
-    var brand = el("a", "qz-brand"); brand.href = "/"; brand.textContent = "iTechie"; var sp = el("span", null, ".eu"); brand.appendChild(sp);
-    top.appendChild(brand); top.appendChild(el("div", "qz-title", "72-hour survival check"));
-    var x = el("a", "qz-close", "✕"); x.href = "/"; x.setAttribute("aria-label", "Close"); top.appendChild(x);
-    app.appendChild(top);
     if (showProg) {
-      var p = el("div", "qz-prog"); p.style.setProperty("--n", Q.length);
+      var p = el("div", "kt-prog"); p.style.setProperty("--n", Q.length);
       for (var k = 0; k < Q.length; k++) { var seg = el("i"); if (k < ans.length) seg.className = CLS[ans[k]]; else if (k === i) seg.className = "cur"; p.appendChild(seg); }
       app.appendChild(p);
     }
-    var stage = el("div", "qz-stage"); var card = el("div", "qz-card"); stage.appendChild(card); app.appendChild(stage);
+    var card = el("section", "kt-card"); app.appendChild(card);
     return card;
   }
 
   function start() {
+    boot(["loading survival protocol", "water ...... ok", "power ...... ok", "health ..... ok", "documents .. ok", "shelter .... ok", "READY // 72 h"]);
     var c = shell(false);
-    c.appendChild(icon());
-    c.appendChild(el("h1", "qz-h1", "72-Hour Survival Check"));
-    c.appendChild(el("p", "qz-lead", "A bura knocks out the power, the water stops, the shops are shut. Could your household manage on its own for 3 days? Answer 16 questions honestly and get a readiness score and a personal shopping list."));
+    c.appendChild(el("p", "kt-k", "Survival protocol // 16 checks"));
+    var h = el("h1", "kt-h1", "72-hour "); h.appendChild(el("span", null, "survival")); h.appendChild(document.createTextNode(" check")); c.appendChild(h);
+    c.appendChild(el("p", "kt-lead", "A bura knocks out the power, the water stops, the shops are shut. Could your household manage on its own for 3 days? Answer 16 questions honestly and get a readiness score and a personal shopping list."));
     c.appendChild(el("p", "kt-label", "People in your household"));
     var row = el("div", "kt-people");
     [1, 2, 3, 4, 5, 6].forEach(function (n) {
@@ -102,64 +179,70 @@
       row.appendChild(b);
     });
     c.appendChild(row);
-    c.appendChild(el("p", "qz-meta", "16 questions · about 3 minutes · nothing is saved or sent"));
-    var go = el("button", "qz-btn", "Start check"); go.type = "button"; go.onclick = function () { i = 0; ans = []; ask(); };
-    var acts = el("div", "qz-actions"); acts.appendChild(go); c.appendChild(acts);
-    go.focus();
+    c.appendChild(el("p", "kt-meta", "16 questions · about 3 minutes · nothing is saved or sent"));
+    var go = el("button", "kt-btn", "▶ Start check"); go.type = "button"; go.onclick = function () { i = 0; ans = []; ask(); };
+    var acts = el("div", "kt-acts"); acts.appendChild(go); c.appendChild(acts);
+    go.focus({ preventScroll: true });
   }
 
   function ask() {
     locked = false;
     var q = Q[i], c = shell(true);
-    c.appendChild(el("p", "qz-count", q[0] + " · " + (i + 1) + " / " + Q.length));
-    c.appendChild(el("h2", "qz-q", q[1]));
-    var opts = el("div", "qz-opts kt3");
+    var cnt = el("p", "kt-count", q[0] + " · "); cnt.appendChild(el("b", null, (i + 1) + " / " + Q.length)); c.appendChild(cnt);
+    c.appendChild(el("h2", "kt-q", q[1]));
+    var opts = el("div", "kt-opts");
     LABELS.forEach(function (lab, k) {
-      var b = el("button", "qz-opt"); b.type = "button";
+      var b = el("button", "kt-opt"); b.type = "button";
       b.appendChild(el("kbd", null, String(k + 1))); b.appendChild(el("span", null, lab));
       b.onclick = function () { choose(k, opts, c); };
       opts.appendChild(b);
     });
     c.appendChild(opts);
-    opts.firstChild.focus();
+    opts.firstChild.focus({ preventScroll: true });
   }
 
   function choose(k, opts, c) {
     if (locked) return; locked = true;
     ans[i] = k;
-    var bs = opts.querySelectorAll(".qz-opt");
-    bs.forEach(function (b, j) { b.disabled = true; if (j === k) b.classList.add(["right", "mid", "wrong"][k]); });
-    var ex = el("p", "qz-explain " + CLS[k]);
+    opts.querySelectorAll(".kt-opt").forEach(function (b, j) { b.disabled = true; if (j === k) b.classList.add(CLS[k]); });
+    var ex = el("p", "kt-explain " + CLS[k]);
     ex.appendChild(el("b", null, ["Covered", "Halfway", "Add this"][k]));
     ex.appendChild(document.createTextNode(Q[i][2](people)));
     c.appendChild(ex);
-    var nx = el("button", "qz-btn qz-next", i + 1 < Q.length ? "Next" : "See my result"); nx.type = "button";
+    var acts = el("div", "kt-acts");
+    var nx = el("button", "kt-btn", i + 1 < Q.length ? "Next ›" : "See my result ›"); nx.type = "button";
     nx.onclick = function () { i++; if (i < Q.length) ask(); else result(); };
-    c.appendChild(nx); nx.focus();
-    var segs = app.querySelectorAll(".qz-prog i"); if (segs[i]) segs[i].className = CLS[k];
+    acts.appendChild(nx); c.appendChild(acts); nx.focus({ preventScroll: true });
+    var segs = app.querySelectorAll(".kt-prog i"); if (segs[i]) segs[i].className = CLS[k];
   }
 
   function result() {
-    var c = shell(true), pts = 0;
+    var pts = 0;
     ans.forEach(function (k) { pts += POINTS[k]; });
     var pct = Math.round(100 * pts / (2 * Q.length)), hours = Math.round(72 * pts / (2 * Q.length));
+    var col = pct >= 90 ? "var(--ok)" : pct >= 70 ? "var(--cy)" : pct >= 40 ? "var(--mid)" : "var(--bad)";
     var verdict = pct >= 90 ? "Bunker-ready. You could ride out the storm and help the neighbours."
                 : pct >= 70 ? "Solid. A few gaps, nothing a single shopping trip can't fix."
                 : pct >= 40 ? "Half-prepared. Day two would get uncomfortable."
                 : "Shopping-list time. Right now the first evening would be hard.";
-    c.appendChild(icon());
-    var s = el("p", "qz-score", String(pct)); s.appendChild(el("small", null, "% ready")); c.appendChild(s);
-    c.appendChild(el("p", "kt-hours", "≈ " + hours + " of 72 hours covered · household of " + (people === 6 ? "6+" : people)));
-    c.appendChild(el("p", "qz-verdict", verdict));
+    boot(["analysing answers", "computing readiness", "SCORE " + pct + "%"]);
+    var c = shell(true); c.style.setProperty("--c", col);
+    c.appendChild(el("p", "kt-k", "Readiness score"));
+    var sc = el("div", "kt-score"), num = el("span", "kt-num", "0"); num.setAttribute("data-n", String(pct));
+    sc.appendChild(num); sc.appendChild(el("span", "kt-pct", "% ready")); c.appendChild(sc);
+    var bar = el("div", "kt-bar"); for (var b = 1; b <= 5; b++) { var seg = el("i", b <= Math.max(1, Math.round(pct / 20)) ? "on" : ""); seg.style.animationDelay = (b * .12) + "s"; bar.appendChild(seg); } c.appendChild(bar);
+    var hr = el("p", "kt-hours", "≈ "); hr.appendChild(el("b", null, hours + " of 72 hours")); hr.appendChild(document.createTextNode(" covered · household of " + (people === 6 ? "6+" : people))); c.appendChild(hr);
+    c.appendChild(el("p", "kt-verdict", verdict));
+    if (calm) num.textContent = String(pct); else { var t0 = null; requestAnimationFrame(function up(ts) { if (t0 === null) t0 = ts; var f = Math.min(1, (ts - t0) / 1100); num.textContent = String(Math.round(pct * (1 - Math.pow(1 - f, 3)))); if (f < 1) requestAnimationFrame(up); }); }
     var gaps = [], done = [];
     Q.forEach(function (q, k) { if (ans[k] === 2) gaps.push(k); });   // "No" first
     Q.forEach(function (q, k) { if (ans[k] === 1) gaps.push(k); });   // then "Partly"
     Q.forEach(function (q, k) { if (ans[k] === 0) done.push(k); });   // "Yes"
     if (gaps.length) {
-      c.appendChild(el("h3", "kt-h2", "Your shopping list (" + gaps.length + ")"));
-      var ul = el("ol", "qz-review");
-      gaps.forEach(function (k) {
-        var li = el("li", ans[k] === 1 ? "mid" : "");
+      var h = el("h3", "kt-h2", "Your shopping list"); h.appendChild(el("small", null, "// " + gaps.length + " to add")); c.appendChild(h);
+      var ul = el("ol", "kt-list");
+      gaps.forEach(function (k, n) {
+        var li = el("li", ans[k] === 1 ? "mid" : ""); li.style.setProperty("--i", n);
         li.appendChild(el("span", "mark", ans[k] === 1 ? "½" : "✗"));
         li.appendChild(el("p", "rc", Q[k][0]));
         li.appendChild(el("p", "rq", Q[k][1]));
@@ -169,21 +252,21 @@
       c.appendChild(ul);
     }
     if (done.length) {
-      c.appendChild(el("h3", "kt-h2", "Already covered (" + done.length + ")"));
+      var h2 = el("h3", "kt-h2", "Already covered"); h2.appendChild(el("small", null, "// " + done.length)); c.appendChild(h2);
       var d = el("ul", "kt-done");
       done.forEach(function (k) { d.appendChild(el("li", null, "✓ " + Q[k][3])); });
       c.appendChild(d);
     }
-    var acts = el("div", "qz-actions");
-    var pr = el("button", "qz-btn", "Print my list"); pr.type = "button"; pr.onclick = function () { window.print(); };
-    var again = el("button", "qz-btn ghost", "Check again"); again.type = "button"; again.onclick = start;
-    var home = el("a", "qz-btn ghost", "Home"); home.href = "/";
-    acts.appendChild(pr); acts.appendChild(again); acts.appendChild(home); c.appendChild(acts);
+    var acts = el("div", "kt-acts");
+    var pr = el("button", "kt-btn", "Print my list"); pr.type = "button"; pr.onclick = function () { window.print(); };
+    var again = el("button", "kt-btn ghost", "Check again"); again.type = "button"; again.onclick = start;
+    var th = el("a", "kt-btn ghost", "Threat console ›"); th.href = "/threat/";
+    acts.appendChild(pr); acts.appendChild(again); acts.appendChild(th); c.appendChild(acts);
     c.appendChild(el("p", "kt-privacy", "Your answers stay on this page: nothing is saved or sent anywhere. General preparedness tips, not official advice; follow civil protection instructions in a real emergency, and call 112."));
   }
 
   document.addEventListener("keydown", function (ev) {
-    var opts = app.querySelectorAll(".qz-opt:not(:disabled)");
+    var opts = app.querySelectorAll(".kt-opt:not(:disabled)");
     if (opts.length && ev.key >= "1" && ev.key <= "3") { opts[+ev.key - 1].click(); ev.preventDefault(); }
   });
   start();

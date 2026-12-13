@@ -2316,3 +2316,11 @@ body:not(.home-page) .daybar { background: var(--cyan); }   /* daylight line tak
 .pick-where small { color: var(--muted); font-size: 0.9em; margin-left: 4px; }
 .wt-text .pick-where { font-size: 0.75rem; }
 .wt-text .pick-where { margin-top: 14px; }
+/* threat panel: level name links to the /threat/ console */
+a.tl-name { text-decoration: none; }
+a.tl-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* threat panel: no "?" help cursor on the sensor chips (tooltips stay) */
+.tl-chip, .tl-help { cursor: default; }
+/* air strip: link to the /air/ page */
+.aq-more { color: var(--cyan); text-decoration: none; white-space: nowrap; }
+.aq-more:hover { color: var(--yellow); }
