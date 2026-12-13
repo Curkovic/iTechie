@@ -1,47 +1,104 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#04060a" />
 <title>Zhu Yangzhu, crew dossier // iTechie.eu</title>
 <meta name="description" content="Zhu Yangzhu: Chinese engineer and taikonaut (born 1986). Crew dossier from the iTechie.eu space terminal." />
 <link rel="canonical" href="https://itechie.eu/crew/zhu-yangzhu.html" />
 <link rel="icon" href="/favicon.ico" />
-<link rel="stylesheet" href="/style.css?v=1797176987" />
-</head>
-<body class="blog cr-page">
-<aside class="txm" aria-hidden="true"><span class="txm-line">44.12&deg;N 15.23&deg;E // TRANSMISSION 347 &mdash; COLD SKY, ASH, LAUNCH WHISPERS</span></aside>
-<div class="crt" aria-hidden="true"></div>
-<div class="wrap">
-  <header>
-    <nav class="panel topbar" data-rise="1797143100" data-set="1797175200">
-      <a class="brand lvl-2" href="/" title="Threat level 2">iTechie<span>.eu</span></a><a class="egg" href="/OS/" aria-label="Operator's terminal"></a>
-      <span class="ver">v7.4551</span>
-      <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span><span></span><span></span></button>
-      <div class="nav" id="nav">
-        <a href="/quiz/">[ Quiz ]</a>
-        <a href="/events/">[ Events ]</a>
-        <a href="/night/">[ Night ]</a>
-        <a href="/city/">[ City ]</a>
-        <a href="/wtf.html">[ WTF? ]</a>
-      </div>
-      <div class="topbar-right">
-        <span class="clock" id="clock" hidden></span>
-        <a class="wx" href="/weather/" title="Full Zadar weather: 24 h, 7 days, wind, sea"><svg class="wx-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.5A3.3 3.3 0 0 0 7 18z"/></svg><span>13°C overcast</span></a>
-      </div>
-    </nav>
-  </header>
+<style>
+@font-face{font-family:"Rajdhani";font-weight:700;font-display:swap;src:url("/fonts/rajdhani-latin-700-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Rajdhani";font-weight:700;font-display:swap;src:url("/fonts/rajdhani-latin-ext-700-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:"Rajdhani";font-weight:600;font-display:swap;src:url("/fonts/rajdhani-latin-600-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:"Rajdhani";font-weight:600;font-display:swap;src:url("/fonts/rajdhani-latin-ext-600-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F}
+@font-face{font-family:"Fira Code";font-weight:400;font-display:swap;src:url("/fonts/fira-code-latin-400-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:"Fira Code";font-weight:400;font-display:swap;src:url("/fonts/fira-code-latin-ext-400-normal.woff2") format("woff2");unicode-range:U+0100-02BA}
+:root{--bg:#04060a;--ink:#dfe8ee;--dim:#7a8a96;--line:rgba(255,122,0,.18);--or:#ff7a00;--am:#ffb000;--cy:#00f0ff;--ok:#36f1a0;--bad:#ff2b4e;--mono:"Fira Code",ui-monospace,monospace;--disp:"Rajdhani",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(ellipse at 80% -10%,rgba(255,122,0,.12),transparent 55%),radial-gradient(ellipse at 0% 60%,rgba(0,240,255,.05),transparent 50%),var(--bg);color:var(--ink);font:400 14px/1.5 var(--mono);overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px)}
+.xd-stars{position:fixed;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(1px 1px at 10% 20%,#fff8,transparent),radial-gradient(1px 1px at 70% 30%,#fff6,transparent),radial-gradient(1.5px 1.5px at 40% 80%,#fff7,transparent),radial-gradient(1px 1px at 85% 70%,#fff5,transparent),radial-gradient(1px 1px at 25% 55%,#fff6,transparent),radial-gradient(1.2px 1.2px at 55% 10%,#fff8,transparent);background-size:420px 420px;animation:xd-tw 120s linear infinite}
+@keyframes xd-tw{to{background-position:420px 840px}}
+a{color:var(--am)}
+.xd-wrap{position:relative;z-index:2;width:min(1240px,calc(100% - 28px));margin:0 auto;padding:16px 0 50px}
+.xd-top{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+.xd-top a{color:var(--ink);text-decoration:none;text-shadow:0 0 8px rgba(255,122,0,.5)}.xd-top a:hover{color:var(--or)}
+.xd-top span{color:var(--dim)}.xd-top b{color:var(--or);font-weight:400}
+.xd-h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:48px 0 14px;font:700 1.5rem var(--disp);letter-spacing:.16em;text-transform:uppercase;color:#fff}
+.xd-h2 small{font:400 .7rem var(--mono);letter-spacing:.1em;color:var(--dim)}
+.xd-panel{position:relative;background:linear-gradient(180deg,rgba(255,122,0,.05),rgba(0,0,0,.5));border:1px solid var(--line);clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,18px 100%,0 calc(100% - 18px))}
 
-  <nav class="cr-back"><a href="/crew/">&lsaquo; all crew dossiers</a></nav>
-  <section class="panel cr-dos">
-    <div class="panel-head"><span>Crew dossier</span><small>ID ZHU-YANGZHU</small></div>
-    <div class="panel-body"><div class="cr-grid"><figure class="cr-ph"><img src="https://upload.wikimedia.org/wikipedia/commons/9/97/Zhu_Yangzhu_%2820260523%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail_unscaled" alt="Zhu Yangzhu"><figcaption>Photo: Wikipedia</figcaption></figure><div class="cr-id"><h1 class="cr-name">Zhu Yangzhu</h1><p class="cr-desc">Chinese engineer and taikonaut (born 1986)</p><dl class="rows cr-rows"><dt>Agency</dt><dd>CMSA</dd><dt>Assignment</dt><dd>Shenzhou 23</dd><dt>Status</dt><dd><span class="cr-st on">In orbit</span></dd><dt>First logged</dt><dd>2026-12-11</dd><dt>Last seen up</dt><dd>2026-12-13</dd></dl></div></div><p class="cr-sum"><span class="wp-brief-tag">&gt;_ dossier // AI</span>He is a Chinese engineer and astronaut selected for the Shenzhou program. He enlisted in the People’s Liberation Army in September 2005 and joined the Chinese Communist Party in December 2006. He is presently assigned to the Shenzhou 23 mission.</p><p class="cr-src">Source: <a href="https://en.wikipedia.org/wiki/Zhu_Yangzhu" target="_blank" rel="noopener">Wikipedia</a></p></div>
-  </section>
-  <footer class="panel foot">
-    <p>&copy; iTechie.eu // Zadar, HR</p>
-    <p class="muted">Crew data: <a href="https://github.com/corquaid/international-space-station-APIs">corquaid people-in-space</a> &middot; bios and portraits: <a href="https://en.wikipedia.org/">Wikipedia</a> (CC BY-SA) &middot; profiles written by AI from those facts &middot; <a href="/sources.html">sources</a> &middot; <a href="/">cd ~</a></p>
-  </footer>
-</div>
-<script src="/script.js?v=1796980901"></script>
+
+.xd-hero{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);margin-top:22px;overflow:hidden}
+.xd-ph{margin:0;position:relative;min-height:420px;background:#000}
+.xd-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;filter:saturate(.85)}
+.xd-ph figcaption{position:absolute;left:0;right:0;bottom:0;padding:18px 12px 8px;font-size:.6rem;letter-spacing:.12em;text-transform:uppercase;color:#c9d4da;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.xd-ph.none{display:grid;place-items:center;font:700 5rem var(--disp);color:rgba(255,176,0,.35);background:repeating-linear-gradient(45deg,rgba(255,122,0,.05) 0 10px,transparent 10px 20px)}
+.xd-hl{padding:28px 30px 26px}
+.xd-k{margin:0;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--or)}
+.xd-name{margin:6px 0 2px;font:700 clamp(2.2rem,5vw,3.6rem)/1 var(--disp);letter-spacing:.02em;color:#fff}
+.xd-desc{margin:4px 0 0;color:var(--am);font-size:.8rem}
+.xd-st{display:inline-flex;align-items:center;gap:8px;margin:16px 0 0;padding:5px 12px;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;border:1px solid currentColor}
+.xd-st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+.xd-st.on{color:var(--ok)}.xd-st.on::before{animation:xd-bl 1.2s steps(1) infinite}.xd-st.off{color:var(--dim)}
+@keyframes xd-bl{50%{opacity:.1}}
+.xd-days{margin:22px 0 0;display:flex;align-items:baseline;gap:12px}.xd-days b{font:700 3rem/1 var(--disp);color:var(--am)}.xd-days span{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.xd-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 22px;margin:22px 0 0}
+.xd-facts div{border-left:2px solid var(--line);padding-left:10px}.xd-facts small{display:block;font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}.xd-facts b{font-weight:400;font-size:.82rem}
+.xd-sum{margin:0;padding:22px 26px;font:600 1.15rem/1.5 var(--disp);color:#fff}
+.xd-sum span{display:block;font:400 .66rem var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--or);margin-bottom:6px}
+.xd-sum.muted{color:var(--dim)}
+.xd-src{margin:0;padding:0 26px 20px;font-size:.7rem;color:var(--dim)}
+.xd-cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.xd-cc{display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 10px;align-items:center;padding:8px 10px;background:rgba(0,0,0,.4);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:border-color .2s,transform .2s}
+.xd-cc:hover{border-color:var(--am);transform:translateY(-2px)}.xd-cc.ret{opacity:.6}
+.xd-cc .ini{grid-row:1/3;display:grid;place-items:center;width:44px;height:44px;object-fit:cover;object-position:50% 20%;font:700 .9rem var(--disp);color:#0a0a0a;background:var(--am)}
+.xd-cc b{font:600 1rem/1.1 var(--disp)}.xd-cc small{font-size:.62rem;color:var(--dim)}
+.xd-lead{margin:18px 0 0;color:#9fb0ba;font-size:.8rem}
+.xd-cred{margin:44px 0 0;padding-top:14px;border-top:1px solid var(--line);font-size:.68rem;color:var(--dim)}.xd-cred a{color:#b9c6ce}
+@media (max-width:820px){.xd-hero{grid-template-columns:1fr}.xd-ph{min-height:0;aspect-ratio:4/3}.xd-hl{padding:22px 18px}.xd-sum{padding:18px}.xd-src{padding:0 18px 18px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.xd-mh{display:grid;grid-template-columns:200px minmax(0,1fr);gap:26px;align-items:center;margin-top:22px;padding:26px 30px;overflow:hidden}
+.xd-radar{position:relative;width:200px;aspect-ratio:1;border-radius:50%;border:1px solid rgba(0,240,255,.35);
+ background:repeating-radial-gradient(circle,transparent 0 24px,rgba(0,240,255,.12) 24px 25px),linear-gradient(rgba(0,240,255,.12),rgba(0,240,255,.12)) center/1px 100% no-repeat,linear-gradient(90deg,rgba(0,240,255,.12),rgba(0,240,255,.12)) center/100% 1px no-repeat}
+.xd-radar::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(0,240,255,.45),transparent 60deg);animation:xd-sw 3.2s linear infinite}
+.xd-radar::after{content:"";position:absolute;left:62%;top:30%;width:6px;height:6px;border-radius:50%;background:var(--am);box-shadow:0 0 10px var(--am),-70px 50px 0 -1px var(--ok),-30px 90px 0 0 var(--am);animation:xd-bl 1.6s steps(1) infinite}
+@keyframes xd-sw{to{transform:rotate(360deg)}}
+.xd-big{display:flex;align-items:center;gap:16px;margin:8px 0 0}.xd-big b{font:700 clamp(4rem,10vw,6.5rem)/.9 var(--disp);color:#fff}.xd-big span{font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.xd-boot{margin:14px 0 0;font-size:.78rem;color:var(--cy)}
+.xd-boot span{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;border-right:2px solid var(--cy);max-width:100%;animation:xd-type 2.4s steps(48) .3s backwards,xd-cur 1s steps(1) infinite}
+@keyframes xd-type{from{max-width:0}}@keyframes xd-cur{50%{border-color:transparent}}
+.xd-sig{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:xd-bl 1.2s steps(1) infinite;align-self:center}
+.xd-man{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.xd-mc{position:relative;display:flex;flex-direction:column;text-decoration:none;color:var(--ink);background:rgba(0,0,0,.45);border:1px solid var(--line);transition:border-color .2s,transform .2s;animation:xd-in .5s backwards;animation-delay:calc(var(--i) * .07s);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+@keyframes xd-in{from{opacity:0;transform:translateY(12px)}}
+.xd-mc:hover{border-color:var(--am);transform:translateY(-4px)}
+.xd-mc .ph{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;background:#000}
+.xd-mc img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block;filter:saturate(.8) contrast(1.05);transition:filter .3s,transform .4s}
+.xd-mc:hover img{filter:saturate(1);transform:scale(1.04)}
+.xd-mc .xi{display:grid;place-items:center;height:100%;font:700 3.4rem var(--disp);color:rgba(255,176,0,.4);background:repeating-linear-gradient(45deg,rgba(255,122,0,.05) 0 10px,transparent 10px 20px)}
+.xd-mc .sc{position:absolute;left:0;right:0;top:-30%;height:30%;background:linear-gradient(transparent,rgba(0,240,255,.22),transparent);border-bottom:1px solid rgba(0,240,255,.6);animation:xd-scan 4s linear infinite;animation-delay:calc(var(--i) * -.6s)}
+@keyframes xd-scan{to{top:100%}}
+.xd-mc .id{position:absolute;left:8px;top:8px;padding:2px 6px;font-size:.58rem;letter-spacing:.14em;color:var(--cy);background:rgba(0,0,0,.6);border:1px solid rgba(0,240,255,.35)}
+.xd-mc b{padding:10px 12px 0;font:700 1.15rem/1.1 var(--disp);color:#fff}
+.xd-mc small{padding:2px 12px 0;font-size:.62rem;color:var(--dim)}
+.xd-mc em{margin:8px 12px 12px;font-style:normal;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}.xd-mc em.on{color:var(--ok)}
+.xd-mc.ret img{filter:grayscale(1) brightness(.7)}.xd-mc.ret .sc{display:none}
+@media (max-width:820px){.xd-mh{grid-template-columns:1fr;padding:22px 18px}.xd-radar{width:130px}.xd-man{grid-template-columns:repeat(2,minmax(0,1fr))}.xd-boot span{white-space:normal;border-right:0;animation:none}}
+</style>
+</head>
+<body>
+<div class="xd-stars" aria-hidden="true"></div>
+<main class="xd-wrap">
+  <div class="xd-top"><a href="/crew/" aria-label="all crew dossiers">&lsaquo; cd .. / crew_dossiers</a><span>dossier &middot; <b>ID ZHU-YANGZHU</b></span></div>
+  <section class="xd-panel xd-hero"><figure class="xd-ph"><img src="https://upload.wikimedia.org/wikipedia/commons/9/97/Zhu_Yangzhu_%2820260523%29.jpg?utm_source=en.wikipedia.org&amp;utm_campaign=api&amp;utm_content=thumbnail_unscaled" alt="Zhu Yangzhu"><figcaption>photo: Wikipedia</figcaption></figure><div class="xd-hl"><p class="xd-k">Crew dossier // CMSA</p><h1 class="xd-name">Zhu Yangzhu</h1><p class="xd-desc">Chinese engineer and taikonaut (born 1986)</p><span class="xd-st on">In orbit &middot; Shenzhou 23</span><p class="xd-days"><b>3</b><span>days in orbit<br>while we were watching</span></p><div class="xd-facts"><div><small>Agency</small><b>CMSA</b></div><div><small>Assignment</small><b>Shenzhou 23</b></div><div><small>First logged</small><b>2026-12-11</b></div><div><small>Last seen up</small><b>2026-12-13</b></div></div></div></section>
+  <section class="xd-panel" style="margin-top:16px"><p class="xd-sum"><span>&gt;_ dossier // AI</span>He is a Chinese engineer and astronaut selected for the Shenzhou program. He enlisted in the People’s Liberation Army in September 2005 and joined the Chinese Communist Party in December 2006. He is presently assigned to the Shenzhou 23 mission.</p><p class="xd-src">Source: <a href="https://en.wikipedia.org/wiki/Zhu_Yangzhu" target="_blank" rel="noopener">Wikipedia</a></p></section>
+  
+  <p class="xd-lead"><a href="/launches/">&rsaquo; mission control: next launch, ISS over Zadar, everyone in orbit</a></p>
+  <p class="xd-cred">Crew data: <a href="https://github.com/corquaid/international-space-station-APIs" rel="noopener">corquaid ISS API</a> &middot; bios and portraits: <a href="https://en.wikipedia.org/" rel="noopener">Wikipedia</a> (CC BY-SA) &middot; dossiers marked AI are written by AI from those facts &middot; <a href="/sources.html">sources</a> &middot; <a href="/">&copy; iTechie.eu</a></p>
+</main>
 </body>
 </html>
