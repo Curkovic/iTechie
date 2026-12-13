@@ -2284,3 +2284,29 @@ body:not(.home-page) .daybar { background: var(--cyan); }   /* daylight line tak
   .hh-pcb img { width: min(190px, calc(50vw - 580px - 28px)); }
 }
 @media (max-width: 1399px) { .hh-pcb { margin-top: 48px; } }   /* Josh postcard above the footer: head space from the letter */
+/* Go-out strip (homepage, 20:00-05:00): Water/Power Watch shape in nightlife pink, venue names scroll, links to /night/ */
+.gw { color: #ff2bd6; border-color: rgba(255, 43, 214, 0.45); background: rgba(255, 43, 214, 0.06); }
+.gw:hover { color: #ff2bd6; background: rgba(255, 43, 214, 0.12); }
+.gw[hidden] { display: none; }
+.gw-tk { overflow: hidden; white-space: nowrap; color: #ff8fe6; }
+.gw-mq { display: inline-flex; gap: 12px; padding-right: 12px; animation: gw-mq 70s linear infinite; }
+.gw-mq span, .gw-mq i { flex: none; font-style: normal; }
+.gw-mq i { color: #ff2bd6; }
+.gw:hover .gw-mq { animation-play-state: paused; }
+@keyframes gw-mq { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .gw-mq { animation: none; } }
+.ev-page .ngh { margin-bottom: 16px; }   /* /events/: gap between the weekend night banner and the calendar */
+@media (min-width: 621px) { .ww:not(.pw):not(.gw) .ww-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }   /* Water strip: one line + … on desktop, full text on hover (title) */
+/* AI Writers (homepage, was Rogue AI Column): standard panel, each writer in his own colour */
+.aiw-w + .aiw-w { margin-top: 16px; padding-top: 16px; border-top: 1px dashed var(--line); }
+.aiw-m { --cyan: var(--red); }
+.aiw-j { --cyan: #ff4fb8; }
+.aiw-m .rg-ava { box-shadow: 0 0 0 1px rgba(255, 0, 60, 0.6), 0 0 12px rgba(255, 0, 60, 0.35); }
+.aiw-j .rg-ava { box-shadow: 0 0 0 1px rgba(255, 79, 184, 0.6), 0 0 12px rgba(255, 79, 184, 0.35); }
+.aiw .rg-mini-text { -webkit-line-clamp: 2; }   /* AI Writers: same short teaser for both */
+/* AI Writers easter egg: Josh's postcard peeks up from the bottom centre (85% visible) on hover of his avatar/title */
+.aiw-pc { position: fixed; left: 50%; bottom: 0; z-index: 60; width: 200px; height: auto; pointer-events: none;
+  transform: translate(-50%, 100%); transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.aiw-pc.on { transform: translate(-50%, 15%); }
+@media (max-width: 620px) { .aiw-pc { width: 150px; } }
+@media (prefers-reduced-motion: reduce) { .aiw-pc { transition: none; } }
