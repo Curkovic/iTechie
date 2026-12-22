@@ -1688,7 +1688,7 @@ body.lift-shake .wrap { animation: shake 0.12s linear 25; }
 .ev-home { margin: 0 0 18px; padding: 12px 14px 14px; border: 1px solid var(--line-strong); background: rgba(0, 240, 255, 0.025); }
 .ev-home .ev-ai { margin: 0 0 12px; }
 .ev-all { margin-left: 6px; font: 400 0.68rem var(--mono); letter-spacing: 0.08em; color: var(--cyan); white-space: nowrap; }
-.ev-home { margin-top: 16px; }
+.ev-home { margin-top: 8px; }   /* same gap as between the strips above */
 @media (max-width: 760px) { .ev-all { display: block; margin: 4px 0 0; text-align: right; } }
 /* events page: today's AI line typed after the crumb cursor */
 .ev-crumb-ai { margin-left: 14px; font: 400 0.74rem/1.6 var(--mono); color: var(--text); opacity: 0.9; }
@@ -1798,7 +1798,7 @@ body.lift-shake .wrap { animation: shake 0.12s linear 25; }
 @media (max-width: 760px) { .ix-boot-in { font-size: 0.68rem; } .ix-boot-log p { white-space: normal; } }
 
 /* homepage: Today's obsession (World vs Croatia, AI lines only) */
-.ob { margin: 0 0 18px; }
+.ob { margin: 0 0 8px; }
 .ob .ob-live { display: inline-flex; align-items: center; gap: 6px; font: 400 0.62rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--red); }
 .ob .ob-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: ix-blink 1.2s steps(1) infinite; }
 .ob-board { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
@@ -2324,3 +2324,13 @@ a.tl-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 /* air strip: link to the /air/ page */
 .aq-more { color: var(--cyan); text-decoration: none; white-space: nowrap; }
 .aq-more:hover { color: var(--yellow); }
+
+/* ---------- WEATHER STRIP (homepage, under World vs Croatia; weather_strip.py) ---------- */
+.zwx { display: flex; align-items: center; gap: 10px; padding: 8px 14px; margin: 0 0 8px; color: var(--text); text-decoration: none; }
+.zwx-i { width: 22px; height: 22px; flex: none; fill: none; stroke: var(--cyan); stroke-width: 1.5; }
+.zwx-t { margin-right: 6px; font: 500 1.35rem/1 var(--mono); color: var(--cyan); flex: none; }
+.zwx-m { display: grid; gap: 2px; min-width: 0; }
+.zwx-s { font: 400 0.76rem/1.5 var(--mono); }
+.zwx-f { display: flex; flex-wrap: wrap; gap: 0 16px; font: 400 0.68rem/1.5 var(--mono); color: var(--muted); }
+.zwx-f b { font-weight: 400; color: var(--cyan); }
+@media (max-width: 600px) { .zwx { flex-wrap: wrap; gap: 6px 10px; } .zwx-m { flex-basis: 100%; } }
