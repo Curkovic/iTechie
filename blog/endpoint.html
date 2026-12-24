@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="color-scheme" content="dark" />
+<title>ENDPOINT: A Search Engine for the End of the Internet // iTechie.eu</title>
+<meta name="description" content="We back up photos, passwords and chats. Almost nobody backs up the answers. So I built a search engine that keeps working when the internet doesn&#x27;t, and put it on GitHub." />
+<link rel="canonical" href="https://itechie.eu/blog/endpoint.html" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="ENDPOINT: A Search Engine for the End of the Internet // iTechie.eu" />
+<meta property="og:description" content="We back up photos, passwords and chats. Almost nobody backs up the answers. So I built a search engine that keeps working when the internet doesn&#x27;t, and put it on GitHub." />
+<meta property="og:url" content="https://itechie.eu/blog/endpoint.html" />
+<meta property="og:site_name" content="iTechie.eu" />
+<meta property="og:image" content="https://itechie.eu/og.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="author" content="Mate Ćurković" />
+<link rel="icon" href="/favicon.ico" />
+<link rel="stylesheet" href="/style.css?v=5ed6d5c9" />
+</head>
+<body class="blog">
+<div class="crt" aria-hidden="true"></div>
+<div class="wrap narrow">
+  <nav class="crumb"><a href="/ARCHIVES.html"><span class="chev">&lsaquo;</span> cd .. / return_to_archives</a></nav>
+  <header class="log-head">
+    <div class="log-meta"><span class="badge">Field_notes // Offline</span><span>LOG-10</span><span>2026.12.24</span><span>3 min read</span></div>
+    <h1 class="log-title">ENDPOINT: A Search Engine for the End of the Internet</h1>
+    <p class="log-lead">We back up photos, passwords and chats. Almost nobody backs up the answers. So I built a search engine that keeps working when the internet doesn&#x27;t, and put it on GitHub.</p>
+  </header>
+  <article class="panel">
+    <div class="panel-head"><span>Log Entry</span><small>cat endpoint.html</small></div>
+    <div class="panel-body log-body">
+<p class="lead">We back up our photos, our passwords and our chats. Almost nobody backs up the answers.</p>
+<p>Every small question goes through the same chain: router, provider, cable, data centre, search engine, a few ads, and then, with some luck, a paragraph somebody wrote for free. We call it looking something up. From an infrastructure perspective, <strong>it's a single point of failure with a nice logo.</strong></p>
+<h2>01 // The question you can't look up</h2>
+<p>Yesterday my own terminal told me to boil the tap water. A pump, turbid water, an ordinary Wednesday in Zadar.</p>
+<p>The next step is obvious. You open a browser and ask how long. Which is fine, as long as whatever broke the water left the internet alone.</p>
+<p>The questions that matter most on a bad day are exactly the ones we keep on somebody else's computer.</p>
+<h2>02 // The hard part was already done</h2>
+<p>There is a project called <a href="https://kiwix.org" target="_blank" rel="noopener">Kiwix</a>. It packs whole websites into single files. All of the English Wikipedia, pictures included, is one file of about 127 GB. Repair guides, medicine, travel, Linux, knots: one file each.</p>
+<p>You put them on a disk, start a small server, and that's it. No account, no connection, no terms that changed last Tuesday.</p>
+<p>What I missed was a front door. A library this big deserves one question, not a list of thirty shelves.</p>
+<h2>03 // One box</h2>
+<p>So I made one. It's called <strong>ENDPOINT</strong>, because that's what it is on a server, and because of the other meaning.</p>
+<figure class="md-fig"><img src="https://pub-c4c2e4c9b31545cc9b89b57ae2b0c70a.r2.dev/blog/endpoint-start.jpg" alt="The ENDPOINT start page: the name in yellow, one search box, and a random line from the library below it" loading="lazy"><figcaption>One box. The grey line is a random page from the library, different every time.</figcaption></figure>
+<p>You type, and every library answers in the same list. Articles open dark, because nobody reads about radiation on a white background. If a result is in another language, it says so. If no title fits, it looks inside the articles.</p>
+<p>That's all it does. No feed, no suggestions, no opinion about what I might like next.</p>
+<figure class="md-fig"><img src="https://pub-c4c2e4c9b31545cc9b89b57ae2b0c70a.r2.dev/blog/endpoint-search.jpg" alt="ENDPOINT showing results for the word water from several offline libraries in one list" loading="lazy"><figcaption>One word, many libraries, no internet.</figcaption></figure>
+<h2>04 // Ask fewer questions</h2>
+<p>On the third day I typed "zadar" and got nothing. An empty page, from a machine holding 26 million articles.</p>
+<p>The disk wasn't broken. It was polite and overwhelmed. For every letter I typed, more than thirty libraries started searching on the same spinning disk at the same time. By the fifth letter it was still thinking about the first one.</p>
+<p>The usual fix is a faster machine. The better one was to stop interrupting. Now a new letter cancels the old question. One or two letters aren't a question at all. And once a result is on the screen, it stays where it is, so nothing jumps away just before you click it.</p>
+<p>My own copy got one more thing: a small list of all the titles on the fast disk, like a phone book next to a warehouse. The big disk only moves when I open something.</p>
+<p>The hardware is still a six-year-old mini PC with 8 GB of memory. <strong>It didn't need more power. It needed better questions.</strong></p>
+<h2>05 // Take it</h2>
+<p>ENDPOINT is one HTML file. The fonts and the icons are inside. If you already run Kiwix, this is the whole installation:</p>
+<pre><code>curl -LO https://raw.githubusercontent.com/Curkovic/ENDPOINT/main/endpoint.html
+kiwix-serve --port 8080 --customIndex endpoint.html /path/to/your/*.zim</code></pre>
+<p>It's free, it's open, and it's on GitHub: <a href="https://github.com/Curkovic/ENDPOINT" target="_blank" rel="noopener">github.com/Curkovic/ENDPOINT →</a></p>
+<p>If the world does end, I'll be printing articles for five euros a page. Gold is also fine.</p>
+<aside class="note"><b class="note-tag">Credits</b>
+<p>Kiwix, openZIM and the people who write Wikipedia do the real work. I built ENDPOINT together with Claude, an AI, which also helped put this log into words.</p>
+</aside>
+<blockquote>You don't own an answer you can only reach through someone else's cable. Keep a copy.</blockquote>
+    </div>
+    <div class="log-tags">#OFFLINE #SELF_HOSTING #KIWIX #OPEN_SOURCE</div>
+  </article>
+  <nav class="panel log-nav">
+    <a class="prev" href="/blog/the-refactoring-fallacy.html"><small>&lsaquo; older</small>The Refactoring Fallacy: The Burden of Decompiling Social Autopilot</a>
+    <span></span>
+  </nav>
+
+  <footer class="panel foot">
+    <p>&copy; iTechie.eu // Zadar, HR</p>
+    <p class="muted"><a href="/">cd ~</a> &middot; <a href="/ARCHIVES.html">all logs</a> &middot; <a href="/contact.html">contact</a></p>
+  </footer>
+</div>
+</body>
+</html>
