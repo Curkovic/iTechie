@@ -2334,3 +2334,40 @@ a.tl-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .zwx-f { display: flex; flex-wrap: wrap; gap: 0 16px; font: 400 0.68rem/1.5 var(--mono); color: var(--muted); }
 .zwx-f b { font-weight: 400; color: var(--cyan); }
 @media (max-width: 600px) { .zwx { flex-wrap: wrap; gap: 6px 10px; } .zwx-m { flex-basis: 100%; } }
+
+/* ---------- SKY STRIP (sky_strip.py): planes fly left to right, data behind them ---------- */
+.skx { overflow: hidden; padding: 0; margin: 0 0 8px; }
+.skx-t { display: flex; width: max-content; animation: skx-fly 60s linear infinite; }
+.skx:hover .skx-t { animation-play-state: paused; }
+@keyframes skx-fly { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.skx-g { display: flex; align-items: center; height: 64px; }
+.skx-p { --c: var(--cyan); display: flex; align-items: center; margin-left: 90px; white-space: nowrap; }
+.skx-p.low { --c: var(--yellow); } .skx-p.high { --c: #7fe9f0; } .skx-p.gone { --c: var(--muted); } .skx-p.emerg { --c: var(--red); }
+.skx-d { display: grid; gap: 1px; text-align: right; font: 400 0.8rem/1.45 var(--mono); color: var(--text); }
+.skx-d b { font-weight: 500; color: var(--c); } .skx-d em { font-style: normal; color: var(--red); }
+.skx-d small { font-size: 0.68rem; color: var(--muted); }
+.skx-p i { height: 1px; margin: 0 3px 0 12px; background: linear-gradient(90deg, transparent, var(--c)); opacity: 0.7; }
+.skx-i { width: 24px; height: 24px; flex: none; fill: var(--c); }
+.skx-p.up .skx-i { transform: rotate(-12deg); } .skx-p.down .skx-i { transform: rotate(12deg); }
+@media (prefers-reduced-motion: reduce) { .skx { overflow-x: auto; } .skx-t { animation: none; } .skx-g + .skx-g { display: none; } }
+
+/* ---------- QUIZ STRIP: 4 quizzes in one line under the planes ---------- */
+.qzx { padding: 0; margin: 0 0 8px; }
+.qzx .quiz-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+.qzx .quiz-card { grid-template-columns: 20px minmax(0, 1fr) 10px; gap: 10px; min-height: 48px; padding: 8px 14px; border: 0; background: none; }
+.qzx .quiz-card + .quiz-card { border-left: 1px solid var(--line); }
+.qzx .quiz-card:hover { background: var(--panel-2); }
+.qzx .quiz-ico { width: 20px; height: 20px; }
+.qzx .quiz-txt b { font-size: 0.95rem; line-height: 1.15; white-space: normal; }
+.qzx .quiz-desc { display: none; }
+@media (max-width: 760px) { .qzx .quiz-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .qzx .quiz-card { padding: 8px 10px; } .qzx .quiz-card:nth-child(3) { border-left: 0; } .qzx .quiz-card:nth-child(n+3) { border-top: 1px solid var(--line); } }
+
+/* ---------- ON THIS DAY STRIP (otd_strip.py): one event, no picture ---------- */
+.odx { display: flex; align-items: center; gap: 16px; padding: 8px 14px; margin: 0 0 8px; }
+.odx-y { flex: none; font: 500 1.35rem/1 var(--mono); color: var(--cyan); }
+.odx-m { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.odx-n { flex: none; font: 400 0.76rem var(--mono); color: var(--muted); }
+.odx-t { font: 400 0.76rem/1.5 var(--mono); color: var(--text); text-decoration: none; }
+.odx-t:hover { color: var(--cyan); }
+.odx-f { font: 400 0.68rem/1.5 var(--mono); color: var(--muted); }
+.odx-f a { margin-right: 10px; color: var(--cyan); text-decoration: none; }
