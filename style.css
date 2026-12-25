@@ -2441,3 +2441,38 @@ a.tl-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .home-page #events { margin-bottom: 14px; } .home-page #mission { margin-top: 0; margin-bottom: 0; }
 .home-page .duo { gap: 8px; margin: 0 0 8px; } .home-page .duo + .odx { margin-top: 0; }
 .home-page .ftm { margin-top: 0; }
+
+/* ---------- STRIPS WITH PERSONALITY (strips.js) ---------- */
+/* quizzes: answers of a quiz show, A: B: C: D:, plain text without a box */
+#quiz.qzx { position: relative; border: 0; background: none; clip-path: none; box-shadow: none; }
+#quiz.qzx::before, #quiz.qzx::after { content: none; }
+#quiz .quiz-grid { counter-reset: q; gap: 8px; position: relative; }
+#quiz .quiz-card { counter-increment: q; position: relative; z-index: 0; grid-template-columns: auto 18px minmax(0, 1fr); gap: 9px; padding: 6px 2px; min-height: 0; border: 0; }
+#quiz .quiz-card:hover { background: none; } #quiz .quiz-card:hover b { color: var(--yellow); }
+#quiz .quiz-txt { display: contents; } #quiz .quiz-txt b { order: 3; } #quiz .quiz-ico { order: 2; width: 18px; height: 18px; } #quiz .quiz-topic, #quiz .quiz-desc { display: none; }
+#quiz .quiz-go { order: 1; font-size: 0; } #quiz .quiz-go::after { content: counter(q, upper-alpha) ":"; font: 500 0.95rem var(--mono); color: var(--yellow); }
+/* on this day: every event of today at its real year */
+.tlx { flex-wrap: wrap; row-gap: 2px; padding-bottom: 6px; } .tlx .odx-y { min-width: 3.1em; } .tlx .odx-m { flex: 1 1 0; } .tlx .odx-t { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tlx-l { position: relative; flex: 0 0 100%; height: 34px; margin: 0; cursor: ew-resize; touch-action: pan-y; }
+.tlx-l::before { content: ""; position: absolute; left: 0; right: 0; top: 13px; height: 1px; background: linear-gradient(90deg, transparent, var(--line-strong) 6%); }
+.tlx-l i { position: absolute; top: 8px; width: 1px; height: 11px; background: var(--cyan); opacity: 0.55; } .tlx-l i.on { opacity: 0; }
+.tlx-l s { position: absolute; top: 21px; transform: translateX(-50%); font: 400 0.58rem/1 var(--mono); color: var(--muted); text-decoration: none; }
+.tlx-l b { position: absolute; top: 2px; width: 3px; height: 22px; margin-left: -1px; background: var(--cyan); box-shadow: 0 0 10px var(--cyan); transition: left 0.15s ease-out; }
+/* word of the day: the word as sound */
+.wvx .odx-m { flex: 0 1 auto; } .wvx-b { all: unset; flex: none; cursor: pointer; font: 500 1.35rem/1 var(--mono); color: var(--yellow); } .wvx-b:hover, .wvx-b:focus-visible { text-shadow: 0 0 12px rgba(252, 238, 10, 0.7); }
+.wvx-c { flex: 1 1 0; min-width: 0; width: 0; height: 36px; margin: 0 6px; cursor: pointer; }
+/* recommendation: a running film, or an old TV when it is a series */
+.flx { position: relative; padding-top: 18px; padding-bottom: 18px; background: #0b0c0e; }
+#pick.flx::before, #pick.flx::after { content: ""; position: absolute; left: 0; right: 0; width: auto; height: 7px; border: 0; transform: none; clip-path: none; box-shadow: none; opacity: 1; background: linear-gradient(90deg, rgba(213, 225, 232, 0.2) 9px, transparent 9px) 0 0 / 20px 100%; animation: flx-run 1.6s linear infinite; }
+#pick.flx::before { top: 5px; bottom: auto; } #pick.flx::after { top: auto; bottom: 5px; } @keyframes flx-run { to { background-position: -20px 0; } }
+.tvx { position: relative; overflow: hidden; background: repeating-linear-gradient(0deg, rgba(0, 240, 255, 0.05) 0 1px, transparent 1px 3px), radial-gradient(ellipse at center, #10202a, #090c10 75%); }
+#pick.tvx::before { content: ""; position: absolute; left: 0; right: 0; top: 0; bottom: auto; width: auto; height: 60%; border: 0; pointer-events: none; background: linear-gradient(transparent, rgba(0, 240, 255, 0.07), transparent); animation: tvx-roll 5s linear infinite; } @keyframes tvx-roll { from { transform: translateY(-120%); } to { transform: translateY(260%); } }
+@media (max-width: 760px) { .tlx-l s.x { display: none; } #quiz .quiz-card { padding: 6px 2px; border: 0 !important; } .tlx .odx-t { white-space: normal; min-height: 3em; } .wvx { flex-wrap: wrap; } .wvx .odx-m { flex: 1 1 0; } .wvx-c { order: 9; flex: 0 0 100%; margin: 2px 0 0; } }
+@media (prefers-reduced-motion: reduce) { #pick.flx::before, #pick.flx::after, #pick.tvx::before { animation: none; } }
+#game .quiz-card { border: 0 !important; } #euro .eux-l li { border: 0; }   /* no dividers */
+/* attractions and games: plain text without a box, like the quizzes */
+#attractions.odx, #game.qzx { border: 0; background: none; clip-path: none; box-shadow: none; } #attractions.odx::before, #attractions.odx::after, #game.qzx::before, #game.qzx::after { content: none; }
+#attractions.odx { padding: 6px 2px; } #game .quiz-card { padding: 6px 2px; min-height: 0; } #game .quiz-grid { gap: 8px; } #game .quiz-card:hover { background: none; }
+.ft-short .ft-health dt, .ft-short .ft-health dd:nth-of-type(n+2) { display: none; } .ft-short .ft-health dd { margin-left: 0; }   /* footer line: only the status word */
+/* On This Day on the phone: fixed height, so nothing jumps while sliding over the timeline */
+@media (max-width: 760px) { .tlx { gap: 4px 12px; } .tlx .odx-y { flex: 1; } .tlx .odx-m { order: 3; flex: 0 0 100%; } .tlx-l { order: 4; } .tlx .odx-t { height: 6em; min-height: 0; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; } .tlx .odx-f { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
