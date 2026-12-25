@@ -2371,3 +2371,73 @@ a.tl-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .odx-t:hover { color: var(--cyan); }
 .odx-f { font: 400 0.68rem/1.5 var(--mono); color: var(--muted); }
 .odx-f a { margin-right: 10px; color: var(--cyan); text-decoration: none; }
+
+/* ---------- ZADAR TODAY: still line in the look of the mission line ---------- */
+.zty { margin: 14px 2px 14px; min-height: 0; } .zty-l { color: var(--cyan); }
+.odx-f b { margin-right: 10px; font-weight: 400; color: var(--cyan); } .odx-s { margin-right: 6px; font-size: 0.68rem; color: var(--muted); }   /* word of the day in the same strip */
+.odx-pick .odx-f small { margin-left: 4px; opacity: 0.8; } @media (max-width: 760px) { .odx-pick { flex-wrap: wrap; gap: 4px 12px; } .odx-pick .odx-y { flex: 1; } .odx-pick .odx-m { order: 3; flex-basis: 100%; } }   /* title on its own line on phones */
+.odx-i { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--cyan); stroke-width: 1.5; } .odx-pick .odx-y { font-size: 0.8rem; color: var(--bright); } #word .odx-y { color: var(--yellow); }
+
+/* ---------- OPERATOR next to AI WRITERS + LATEST LOG: the right side sets the height, Operator scrolls inside it ---------- */
+.duo { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 20px; margin: 20px 0 0; }
+.duo-l { position: relative; }
+.duo-r { min-width: 0; }
+.duo-r .aiw { margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); }
+.duo .live-label a { color: inherit; text-decoration: none; } .duo .live-label a:hover { color: var(--cyan); }
+.duo .op-av { margin: 0 9px 0 0; font-size: 0; } .duo .op-av::before { width: 7px; height: 7px; margin: 0; vertical-align: 1px; box-shadow: 0 0 8px currentColor; animation: pulse 1.6s infinite; }
+.duo .panel { margin: 0; }
+@media (min-width: 901px) {
+  .duo-l #operator { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .duo-l #operator .panel-body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+  .duo-l #operator .panel-body::-webkit-scrollbar { display: none; }
+  .duo-r .aiw { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; }
+  .duo-r .aiw-w + .aiw-w { margin: 0; padding: 0 0 0 24px; border-top: 0; border-left: 1px dashed var(--line); }
+}
+@media (max-width: 900px) { .duo { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- ATTRACTIONS STRIP (attr_strip.py): text only, a new one every build ---------- */
+.duo + .odx { margin-top: 20px; }
+.odx-attr { align-items: flex-start; } .odx-attr .odx-i { margin-top: 1px; } .odx-h { color: var(--bright); font-weight: 500; } .odx-attr span.odx-t { color: #a9b6bf; }
+
+/* ---------- DAY / NIGHT (daynight.py + daynight.js): live panorama with the facts below ---------- */
+.dnx { padding: 0; margin: 0 0 8px; overflow: hidden; }
+.dnx-c { display: block; width: 100%; height: 250px; cursor: ew-resize; touch-action: pan-y; }
+.dnx-b { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px 20px; padding: 9px 14px; border-top: 1px solid var(--line); }
+.dnx-b p { margin: 0; } .dnx .sky-state { font: 500 0.8rem/1.4 var(--mono); color: var(--bright); white-space: nowrap; }
+.dnx-f { display: flex; flex-wrap: wrap; gap: 0 16px; font: 400 0.68rem/1.6 var(--mono); color: var(--muted); } .dnx-f b { font-weight: 400; color: var(--cyan); }
+.dnx-l { display: grid; font: 400 0.68rem/1.6 var(--mono); text-align: right; } .dnx-l a { color: var(--cyan); text-decoration: none; }
+@media (max-width: 760px) { .dnx-c { height: 200px; } .dnx-b { grid-template-columns: 1fr; } .dnx-l { display: flex; gap: 16px; } }
+
+/* ---------- LAUNCHES + PEOPLE IN ORBIT (orbit.py + orbit.js) ---------- */
+.orb { display: grid; grid-template-columns: 340px minmax(0, 1fr); padding: 0; margin: 0 0 8px; overflow: hidden; font: 400 0.68rem/1.6 var(--mono); color: var(--muted); }
+.orb-l { display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 14px; border-right: 1px solid var(--line); min-width: 0; }
+.orb-1 { display: grid; gap: 1px; } .orb .countdown { margin: 0 0 4px; font: 500 1.7rem/1.1 var(--mono); color: var(--red); text-shadow: none; }
+.orb-m { font: 500 0.86rem/1.5 var(--mono); color: var(--bright); } .orb-1 i { margin-left: 8px; font-style: normal; color: var(--yellow); } .orb-1 i.ok { color: var(--green); }
+.orb-n { list-style: none; margin: 0; padding: 8px 0 0; border-top: 1px solid var(--line); } .orb-n li { display: grid; padding: 3px 0; cursor: default; } .orb-n time { color: var(--cyan); }
+.orb-n span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .orb-n b { font-weight: 400; color: var(--text); } .orb-n li:hover b { color: var(--cyan); }
+.orb-c { display: block; width: 100%; height: 302px; align-self: center; }
+.orb-b { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 20px; padding: 9px 14px; border-top: 1px solid var(--line); } .orb-b p { margin: 0; }
+.orb-t { font-size: 0.8rem; color: var(--bright); } .orb-t b { font-weight: 500; color: var(--yellow); } .orb-f { display: flex; flex-wrap: wrap; gap: 0 16px; } .orb-f b { font-weight: 400; color: var(--cyan); } .orb-k { margin-left: auto !important; } .orb-k a { color: var(--cyan); text-decoration: none; }
+@media (max-width: 760px) { .orb { grid-template-columns: minmax(0, 1fr); } .orb-c { order: -1; height: auto; aspect-ratio: 360 / 132; } .orb-l { border-right: 0; border-top: 1px solid var(--line); } }
+
+/* ---------- EURO WATCH STRIP (euro_strip.py): one row, small graphs ---------- */
+.eux { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; padding: 0; margin: 0 0 8px; font: 400 0.76rem/1.4 var(--mono); }
+.eux-h { margin: 0; padding: 8px 18px 8px 14px; } .eux-h b { display: block; font-weight: 500; color: var(--yellow); white-space: nowrap; } .eux-h small { font-size: 0.62rem; color: var(--muted); white-space: nowrap; }
+.eux-l { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.eux-l li { --c: var(--muted); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 8px; padding: 8px 14px; border-left: 1px solid var(--line); }
+.eux-l li.up { --c: var(--green); } .eux-l li.down { --c: var(--red); }
+.eux-l span { grid-column: 1 / -1; color: var(--text); white-space: nowrap; } .eux-l b { margin-right: 4px; font-weight: 400; color: var(--cyan); }
+.eux-l svg { width: 100%; height: 16px; overflow: visible; } .eux-l polyline { fill: none; stroke: var(--c); stroke-width: 1.3; vector-effect: non-scaling-stroke; } .eux-l circle { display: none; }
+.eux-l small { font-size: 0.62rem; color: var(--c); white-space: nowrap; }
+@media (max-width: 900px) { .eux { grid-template-columns: minmax(0, 1fr); } .eux-h { display: flex; gap: 10px; align-items: baseline; padding: 7px 14px; } .eux-l { grid-template-columns: repeat(3, minmax(0, 1fr)); } .eux-l li { padding: 7px 10px; border-top: 1px solid var(--line); } .eux-l li:nth-child(3n+1) { border-left: 0; } .eux-l small { font-size: 0.56rem; } }
+
+/* ---------- FOOTER MENU (foot_menu.json) ---------- */
+.ftm { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; padding: 14px; margin: 20px 0 0; font: 400 0.76rem/1.6 var(--mono); }
+.ftm a { color: var(--text); text-decoration: none; white-space: nowrap; } .ftm a:hover { color: var(--cyan); } .ftm a.coffee { color: var(--yellow); }
+.ftm + .foot { margin-top: 8px; }
+@media (max-width: 760px) { .ftm { justify-content: flex-start; gap: 4px 14px; } .ftm a { padding: 5px 0; } }
+
+/* ---------- HOMEPAGE SPACING: 8px between blocks, 14px around the > text lines ---------- */
+.home-page #events { margin-bottom: 14px; } .home-page #mission { margin-top: 0; margin-bottom: 0; }
+.home-page .duo { gap: 8px; margin: 0 0 8px; } .home-page .duo + .odx { margin-top: 0; }
+.home-page .ftm { margin-top: 0; }
