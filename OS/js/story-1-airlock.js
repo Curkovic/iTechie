@@ -95,7 +95,7 @@ window.STORY.chapters.push({
     d407: { set: { told407: true }, say: ['door 407', 'ok. i go and look for it'], go: 'walk' },
     nolist: { say: ['ok. then i look for a door myself'], go: 'walk' },
     // --- he walks for two minutes, the visitor reads his file
-    walk: { say: ['read something while i walk', 'on that desktop is a folder, Bunker. inside is People', 'open user_0412. that one is me'], go: 'read' },
+    walk: { say: ['read something while i walk', 'on that desktop is a folder, Bunker. inside is People', 'open user_0412. that one is me', 'give me two minutes'], go: 'read' },
     read: { say: [{ t: 'did you read it?', wait: 120000 }],
       ask: [['Yes.', 'notice', 1], ['Not yet.', 'unread']],
       wait: [[60, '{name}? did you read it?'], [180, 'Bunker, then People, then user_0412. it is short']] },

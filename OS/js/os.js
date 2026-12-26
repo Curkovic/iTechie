@@ -1241,7 +1241,7 @@ const me = ++spoken, step = k => {
     return {
       s, auto: () => (!s.done || (s.wake && Date.now() >= s.wake)) && !s.closed, mail: () => STORY.chapters.flatMap(c => c.mail || []).filter(m => ORDER.indexOf(s.node) >= ORDER.indexOf(m.step)).map(m => ({ ...m, when: new Date(m.when) })), fresh: () => !s.log.length,
       typing: () => typing, online: () => !s.done, free: () => !busy && !s.done,
-      options: () => busy || s.done ? [] : (node().ask || []).filter(o => !o[3] || o[3] === s.err).map(o => [fill(o[0]), ...o.slice(1)]), files: () => !busy && !s.done && !!(node().file || node().code || node().input || node().words || node().any),
+      options: () => busy || s.done ? [] : (node().ask || []).filter(o => !o[3] || o[3] === s.err).map(o => [fill(o[0]), ...o.slice(1)]), files: () => !busy && !s.done && !!(node().file || node().code || node().day || node().input || node().words || node().any),
       left: () => { if (!s.end || s.done) return ''; const m = Math.max(0, Math.ceil((s.end - Date.now()) / 1e3)); return `air ${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; },
       open(v) {
         const gone = Date.now() - s.seen; view = v; on = true; s.closed = false; save();
@@ -1281,6 +1281,11 @@ const me = ++spoken, step = k => {
       say(text) {   // typed by hand; pasting the key itself counts as sending it
         const n = node(), f = n.file;
         if (n.input === 'name') return act(() => { const w = text.trim().split(/\s+/); push({ me: true, text }); const nm = (w[0].replace(/[.,!?;:]+$/, '') || w[0]).slice(0, 20); s.name = nm.charAt(0).toUpperCase() + nm.slice(1); enter(w.length > 1 ? n.many : n.next); });
+        if (n.day) return act(() => {   // a date, however they write it
+          push({ me: true, text }); const d = new Date(((META.inc || {}).first || '2026-11-21') + 'T12:00'), t = text.toLowerCase(), nums = (t.match(/\d+/g) || []).map(Number), at = nums.indexOf(d.getDate());
+          if (at >= 0 && (nums.some((x, i) => i !== at && x === d.getMonth() + 1) || ['en-GB', 'hr'].some(l => t.includes(d.toLocaleDateString(l, { month: 'long' }).slice(0, 3).toLowerCase())))) return enter(n.day);
+          busy = true; type(n.text, () => { busy = false; tell(); hint(); });
+        });
         if (n.code) return act(() => { push({ me: true, text }); if (s.code && text.replace(/\D/g, '') === s.code) return enter(n.code); busy = true; type(n.text, () => { busy = false; tell(); hint(); }); });
         if (n.any) return act(() => { push({ me: true, text }); enter(n.any); });
         if (n.words) return act(() => { push({ me: true, text }); const w = Object.keys(n.words).find(x => text.toLowerCase().includes(x)); if (w) return enter(n.words[w]); busy = true; type(n.text, () => { busy = false; tell(); hint(); }); });
@@ -1431,16 +1436,20 @@ const me = ++spoken, step = k => {
   // drag desktop files around; positions are remembered in this browser
   $('#mess').addEventListener('pointerdown', e => {
     const el = e.target.closest('.icon'); if (!el || e.button === 2) return;
-    const dk = $('#desktop').getBoundingClientRect(), sx = e.clientX, sy = e.clientY, ox = el.offsetLeft, oy = el.offsetTop;
+    const dk = $('#desktop').getBoundingClientRect(), sx = e.clientX, sy = e.clientY, ox = el.offsetLeft, oy = el.offsetTop, l0 = el.style.left, t0 = el.style.top, path = HOME + '/Desktop/' + el.dataset.file, file = (getNode(path) || {}).type === 'file'; let gh = null;
+    const over = ev => { const x = file && ev.clientX != null && document.elementFromPoint(ev.clientX, ev.clientY), z = x && x.closest('[data-drop]'); document.querySelectorAll('.dropping').forEach(q => q !== z && q.classList.remove('dropping')); if (z) z.classList.add('dropping'); return z; };   // a chat under the pointer takes the file
     moved = false;
     const mv = ev => {
       if (!moved && Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 6) return;
-      moved = true;
+      moved = true; if (file && !gh) { gh = el.cloneNode(true); gh.className = 'icon dragging'; document.body.append(gh); }   // stays above the windows
+      if (gh) { gh.style.left = ev.clientX - 36 + 'px'; gh.style.top = ev.clientY - 24 + 'px'; } over(ev);
       el.style.left = Math.max(0, Math.min(92, (ox + ev.clientX - sx) / dk.width * 100)) + '%';
       el.style.top = Math.max(0, Math.min(84, (oy + ev.clientY - sy) / dk.height * 100)) + '%';
     };
-    const up = () => {
+    const up = ev => {
       removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
+      if (gh) gh.remove(); const z = moved && over(ev); document.querySelectorAll('.dropping').forEach(q => q.classList.remove('dropping'));
+      if (z) { el.style.left = l0; el.style.top = t0; setTimeout(() => { moved = false; }, 50); return z.dispatchEvent(new CustomEvent('itos-file', { detail: path, bubbles: true })); }
       if (moved) { const pos = store.get('itos.pos', {}); pos[el.dataset.file] = [parseFloat(el.style.left), parseFloat(el.style.top)]; store.set('itos.pos', pos); setTimeout(() => { moved = false; }, 50); }
     };
     addEventListener('pointermove', mv); addEventListener('pointerup', up);

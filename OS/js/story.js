@@ -13,6 +13,7 @@
             input = 'name': the visitor types their name -> next; more than one word -> many
             cmd   = { 'start vent': next step }, typed in the terminal; out = what the terminal answers (start + bars = loading bars before it), half = answer to half a command
             code  = next step when they type the pairing code (text = wrong), box = what the text box says; a new code is made whenever an out with {code} is printed
+            day   = next step when they type the oldest day of /incidents/ in any way (21 Nov, 21.11., 2026.11.21); text = wrong
             ping  = true: the terminal answers with the real distance and time to the ISS
             tty   = lines the terminal prints by itself (it opens when it is closed; { bar: 'word' } = a loading bar, { ring: 'word' } = slow dots, { relay: [from, to] } = video traffic counting between these seconds, { type: 'text', as: 'name:' } = typed letter by letter; wait = ms before a line),
             later (next to steps) = files that arrive once a flag is set { flag, path, content }
