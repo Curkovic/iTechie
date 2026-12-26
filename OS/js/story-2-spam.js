@@ -54,7 +54,7 @@ Ana` }],
       wait: [[60, 'open Files, then Pictures'], [150, 'my_girl.heic. hold it and pull it into this window'], [420, '{name}?']] },
     notgirl: { say: ["that's not her", 'my_girl.heic. in Pictures'], go: 'photo' },
     seen: { say: [{ t: 'she has my jacket on', wait: 6000, type: 8000 }, { t: "it's too big for her", wait: 5000 }, { t: 'what is it like outside right now?', wait: 9000 }],
-      ask: [["It's {weather}.", 'where_is_she', 1], ['{sunset}.', 'where_is_she', 1]],
+      ask: [["It's {now}. {weather}.", 'where_is_she', 1], ["It's {now}. {sunset}.", 'where_is_she', 1]],
       wait: [[60, 'just tell me what you see']] },
     // --- real hour, real sun, real weather in Zadar
     where_is_she: { world: { night: 'asleep', dark: 'table', rain: 'window', day: 'outside' } },
