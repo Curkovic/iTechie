@@ -64,7 +64,7 @@ window.STORY.chapters.push({
     phone: { say: [{ t: "i have my phone. i'll write from there", wait: 5000 }, { t: 'door 407', wait: 20000 }, { t: 'the stairs', wait: 18000 }, { t: 'i forgot how many there are', wait: 20000 }], go: 'lastdoor' },
     // --- the real sky over Zadar, like the question in chapter one
     lastdoor: { sky: ['bylight', 'bynight'] },
-    bylight: { set: { out: true }, say: [{ t: 'there is light', wait: 18000 }, { t: 'it hurts my eyes', wait: 6000 }, { t: "i'm out", wait: 15000, type: 9000 }, { t: 'outside.jpg', img: 'https://pub-c4c2e4c9b31545cc9b89b57ae2b0c70a.r2.dev/os/out-day.jpg', tall: true, wait: 5000, type: 4000 }], end: true },
-    bynight: { set: { out: true }, say: [{ t: "it's dark up there", wait: 18000 }, { t: 'i feel wind', wait: 6000 }, { t: "i'm out", wait: 15000, type: 9000 }, { t: 'outside.jpg', img: 'https://pub-c4c2e4c9b31545cc9b89b57ae2b0c70a.r2.dev/os/out-night.jpg', tall: true, wait: 5000, type: 4000 }], end: true },
+    bylight: { set: { out: true }, say: [{ t: 'there is light', wait: 18000 }, { t: 'it hurts my eyes', wait: 6000 }, { t: "i'm out", wait: 15000, type: 9000 }, { t: 'outside.jpg', img: 'https://pub-c4c2e4c9b31545cc9b89b57ae2b0c70a.r2.dev/os/out-day.jpg', tall: true, wait: 5000, type: 4000 }], go: 'beach' },
+    bynight: { set: { out: true }, say: [{ t: "it's dark up there", wait: 18000 }, { t: 'i feel wind', wait: 6000 }, { t: "i'm out", wait: 15000, type: 9000 }, { t: 'outside.jpg', img: 'https://pub-c4c2e4c9b31545cc9b89b57ae2b0c70a.r2.dev/os/out-night.jpg', tall: true, wait: 5000, type: 4000 }], go: 'beach' },
   },
 });

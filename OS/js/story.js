@@ -16,6 +16,8 @@
             day   = next step when they type the oldest day of /incidents/ in any way (21 Nov, 21.11., 2026.11.21); text = wrong
             ping  = true: the terminal answers with the real distance and time to the ISS
             tty   = lines the terminal prints by itself (it opens when it is closed; { bar: 'word' } = a loading bar, { ring: 'word' } = slow dots, { relay: [from, to] } = video traffic counting between these seconds, { type: 'text', as: 'name:' } = typed letter by letter; wait = ms before a line),
+            group = this step happens in the group chat; who: 'name' = who writes, sys: true = a small grey line
+            destroy = ms after the last message, then the computer destroys itself on the screen (once)
             later (next to steps) = files that arrive once a flag is set { flag, path, content }
             watch = the visitor only watches: the terminal is locked until the tty lines are over; needs the VPN, otherwise -> vpnoff,  quiet = ms before the answers show up,  talk = everything typed there is an answer to it (half = when it is not understood)
             early = the command of the next step works while they are still writing,  hold = ms of silence before go

@@ -82,7 +82,7 @@ window.STORY.chapters.push({
     // --- between: he walks, he asks about the sky (checked against the real sun)
     no: { say: ['i would say the same', { t: 'ok. i have to think', wait: 3000 }, { t: "i'll walk a bit. talking costs air but it's too quiet in here", wait: 20000 }, { t: '{name}?', wait: 9000 }, 'is it day or night up there?'],
       ask: [["It's day.", 'saidday'], ["It's night.", 'saidnight'], ["I won't tell you.", 'nosky', -1]],
-      wait: [[60, 'just look out of the window'], [180, 'please. i lost track']] },
+      wait: [[60, "it's in the corner of your screen"], [180, 'please. i lost track']] },
     saidday: { sky: ['true', 'lie'] },
     saidnight: { sky: ['lie', 'true'] },
     true: { say: ['i thought so', 'thank you. you have no idea how much that helps'], go: 'wall' },
