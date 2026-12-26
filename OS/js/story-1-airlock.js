@@ -56,10 +56,9 @@ window.STORY.chapters.push({
     help: { say: [],
       ask: [['What happened?', 'air', 1], ['Is this your computer?', 'his']],
       wait: [[60, 'still there {name}?'], [180, 'say something. anything']] },
-    his: { say: ["no. you're on his computer", 'he said if something happens, someone would sit down there'],
-      ask: [['Who is he?', 'he'], ['Why should I trust you?', 'trust', -1], ['What happened?', 'air', 1]],
+    his: { say: ['it was', 'i left it on, in case someone sits down there'],
+      ask: [['Why should I trust you?', 'trust', -1], ['What happened?', 'air', 1]],
       wait: [[90, '{name}?'], [240, 'say something. anything']] },
-    he: { say: ['the operator. he built all of this', 'he left with everyone else'], go: 'air' },
     trust: { say: ["you shouldn't", "i wouldn't either"], go: 'air' },
     // --- 40 real minutes start here
     air: { clock: 40, say: ['i am alone in this place', "i don't know how much time has passed", "i'm locked in. but that's not the problem right now", 'the airlock is jammed and there is no new air coming in', "it's {now}. i have air until {end}"],
@@ -67,7 +66,7 @@ window.STORY.chapters.push({
       wait: [[60, '{name}. are you reading this'], [180, "i'm trying to stay calm. help me with that"]] },
     where: { say: ['under you i think', "when it's really windy i can hear it"], go: 'need' },
     // --- 1. the key
-    need: { say: ['he made a key before he left. two files', 'with the private one i can start the air by hand', 'will you send it, {name}?'],
+    need: { say: ['i made a key. two files', 'with the private one i can start the air by hand', 'will you send it, {name}?'],
       ask: [["Yes. I'll send it.", 'yes', 1], ['No. Private keys stay private.', 'no', -1]],
       wait: [[90, 'i know how that sounds'], [240, 'i need an answer. yes or no']] },
     yes: { say: ['thank you', "it's in scripts, in keys. drag it over here, or paste what's inside"], go: 'key' },
@@ -80,7 +79,7 @@ window.STORY.chapters.push({
     wrong: { say: ['what is this', 'no. the key. scripts, then keys'], go: 'key' },
     got: { clock: 0, set: { air: 'key' }, say: ['got it', { t: 'wait', wait: 1500 }, { t: "it's turning", wait: 5000, fx: 'dim' }, { t: 'i can hear the fan', wait: 4500 }, { t: 'i can breathe', wait: 2000 }, 'thank you {name}'], go: 'rest' },
     // --- between: he walks, he asks about the sky (checked against the real sun)
-    no: { say: ['he said you would say that', { t: 'ok. i have to think', wait: 3000 }, { t: "i'll walk a bit. talking costs air but it's too quiet in here", wait: 20000 }, { t: '{name}?', wait: 9000 }, 'is it day or night up there?'],
+    no: { say: ['i would say the same', { t: 'ok. i have to think', wait: 3000 }, { t: "i'll walk a bit. talking costs air but it's too quiet in here", wait: 20000 }, { t: '{name}?', wait: 9000 }, 'is it day or night up there?'],
       ask: [["It's day.", 'saidday'], ["It's night.", 'saidnight'], ["I won't tell you.", 'nosky', -1]],
       wait: [[60, 'just look out of the window'], [180, 'please. i lost track']] },
     saidday: { sky: ['true', 'lie'] },
@@ -108,19 +107,19 @@ window.STORY.chapters.push({
       wait: [[60, 'look at the last line']] },
     released: { say: ['i was released, but still here', "i can't get out"], go: 'door' },
     // --- 2. no key: the password of door 407
-    door: { say: [{ t: "i'm at door 407", wait: 15000 }, 'there is a sign on it. AIR TANKS', 'it wants a password', 'he never remembers those. he writes them down', 'will you look on his desktop, {name}?'],
+    door: { say: [{ t: "i'm at door 407", wait: 15000 }, 'there is a sign on it. AIR TANKS', 'it wants a password', 'i never remember those. i write them down', 'will you look on my desktop, {name}?'],
       ask: [["I'll look.", 'pass', 1], ['No.', 'vent', -1]],
       wait: [[60, '{name}?'], [180, "it's just a word. please"]] },
     pass: { say: [],
       ask: [["I can't give you that.", 'vent', -1]],
       file: { '/home/operator/Desktop/not_a_password.txt': 'tanks', '/home/operator/Desktop/passwords.txt': 'joke', '*': 'nopass' },
       text: 'no. it says wrong',
-      wait: [[120, 'anything that looks like a password?'], [240, 'look at the names of the files. he thinks he is funny'], [420, 'not_a_password.txt. open it and tell me the word'], [660, '{name}?']] },
-    joke: { say: ['i know that one', "that's his idea of a joke. there must be another file"], go: 'pass' },
+      wait: [[120, 'anything that looks like a password?'], [240, 'look at the names of the files. i thought i was funny'], [420, 'not_a_password.txt. open it and tell me the word'], [660, '{name}?']] },
+    joke: { say: ['i know that one', "that was my idea of a joke. there must be another file"], go: 'pass' },
     nopass: { say: ["that doesn't help", 'it must be on the desktop'], go: 'pass' },
     tanks: { clock: 0, set: { air: 'tanks' }, say: ['trying', { t: "it's open", wait: 4000, fx: 'dim' }, { t: 'three tanks. two are empty', wait: 4000 }, { t: 'one is full', wait: 3000 }, 'i can breathe', 'thank you {name}'], go: 'rest' },
     // --- 3. no password: deeper, the ventilation, one command in the terminal
-    vent: { say: ['ok', { t: 'i went deeper', wait: 20000 }, { t: 'i found the ventilation', wait: 4000 }, "it's off. there is no switch down here", 'he always did it from that computer', 'open Terminal. it is on the desktop', 'type **start vent**', 'press Enter'], go: 'cmd' },
+    vent: { say: ['ok', { t: 'i went deeper', wait: 20000 }, { t: 'i found the ventilation', wait: 4000 }, "it's off. there is no switch down here", 'i always did it from that computer', 'open Terminal. it is on the desktop', 'type **start vent**', 'press Enter'], go: 'cmd' },
     cmd: { say: [],
       ask: [["No. I won't run that.", 'nothing', -2]],
       cmd: { 'start vent': 'spin' }, start: 'vent: starting', bars: ['fan 1', 'fan 2'], out: 'vent: 1200 rpm', half: 'start: what? try: start vent',
@@ -129,8 +128,10 @@ window.STORY.chapters.push({
     // --- 4. three times no, or the 40 minutes are over: the key on paper
     nothing: { say: ['ok', { t: 'i won\'t ask again', wait: 3000 }, { t: '...', wait: 40000 }, { t: '{name}, if you read this. it was nice to talk to somebody', wait: 20000 }], go: 'paper' },
     late: { say: ['{name}', { t: "it's {now}", wait: 2500 }, { t: "i can't", wait: 6000 }], go: 'paper' },
-    paper: { clock: 0, set: { air: 'paper' }, say: [{ t: 'there is paper all over the floor', wait: 7000 }, 'his notes', { t: 'wait', wait: 5000 }, 'he wrote the key down. on paper', { t: "it's turning", wait: 9000, fx: 'dim' }, { t: 'i have air', wait: 4000 }, { t: 'i found it alone, {name}. remember that', wait: 3000 }], go: 'rest' },
+    paper: { clock: 0, set: { air: 'paper' }, say: [{ t: 'there is paper all over the floor', wait: 7000 }, 'my notes', { t: 'wait', wait: 5000 }, 'i wrote the key down. on paper', { t: "it's turning", wait: 9000, fx: 'dim' }, { t: 'i have air', wait: 4000 }, { t: 'i found it alone, {name}. remember that', wait: 3000 }], go: 'rest' },
     // --- end of chapter one
-    rest: { say: [{ t: 'i need to lie down for a bit', wait: 5000 }, "don't close this"], sleep: [60, 'wake'] },
+    rest: { say: [{ t: 'i need to lie down for a bit', wait: 5000 }],
+      ask: [['Is that all?', 'awake'], ['Ok, take a rest.', 'nap', 1]] },
+    nap: { say: ["i'll be back in 10 minutes", "don't close this"], sleep: [10, 'wake'] },
   },
 });

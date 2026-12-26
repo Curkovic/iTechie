@@ -494,6 +494,7 @@
   };
 
   /* ---------- Terminal ---------- */
+  const TTY = new Set();   // open terminals, so that the game can print in one
   Apps.terminal = (left) => {
     const win = createWindow({ title: 'Terminal', icon: 'term', w: 700, h: 440 });
     let cwd = HOME;
@@ -750,6 +751,16 @@
       win.cleanups.push(() => clearInterval(t));
     }
 
+    function pings(left) {   // real distance to the ISS and the time light needs there and back
+      ps.style.visibility = inp.style.visibility = 'hidden'; inp.disabled = true;
+      const t = setInterval(() => {
+        const km = GAME.iss(); print('reply from iss' + (km ? `   ${km} km   ${(km * 2 / 299.792458).toFixed(1)} ms` : ''));
+        if (--left) return;
+        clearInterval(t); ps.style.visibility = inp.style.visibility = ''; inp.disabled = false; setPs(); inp.focus();
+      }, 1000);
+      win.cleanups.push(() => clearInterval(t));
+    }
+
     function run(raw) {
       print(`<span class="ps">${esc(prompt())}</span> ${esc(raw)}`);
       const line = raw.trim();
@@ -767,7 +778,7 @@
         } catch (e) { cap = null; err(e.message); }
         return setPs();
       }
-      { const g = GAME && GAME.cmd(line); if (g) { if (g.bars) return bars(g); print(esc(g)); return setPs(); } }   // the game listens to one command
+      { const g = GAME && GAME.cmd(line); if (g) { if (g.bars) return bars(g); if (g.ping) return pings(g.ping); print(esc(g)); return setPs(); } }   // the game listens to one command
       const args = parse(line);
       const cmd = args.shift();
       if (!C[cmd]) return err(`nsh: command not found: ${cmd}  (type 'help')`);
@@ -775,6 +786,7 @@
       setPs();
     }
 
+    const tty = { win, print: t => print(`<span class="t-acc">${esc(t)}</span>`) }; TTY.add(tty); win.cleanups.push(() => TTY.delete(tty));
     inp.addEventListener('keydown', e => {
       if (e.key === 'Enter') { run(inp.value); inp.value = ''; }
       else if (e.key === 'ArrowUp') { e.preventDefault(); if (hp > 0) inp.value = history[--hp]; }
@@ -1128,6 +1140,7 @@
     const STEPS = Object.assign({}, ...STORY.chapters.map(c => c.steps)), CH = STORY.chapters[0];
     let old = store.get('itos.game', {}); if (old.v !== STORY.version || !STEPS[old.node] || /[?&]new\b/.test(location.search)) old = {};
     const s = Object.assign({ v: STORY.version, log: [], node: STORY.start, i: 0, h: 0, trust: 0, flags: {}, name: '', end: 0, wake: 0, done: false, closed: false, seen: Date.now() }, old), ORDER = Object.keys(STEPS);
+    if (s.done && (STEPS[s.node].ask || STEPS[s.node].go)) { s.done = false; s.wake = 0; }   // saved before this step got answers
     if (s.done && !s.wake && STEPS[s.node].sleep) s.wake = s.seen + STEPS[s.node].sleep[0] * 6e4;
     const jump = (location.search.match(/[?&]step=(\w+)/) || [])[1];   // testing: /OS/?step=door starts right there
     if (jump && STEPS[jump]) { const k = Object.keys(STEPS); Object.assign(s, { log: [], node: jump, i: 0, h: 0, trust: 0, flags: {}, name: 'Operator', wake: 0, done: false, closed: false, end: STEPS[jump].clock !== 0 && k.indexOf(jump) > k.indexOf('air') && k.indexOf(jump) < k.indexOf('rest') ? Date.now() + 24e5 : 0 }); }
@@ -1139,22 +1152,36 @@
     const push = m => { m.t = Date.now(); s.log.push(m); save(); tell(m); if (!m.me && !(view && view.near())) toast(STORY.who, m.text.replace(/\*\*/g, ''), true); };
     const fx = f => { if (f === 'dim') { const d = $('#desktop'); d.classList.add('st-dim'); setTimeout(() => d.classList.remove('st-dim'), 1500); } };
     const hhmm = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    const fill = t => String(t).replace(/\{(name|now|end)\}/g, (m, k) => k === 'name' ? s.name : hhmm(k === 'now' ? Date.now() : s.end));
+    const fill = t => String(t).replace(/\{(name|now|end|weather|sunset|iss|date|world|crew|astro|unix|code)\}/g, (m, k) => k === 'name' ? s.name : k === 'code' ? s.code : k === 'unix' ? Math.floor(Date.now() / 1e3) : k === 'crew' ? (META.oniss ? META.oniss + ' people are' : 'there are people') : k === 'astro' ? META.astro || 'iss' : k === 'world' ? (w => w ? w[0].toLowerCase() + w.slice(1).replace(/\.$/, '') : 'football, famous people and the weather')(META.world) : k === 'date' ? new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : k === 'iss' ? (iss() ? iss() + ' km away' : 'far away') : k === 'weather' ? String(META.temp || 'quiet').replace(' ', ', ') : k === 'sunset' ? (d => `The sun ${Date.now() < d ? 'sets' : 'went down'} at ${hhmm(d)}`)(sunTimes(new Date()).set) : hhmm(k === 'now' ? Date.now() : s.end));
+    const iss = () => {   // km from Zadar to the ISS right now, in a straight line
+      const o = META.iss; if (!o) return 0;
+      const D = Math.PI / 180, dt = Date.now() / 1e3 - o[0], n = o[6] * 2 * Math.PI / 86400, a = Math.cbrt(398600.44 / n / n), e = o[3], i = o[1] * D, f = 1.5 * 0.00108263 * (6378.137 / a) ** 2 * n;
+      const M = o[5] * D + n * dt, u = o[4] * D + f * (2 - 2.5 * Math.sin(i) ** 2) * dt + M + 2 * e * Math.sin(M), r = a * (1 - e * Math.cos(M));
+      const node = o[2] * D - f * Math.cos(i) * dt - (280.46061837 + 360.98564736629 * (Date.now() / 864e5 + 2440587.5 - 2451545)) * D;   // turned with the Earth
+      const p = [r * (Math.cos(node) * Math.cos(u) - Math.sin(node) * Math.sin(u) * Math.cos(i)), r * (Math.sin(node) * Math.cos(u) + Math.cos(node) * Math.sin(u) * Math.cos(i)), r * Math.sin(u) * Math.sin(i)];
+      const la = 44.12 * D, lo = 15.23 * D, z = [6378 * Math.cos(la) * Math.cos(lo), 6378 * Math.cos(la) * Math.sin(lo), 6357 * Math.sin(la)];
+      return Math.round(Math.hypot(p[0] - z[0], p[1] - z[1], p[2] - z[2]));
+    };
     const daylight = () => {   // is the Sun up over Zadar right now
       const n = Date.now() / 864e5 + 2440587.5 - 2451545, D = Math.PI / 180, g = (357.528 + 0.9856003 * n) * D, l = (280.46 + 0.9856474 * n + 1.915 * Math.sin(g)) * D, d = Math.asin(0.39782 * Math.sin(l)), ra = Math.atan2(0.91747 * Math.sin(l), Math.cos(l)), h = (280.46061837 + 360.98564736629 * n + 15.23) * D - ra, la = 44.12 * D;
       return Math.sin(la) * Math.sin(d) + Math.cos(la) * Math.cos(d) * Math.cos(h) > -0.0145;
     };
-    const enter = k => { if (STEPS[k].sky) k = STEPS[k].sky[daylight() ? 0 : 1]; const n = STEPS[k]; s.node = k; s.i = s.h = 0; Object.assign(s.flags, n.set); if (n.name) s.name = n.name; if (n.clock === 0) s.end = 0; else if (n.clock && !s.end) s.end = Date.now() + n.clock * 6e4; save(); run(); };
+    const outside = () => { const h = +new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Zagreb', hour: '2-digit' }).slice(0, 2); return h >= 21 || h < 7 ? 'night' : !daylight() ? 'dark' : /rain|drizzle|shower|storm|thunder|snow/i.test(META.temp || '') ? 'rain' : 'day'; };
+    const enter = k => { if (STEPS[k].world) k = STEPS[k].world[outside()]; if (STEPS[k].sky) k = STEPS[k].sky[daylight() ? 0 : 1]; const n = STEPS[k]; s.node = k; s.i = s.h = 0; setTimeout(() => dispatchEvent(new Event('itos-story'))); Object.assign(s.flags, n.set); if (n.name) s.name = n.name; if (n.clock === 0) s.end = 0; else if (n.clock && !s.end) s.end = Date.now() + n.clock * 6e4; save(); run(); };
     const woke = () => { if (!s.done || !s.wake || Date.now() < s.wake) return false; const k = node().sleep[1]; s.wake = 0; s.done = false; enter(k); return true; };   // the sleep between two chapters is over
     let clock = 0; const tick = () => { if (on && woke()) return; if (!on || !s.end || s.done) return; if (Date.now() >= s.end) { stop(); s.end = 0; enter(STORY.late); } else tell(); };
     const type = (m, done) => {   // think, type, send
-      const o = typeof m === 'string' ? { t: m } : m;
-      later(() => { typing = true; tell(); later(() => { typing = false; push({ text: fill(o.t) }); if (o.fx) fx(o.fx); done(); }, Math.min(3600, 700 + fill(o.t).length * 42)); }, o.wait || 700);
+      const o = typeof m === 'string' ? { t: m } : m; if (o.need && !META[o.need]) return done();
+      later(() => { typing = true; tell(); later(() => { typing = false; push({ text: fill(o.t) }); if (o.fx) fx(o.fx); done(); }, o.type || Math.min(3600, 700 + fill(o.t).length * 42)); }, o.wait || 700);
+    };
+    const speak = lines => {   // the terminal says something by itself
+      let x = [...TTY].pop(); if (!x) { Apps.terminal(); x = [...TTY].pop(); } else if (x.win.el.classList.contains('min')) x.win.task.click(); else x.win.focus();
+      lines.forEach((l, i) => setTimeout(() => x.print(fill(l)), 1200 * (i + 1)));
     };
     function run() {
-      const n = node(); if (!on) return; busy = true; tell();
+      const n = node(); if (!on) return; busy = true; tell(); if (n.tty && !s.i) speak(n.tty);
       if (s.i < n.say.length) return type(n.say[s.i], () => { s.i++; save(); run(); });
-      if (n.go) return enter(n.go);
+      if (n.go) return n.hold ? later(() => enter(n.go), n.hold) : enter(n.go);
       busy = false; if (n.end) s.done = true; if (n.sleep) { s.done = true; s.wake = Date.now() + n.sleep[0] * 6e4; } save(); tell(); if (!s.done) hint();
     }
     function hint() {   // nothing happens: ask again, clearer every time
@@ -1167,7 +1194,7 @@
     return {
       s, auto: () => (!s.done || (s.wake && Date.now() >= s.wake)) && !s.closed, mail: () => STORY.chapters.flatMap(c => c.mail || []).filter(m => ORDER.indexOf(s.node) >= ORDER.indexOf(m.step)).map(m => ({ ...m, when: new Date(m.when) })), fresh: () => !s.log.length,
       typing: () => typing, online: () => !s.done, free: () => !busy && !s.done,
-      options: () => busy || s.done ? [] : (node().ask || []), files: () => !busy && !s.done && !!(node().file || node().input || node().words || node().any),
+      options: () => busy || s.done ? [] : (node().ask || []).map(o => [fill(o[0]), ...o.slice(1)]), files: () => !busy && !s.done && !!(node().file || node().code || node().input || node().words || node().any),
       left: () => { if (!s.end || s.done) return ''; const m = Math.max(0, Math.ceil((s.end - Date.now()) / 1e3)); return `air ${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; },
       open(v) {
         const gone = Date.now() - s.seen; view = v; on = true; s.closed = false; save();
@@ -1188,14 +1215,24 @@
           enter(f[path] || f['*']);
         });
       },
+      iss, box: () => node().box, nobox: () => !!node().nobox,
+      canFwd: () => !s.done && !!node().fwd,
+      forward() { if (!this.canFwd()) return false; stop(); enter(node().fwd); return true; },   // the letter, sent from Mail; also while they are typing
       cmd(line) {   // typed in the terminal: null = not for the game, otherwise what the terminal answers
-        const n = node(), c = line.trim().toLowerCase().replace(/^sudo\s+/, '').replace(/\s+/g, ' ');
-        if (!/^start\b/.test(c)) return null; if (!on || busy || s.done || !n.cmd) return /^start vent/.test(c) ? (s.flags.air === 'vent' ? 'vent: running' : 'vent: not ready') : null;
-        const k = n.cmd[c]; if (!k) return n.half; act(() => enter(k)); return n.bars ? { start: n.start, bars: n.bars, out: n.out } : n.out;
+        const norm = line.trim().toLowerCase().replace(/\s+/g, ' '), bare = x => x.replace(/^sudo /, ''), word = x => bare(x).split(' ')[0], n = node(), next = n.go && STEPS[n.go].cmd, early = busy && n.early && next, src = early ? STEPS[n.go] : n;
+        const mine = src.talk || [n.cmd, next].some(o => o && Object.keys(o).some(k => word(k) === word(norm)));
+        if (s.flags.ping && bare(norm) === 'ping iss' && !(n.cmd && n.cmd[norm])) return { ping: 4 };   // done once, works from then on
+        if (s.flags.route && word(norm) === 'route') return 'bunker -> iss   ok';
+        if (!on || (busy && !early) || s.done || !src.cmd) return /^start vent/.test(bare(norm)) ? (s.flags.air === 'vent' ? 'vent: running' : 'vent: not ready') : on && !s.done && mine ? word(norm) + ': not ready' : null;
+        if (!mine) return null;
+        const hit = src.cmd[norm] ? norm : bare(norm), k = src.cmd[hit]; if (!k) return src.half && fill(src.half);
+        const o = typeof src.out === 'string' || !src.out ? src.out : src.out[hit]; if (early) stop(); if (/\{code\}/.test(o)) s.code = String(1000 + Math.floor(Math.random() * 9000));
+        act(() => enter(k)); return src.ping ? { ping: 4 } : src.bars ? { start: src.start, bars: src.bars, out: o } : fill(o) || ' ';
       },
       say(text) {   // typed by hand; pasting the key itself counts as sending it
         const n = node(), f = n.file;
         if (n.input === 'name') return act(() => { const w = text.trim().split(/\s+/); push({ me: true, text }); const nm = (w[0].replace(/[.,!?;:]+$/, '') || w[0]).slice(0, 20); s.name = nm.charAt(0).toUpperCase() + nm.slice(1); enter(w.length > 1 ? n.many : n.next); });
+        if (n.code) return act(() => { push({ me: true, text }); if (s.code && text.replace(/\D/g, '') === s.code) return enter(n.code); busy = true; type(n.text, () => { busy = false; tell(); hint(); }); });
         if (n.any) return act(() => { push({ me: true, text }); enter(n.any); });
         if (n.words) return act(() => { push({ me: true, text }); const w = Object.keys(n.words).find(x => text.toLowerCase().includes(x)); if (w) return enter(n.words[w]); busy = true; type(n.text, () => { busy = false; tell(); hint(); }); });
         if (!f) return;
@@ -1252,7 +1289,7 @@
       const ft = $('.rl-ans', win.body), key = JSON.stringify([GAME.options(), GAME.files(), GAME.online(), GAME.s.node]);
       if (ft.dataset.key !== key) {
         ft.dataset.key = key;
-        ft.innerHTML = (GAME.files() ? `<input maxlength="400" placeholder="Message ${esc(FAV.who)}…"><button class="btn" data-gsend>Send</button>` : '') + GAME.options().map((o, i) => `<button class="btn rl-opt" data-opt="${i}">${esc(o[0])}</button>`).join('')
+        ft.innerHTML = (GAME.files() && !GAME.nobox() ? `<input maxlength="400" placeholder="${esc(GAME.box() || 'Message ' + FAV.who + '…')}"><button class="btn" data-gsend>Send</button>` : '') + GAME.options().map((o, i) => `<button class="btn rl-opt" data-opt="${i}">${esc(o[0])}</button>`).join('')
           + (!GAME.online() ? `<input disabled placeholder="${esc(FAV.who)} is offline. Messages can't be delivered."><button class="btn" disabled>Send</button>` : '');
       }
     };
@@ -1398,7 +1435,7 @@
   const unreadCount = () => mails().filter(x => x.unread).length;
   Apps.mail = () => {
     const win = createWindow({ title: 'Mail', icon: 'mail', w: 900, h: 560 });
-    let box = 'inbox', cur = null;
+    let box = 'inbox', cur = null, fwd = '';   // fwd: '' | 'write' | 'sent'
     const fmt = t => t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) + ' ' + t.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const render = () => {
       const all = mails(), list = all.filter(x => x.box === box), c = list.find(x => x.id === cur) || null;
@@ -1408,16 +1445,22 @@
         <ul>${list.map(x => `<li data-id="${esc(x.id)}" class="${x.unread ? 'unread' : ''} ${x.id === cur ? 'on' : ''}"><b>${esc(box === 'sent' ? 'To: ' + x.to : x.from)}</b><time>${fmt(x.when)}</time><span>${esc(x.subj)}</span><small>${esc(x.body.split('\n').find(l => l.trim()) || '')}</small></li>`).join('') || '<li class="empty">Nothing here.</li>'}</ul>
         <article>${c ? `<h3>${esc(c.subj)}</h3><p class="ml-hd"><b>${esc(c.from)}</b> &lt;${esc(c.addr)}&gt; → ${esc(c.to)}<time>${fmt(c.when)}</time></p>
           <pre>${c.link ? esc(c.body).replace(esc('itechie.eu' + c.link), m => `<a href="${esc(c.link)}" data-web="${esc(c.link)}">${m}</a>`) : esc(c.body)}</pre>${c.att ? `<button class="ml-att" data-att="${esc(c.att)}">${I.doc}<span>${esc(baseName(c.att))}</span><small>attachment · opens in Viewer</small></button>` : ''}
-          <div class="ml-act"><button class="btn" disabled>Reply</button><button class="btn" disabled>Forward</button><span>guest session: sending is disabled</span></div>`
+          ${fwd === 'write' ? `<div class="ml-fwd"><span>To</span><input value="${esc(c.fwd)}" readonly><button class="btn" data-fsend>Send</button></div>` : fwd === 'sent' ? `<div class="ml-act"><span>Sent to ${esc(c.fwd)}</span></div>`
+          : c.fwd && GAME && GAME.canFwd() ? '<div class="ml-act"><button class="btn" disabled>Reply</button><button class="btn" data-fwd>Forward</button></div>'
+          : '<div class="ml-act"><button class="btn" disabled>Reply</button><button class="btn" disabled>Forward</button><span>guest session: sending is disabled</span></div>'}`
           : '<p class="ml-empty">Select a message.</p>'}</article></div>`;
     };
     win.body.addEventListener('click', e => {
       const b = e.target.closest('[data-box]'), li = e.target.closest('li[data-id]'), at = e.target.closest('[data-att]'), wl = e.target.closest('[data-web]');
       if (wl) { e.preventDefault(); Apps.browser(wl.dataset.web); }   // link in a mail (Josh's letter) opens in the Web app
-      else if (b) { box = b.dataset.box; cur = null; render(); }
-      else if (li) { cur = li.dataset.id; const r = store.get(MAIL_READ, {}); r[cur] = 1; store.set(MAIL_READ, r); render(); renderDock(); }
+      else if (e.target.closest('[data-fwd]')) { fwd = 'write'; render(); const g = $('.ml-fwd', win.body); if (g) g.scrollIntoView({ block: 'nearest' }); }
+      else if (e.target.closest('[data-fsend]')) { const c = mails().find(x => x.id === cur); fwd = c && GAME.forward() ? 'sent' : ''; render(); }
+      else if (b) { box = b.dataset.box; cur = null; fwd = ''; render(); }
+      else if (li) { cur = li.dataset.id; fwd = ''; const r = store.get(MAIL_READ, {}); r[cur] = 1; store.set(MAIL_READ, r); render(); renderDock(); }
       else if (at) { getNode(at.dataset.att) ? openPath(at.dataset.att) : toast('Mail', 'Attachment not found.'); }
     });
+    let can = GAME && GAME.canFwd(); const onStory = () => { const c = GAME && GAME.canFwd(); if (c === can) return; can = c; if (cur && fwd !== 'sent') { fwd = ''; render(); } };   // Forward wakes up when they ask for the letter
+    addEventListener('itos-story', onStory); win.cleanups.push(() => removeEventListener('itos-story', onStory));
     render();
     return win;
   };
@@ -1661,7 +1704,7 @@
       place('Miles', HOME + '/Miles', 'doc') + place('My notes', GUEST, 'note') + place('Trash', HOME + '/Trash', 'trash')],
     ['System', 'gear', item('settings') + `<button class="sm-item" data-a="about">${I.text}About this machine</button><button class="sm-item" data-a="top">${I.term}Node monitor</button>`],
   ];
-  sm.innerHTML = `<div class="sm-head"><b>ITECHIE//OS</b><small>guest@itechie · Zadar node</small></div><div class="sm-list">
+  sm.innerHTML = `<div class="sm-head"><b>ITECHIE//OS</b><small>guest@itechie.end${STORY ? '<br>last login: user_0412 · 26 Dec 2025' : ''}</small></div><div class="sm-list">
     <div class="sm-pin">${['files', 'terminal', 'browser'].map(item).join('')}<button class="sm-item" data-a="mail">${I.mail}Mail</button></div>
     <div class="sm-sep"></div>
     ${GROUPS.map(([t, ic, inner], i) => `<div class="sm-grp" data-g="${i}"><button class="sm-item sm-gh" data-grp="${i}">${I[ic]}${t}<span class="sm-car">›</span></button><div class="sm-sub">${inner}</div></div>`).join('')}
