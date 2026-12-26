@@ -55,7 +55,7 @@
   const merge = (a, b) => { if (!b || b.type !== 'dir') return a; for (const [k, v] of Object.entries(b.children)) { if (v.type === 'dir' && a.children[k] && a.children[k].type === 'dir') merge(a.children[k], v); else a.children[k] = v; } return a; };
   let FS = merge(clone(window.DEFAULT_FS), clone(LIVE.fs));
   const STORY = !window.__OP && window.STORY;   // the game (js/story.js); not on the operator's own machine
-  if (STORY) STORY.chapters.forEach(c => merge(FS, clone(c.fs)));
+  if (STORY) STORY.chapters.forEach(c => merge(FS, JSON.parse(JSON.stringify(c.fs).replace(/\{word\}/g, String(META.wod || 'maraschino').replace(/["\\\s]/g, '')))));
   const GUEST = '/home/guest';   // the only writable place; kept in this browser (localStorage), never sent anywhere
   const GUEST_DEFAULT = { type: 'dir', children: { 'read_me_first.txt': { type: 'file', content: 'This folder is yours.\n\nEverything else on this machine belongs to the Operator and is read-only.\nNotes you save here stay in this browser only: nothing is uploaded.\nRight-click the desktop -> "New note" to write something.\nSettings -> "Clear my notes" wipes them.\n' } } };
   FS.children.home.children.guest = store.get('itos.guest', null) || clone(GUEST_DEFAULT);
@@ -143,6 +143,7 @@
 
   /* ================= SETTINGS ================= */
   const S = Object.assign({ accent: '#fcee0a', scan: true, flicker: false, boot: true, wall: 'grid' }, store.get('itos.settings', {}));
+  if (/[?&]step=/.test(location.search)) S.boot = false;   // no boot screen while testing the game
   function applySettings() {
     document.documentElement.style.setProperty('--accent', S.accent);
     document.body.classList.toggle('no-scan', !S.scan);
@@ -753,6 +754,7 @@
         } catch (e) { cap = null; err(e.message); }
         return setPs();
       }
+      { const g = GAME && GAME.cmd(line); if (g) { print(esc(g)); return setPs(); } }   // the game listens to one command
       const args = parse(line);
       const cmd = args.shift();
       if (!C[cmd]) return err(`nsh: command not found: ${cmd}  (type 'help')`);
@@ -1103,18 +1105,27 @@
   const GAME = STORY && (() => {
     const STEPS = Object.assign({}, ...STORY.chapters.map(c => c.steps)), CH = STORY.chapters[0];
     let old = store.get('itos.game', {}); if (old.v !== STORY.version || !STEPS[old.node] || /[?&]new\b/.test(location.search)) old = {};
-    const s = Object.assign({ v: STORY.version, log: [], node: STORY.start, i: 0, h: 0, trust: 0, flags: {}, done: false, closed: false, seen: Date.now() }, old);
+    const s = Object.assign({ v: STORY.version, log: [], node: STORY.start, i: 0, h: 0, trust: 0, flags: {}, name: '', end: 0, done: false, closed: false, seen: Date.now() }, old);
+    const jump = (location.search.match(/[?&]step=(\w+)/) || [])[1];   // testing: /OS/?step=wall starts right there
+    if (jump && STEPS[jump]) { const k = Object.keys(STEPS); Object.assign(s, { log: [], node: jump, i: 0, h: 0, trust: 0, flags: {}, name: 'Operator', done: false, closed: false, end: STEPS[jump].clock !== 0 && k.indexOf(jump) > k.indexOf('air') ? Date.now() + 24e5 : 0 }); }
     let on = false, typing = false, busy = false, view = null, T = [];
     const later = (fn, ms) => { const t = setTimeout(() => { T = T.filter(x => x !== t); fn(); }, ms); T.push(t); };
     const save = () => { s.seen = Date.now(); store.set('itos.game', s); };
     const node = () => STEPS[s.node];
     const tell = x => { if (view) view(x); };
-    const push = m => { m.t = Date.now(); s.log.push(m); save(); tell(m); if (!m.me && !(view && view.near())) toast(STORY.who, m.text, true); };
+    const push = m => { m.t = Date.now(); s.log.push(m); save(); tell(m); if (!m.me && !(view && view.near())) toast(STORY.who, m.text.replace(/\*\*/g, ''), true); };
     const fx = f => { if (f === 'dim') { const d = $('#desktop'); d.classList.add('st-dim'); setTimeout(() => d.classList.remove('st-dim'), 1500); } };
-    const enter = k => { s.node = k; s.i = s.h = 0; Object.assign(s.flags, STEPS[k].set); save(); run(); };
+    const hhmm = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    const fill = t => String(t).replace(/\{(name|now|end)\}/g, (m, k) => k === 'name' ? s.name : hhmm(k === 'now' ? Date.now() : s.end));
+    const daylight = () => {   // is the Sun up over Zadar right now
+      const n = Date.now() / 864e5 + 2440587.5 - 2451545, D = Math.PI / 180, g = (357.528 + 0.9856003 * n) * D, l = (280.46 + 0.9856474 * n + 1.915 * Math.sin(g)) * D, d = Math.asin(0.39782 * Math.sin(l)), ra = Math.atan2(0.91747 * Math.sin(l), Math.cos(l)), h = (280.46061837 + 360.98564736629 * n + 15.23) * D - ra, la = 44.12 * D;
+      return Math.sin(la) * Math.sin(d) + Math.cos(la) * Math.cos(d) * Math.cos(h) > -0.0145;
+    };
+    const enter = k => { if (STEPS[k].sky) k = STEPS[k].sky[daylight() ? 0 : 1]; const n = STEPS[k]; s.node = k; s.i = s.h = 0; Object.assign(s.flags, n.set); if (n.name) s.name = n.name; if (n.clock === 0) s.end = 0; else if (n.clock && !s.end) s.end = Date.now() + n.clock * 6e4; save(); run(); };
+    let clock = 0; const tick = () => { if (!on || !s.end || s.done) return; if (Date.now() >= s.end) { stop(); s.end = 0; enter(STORY.late); } else tell(); };
     const type = (m, done) => {   // think, type, send
       const o = typeof m === 'string' ? { t: m } : m;
-      later(() => { typing = true; tell(); later(() => { typing = false; push({ text: o.t }); if (o.fx) fx(o.fx); done(); }, Math.min(3600, 700 + o.t.length * 42)); }, o.wait || 700);
+      later(() => { typing = true; tell(); later(() => { typing = false; push({ text: fill(o.t) }); if (o.fx) fx(o.fx); done(); }, Math.min(3600, 700 + fill(o.t).length * 42)); }, o.wait || 700);
     };
     function run() {
       const n = node(); if (!on) return; busy = true; tell();
@@ -1132,16 +1143,19 @@
     return {
       s, auto: () => !s.done && !s.closed, fresh: () => !s.log.length,
       typing: () => typing, online: () => !s.done, free: () => !busy && !s.done,
-      options: () => busy || s.done ? [] : (node().ask || []), files: () => !busy && !s.done && !!node().file,
+      options: () => busy || s.done ? [] : (node().ask || []), files: () => !busy && !s.done && !!(node().file || node().input || node().words || node().any),
+      left: () => { if (!s.end || s.done) return ''; const m = Math.max(0, Math.ceil((s.end - Date.now()) / 1e3)); return `air ${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; },
       open(v) {
         const gone = Date.now() - s.seen; view = v; on = true; s.closed = false; save();
         if (!s.log.length) { CH.before.forEach((m, i) => s.log.push({ text: m, t: Date.now() - (4 - i) * 6e4 })); save(); }
+        clearInterval(clock); clock = setInterval(tick, 1000);
         if (s.done) return tell();
+        if (s.end && Date.now() >= s.end) { s.end = 0; return enter(STORY.late); }
         if (gone > 36e5 && s.i >= node().say.length) { s.h = 0; busy = true; tell(); return type(STORY.away.replace('{time}', span(gone)), run); }
         run();
       },
-      close() { stop(); on = false; view = null; if (!QUIT) { s.closed = true; save(); } },
-      answer(i) { const o = this.options()[i]; if (o) act(() => { s.trust += o[2] || 0; push({ me: true, text: o[0] }); enter(o[1]); }); },
+      close() { stop(); clearInterval(clock); on = false; view = null; if (!QUIT) { s.closed = true; save(); } },
+      answer(i) { const o = this.options()[i]; if (o) act(() => { s.trust += o[2] || 0; push({ me: true, text: fill(o[0]) }); enter(o[1]); }); },
       file(path) {
         act(() => {
           const f = node().file; push({ me: true, file: baseName(path) });
@@ -1149,9 +1163,18 @@
           enter(f[path] || f['*']);
         });
       },
+      cmd(line) {   // typed in the terminal: null = not for the game, otherwise what the terminal answers
+        const n = node(), c = line.trim().toLowerCase().replace(/^sudo\s+/, '').replace(/\s+/g, ' ');
+        if (!/^reboot\b/.test(c)) return null; if (!on || busy || s.done || !n.cmd) return /^reboot vent/.test(c) ? 'vent: running' : null;
+        const k = n.cmd[c]; if (!k) return n.half; setTimeout(() => act(() => enter(k)), 900); return n.out;
+      },
       say(text) {   // typed by hand; pasting the key itself counts as sending it
-        const f = node().file; if (!f) return;
-        const flat = x => String(x).replace(/\s+/g, '').toLowerCase(), hit = Object.keys(f).find(p => p !== '*' && getNode(p) && flat(text).includes(flat(getNode(p).content.split('\n').slice(-1)[0])));
+        const n = node(), f = n.file;
+        if (n.input === 'name') return act(() => { const w = text.trim().split(/\s+/); push({ me: true, text }); const nm = (w[0].replace(/[.,!?;:]+$/, '') || w[0]).slice(0, 20); s.name = nm.charAt(0).toUpperCase() + nm.slice(1); enter(w.length > 1 ? n.many : n.next); });
+        if (n.any) return act(() => { push({ me: true, text }); enter(n.any); });
+        if (n.words) return act(() => { push({ me: true, text }); const w = Object.keys(n.words).find(x => text.toLowerCase().includes(x)); if (w) return enter(n.words[w]); busy = true; type(n.text, () => { busy = false; tell(); hint(); }); });
+        if (!f) return;
+        const flat = x => String(x).toLowerCase().replace(/đ/g, 'd').normalize('NFD').replace(/[\u0300-\u036f\s]/g, ''), hit = Object.keys(f).find(p => p !== '*' && getNode(p) && flat(text).includes(flat(getNode(p).content.split('\n').slice(-1)[0])));
         act(() => { push({ me: true, text }); if (hit) return enter(f[hit]); busy = true; type(node().text, () => { busy = false; tell(); hint(); }); });
       },
     };
@@ -1169,7 +1192,7 @@
       { who: 'HR_Posta', seen: 'today', msgs: [(t => `Paket24 dostavio je paket LE553020909HR u paketomat City Galleria, POLACISCE 4 Zadar. Preuzmi ga prije ${String(t.getDate()).padStart(2, '0')}.${String(t.getMonth() + 1).padStart(2, '0')}.${t.getFullYear()} s kodom 544731 uz naplatu 0.00eur`)(new Date(Date.now() + 864e5))],
         busy: "HR_Posta doesn't accept replies." },
     ];
-    const FAV = GAME && { who: STORY.who, game: true, msgs: [], get live() { return GAME.online(); }, get seen() { return GAME.online() ? (GAME.typing() ? 'typing…' : 'online') : 'just now'; } };
+    const FAV = GAME && { who: STORY.who, game: true, msgs: [], get live() { return GAME.online(); }, get seen() { return GAME.online() ? [GAME.typing() ? 'typing…' : 'online', GAME.left()].filter(Boolean).join(' · ') : 'just now'; } };
     const list = [...(FAV ? [FAV] : []), ...(KINO.sms ? [KINO.sms] : []), ...INVITES, ...(LIVE.chat || [])], win = createWindow({ title: 'Relay', icon: 'chat', w: 760, h: 540 });
     const onSms = () => { if (!list.includes(KINO.sms)) { const at = FAV ? 1 : 0; list.splice(at, 0, KINO.sms); if (cur >= at) cur++; } render(); };
     addEventListener('itos-sms', onSms); win.cleanups.push(() => removeEventListener('itos-sms', onSms));
@@ -1187,7 +1210,7 @@
       setTimeout(() => { extra.push({ text: "Can't talk, " + MILES_BUSY[Math.floor(Math.random() * MILES_BUSY.length)], t: Date.now() }); miles = 'offline'; render(); }, 1200 + Math.random() * 1200);
     };
     // the game's chat: messages are added one by one, so nothing jumps while they type
-    const STAR = '<em class="rl-star">★</em>', gmsg = (m, i, fresh) => `<div class="rl-msg${m.me ? ' me' : ''}${m.file ? ' rl-file' : ''}${fresh ? ' rl-new' : ''}"><p>${m.file ? I.text : ''}${esc(m.file || m.text)}</p><time>${hm(m.t)}</time></div>`;
+    const STAR = '<em class="rl-star">★</em>', gmsg = (m, i, fresh) => `<div class="rl-msg${m.me ? ' me' : ''}${m.file ? ' rl-file' : ''}${fresh ? ' rl-new' : ''}"><p>${m.file ? I.text : ''}${m.me ? esc(m.file || m.text) : esc(m.text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</p><time>${hm(m.t)}</time></div>`;
     let shown = -1;
     const renderGame = () => {
       const box = $('.relay', win.body), here = box && box.dataset.game, L = GAME.s.log;
@@ -1199,9 +1222,9 @@
       }
       const lg = $('.rl-log', win.body), dots = $('.rl-type', win.body);
       for (; shown < L.length; shown++) dots.insertAdjacentHTML('beforebegin', gmsg(L[shown], shown, true));
-      dots.hidden = !GAME.typing(); lg.scrollTop = lg.scrollHeight;
-      const line = FAV.live ? FAV.seen : 'offline · ' + FAV.seen; $('.rl-st', win.body).textContent = line; $('nav button small', win.body).textContent = line; $('nav button i', win.body).className = FAV.live ? 'on' : '';
-      const ft = $('.rl-ans', win.body), key = JSON.stringify([GAME.options(), GAME.files(), GAME.online()]);
+      if (shown !== +lg.dataset.n || dots.hidden === GAME.typing()) { lg.dataset.n = shown; dots.hidden = !GAME.typing(); lg.scrollTop = lg.scrollHeight; }   // the clock ticks every second, don't pull the list down each time
+      const line = FAV.live ? FAV.seen : 'offline · ' + FAV.seen; $('.rl-st', win.body).textContent = line; $('nav button small', win.body).textContent = line; $('.relay', win.body).classList.toggle('low', !!GAME.s.end && GAME.s.end - Date.now() < 3e5); $('nav button i', win.body).className = FAV.live ? 'on' : '';
+      const ft = $('.rl-ans', win.body), key = JSON.stringify([GAME.options(), GAME.files(), GAME.online(), GAME.s.node]);
       if (ft.dataset.key !== key) {
         ft.dataset.key = key;
         ft.innerHTML = (GAME.files() ? `<input maxlength="400" placeholder="Message ${esc(FAV.who)}…"><button class="btn" data-gsend>Send</button>` : '') + GAME.options().map((o, i) => `<button class="btn rl-opt" data-opt="${i}">${esc(o[0])}</button>`).join('')
@@ -1248,13 +1271,14 @@
   const small = () => innerWidth <= 700;
   const fileIcon = ([name, n], style = '') => `<button class="icon" data-file="${esc(name)}"${style}>${glyph(name, n)}<span>${esc(name)}</span></button>`;
   function spot(name, taken, x0, x1) {      // messy but stable: a seeded spot per file name, nudged away from neighbours
-    let h = hash(name), best = null;
-    for (let i = 0; i < 24; i++) {
+    let h = hash(name), best = null, far = null, room = -1;
+    for (let i = 0; i < 300; i++) {
       const x = x0 + (h % 1000) / 1000 * (x1 - x0), y = 4 + ((h >>> 10) % 700) / 10;   // between the app column and the weather widget
       if (!taken.some(([a, b]) => Math.abs(a - x) < 8 && Math.abs(b - y) < 13)) { best = [x, y]; break; }
+      const d = Math.min(...taken.map(([a, b]) => Math.max(Math.abs(a - x) / 8, Math.abs(b - y) / 13))); if (d > room) { room = d; far = [x, y]; }   // full desktop: the emptiest place
       h = hash(h + name);
     }
-    return best || [x0 + (hash(name) % 1000) / 1000 * (x1 - x0), 4 + (hash(name + '!') % 700) / 10];
+    return best || far;
   }
   function renderIcons() {
     const desk = getNode(HOME + '/Desktop'), files = desk && desk.type === 'dir' ? listDir(desk).filter(([, c]) => !c.app) : [];   // launchers = the app column
@@ -1262,8 +1286,8 @@
     if (small()) { $('#icons').innerHTML = apps + files.map(f => fileIcon(f)).join(''); $('#mess').innerHTML = ''; return; }
     $('#icons').innerHTML = apps;
     const W = innerWidth || 1, x0 = Math.min(60, ($('#icons').getBoundingClientRect().right + 14) / W * 100), x1 = Math.max(x0 + 10, 100 - (260 + 100) / W * 100);
-    const pos = store.get('itos.pos', {}), taken = [];
-    $('#mess').innerHTML = files.map(f => { let p = pos[f[0]]; if (!p || p[0] < x0) p = spot(f[0], taken, x0, x1); taken.push(p); return fileIcon(f, ` style="left:${p[0]}%;top:${p[1]}%"`); }).join('');
+    const pos = store.get('itos.pos', {}), taken = files.map(f => pos[f[0]]).filter(p => p && p[0] >= x0);   // moved by hand: those places are gone
+    $('#mess').innerHTML = files.map(f => { let p = pos[f[0]]; if (!p || p[0] < x0) { p = spot(f[0], taken, x0, x1); taken.push(p); } return fileIcon(f, ` style="left:${p[0]}%;top:${p[1]}%"`); }).join('');
     const m = META, wx = $('#wx');
     wx.innerHTML = `<b>${esc((m.temp || '?').split(' ')[0])}</b><span>${esc((m.temp || '').split(' ').slice(1).join(' ') || 'Zadar')}</span>
       <small>${esc(m.day || '')}</small><small>${m.wind ? 'wind ' + esc(m.wind) : ''}</small><small>${m.air ? 'air ' + esc(m.air) : ''}</small><em>ZADAR · ${esc(m.updated ? m.updated.split(', ').pop() : '')}</em>`;
@@ -1689,7 +1713,7 @@
       BOOTED = Date.now(); tickClock(); renderIcons();
       setTimeout(() => { try { Apps.writer().minimize(); Apps.files(HOME + '/Downloads').minimize(); } catch (e) { } }, 120);   // the owner's last session, still open
       if (GAME && !small() && GAME.auto()) setTimeout(() => {   // somebody was here a minute ago
-        // places from Mate's screenshot (part of the screen): Relay 15.7% / 13.8%, Terminal 57.6% / 41.8% and as big as fits there
+        // places (part of the screen): Relay 15.7% / 13.8%, Terminal 57.6% / 41.8% and as big as fits there
         const a = $('#windows').getBoundingClientRect(), W = innerWidth, H = innerHeight;
         const put = (w, l, t) => { w.el.style.left = Math.max(8, Math.min(a.width - w.el.offsetWidth - 8, W * l - a.left)) + 'px'; w.el.style.top = Math.max(8, Math.min(a.height - w.el.offsetHeight - 8, H * t - a.top)) + 'px'; };
         const t = GAME.fresh() && Apps.terminal(STORY.chapters[0]); if (t) { t.el.style.width = Math.max(420, Math.min(860, W * 0.424 - 24)) + 'px'; t.el.style.height = Math.max(260, Math.min(620, a.bottom - H * 0.418 - 16)) + 'px'; put(t, 0.576, 0.418); }

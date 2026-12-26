@@ -800,3 +800,5 @@ body.saver #desktop::before { content: ""; position: absolute; inset: 0; backgro
 
 /* buttons, icons and bars are not text on a web page: they can't be selected */
 #taskbar, #ctx, .icon, .explorer .bar, .ex-side, .ex-status, .notepad .bar, .relay nav, .relay header, .relay footer .btn, .rl-msg time, .btn { -webkit-user-select: none; user-select: none; }
+.relay.low .rl-st { color: #ff3b5c; }   /* less than five minutes of air */
+.rl-msg strong { font-weight: 700; color: inherit; }   /* what the visitor has to type */
