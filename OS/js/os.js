@@ -118,6 +118,7 @@
     if (e === 'url') return 'link';
     if (e === 'game') return 'game';
     if (['pdf', 'iso', 'zip', 'mkv', 'part', 'heic', 'mp3', 'docx'].includes(e) || name.startsWith('~$')) return 'bin';
+    if (e === 'docy') return 'doc';
     if (e === 'post') return 'post';
     if (e === 'exe') return 'exe';
     return 'text';
@@ -270,6 +271,7 @@
     if (k === 'lock') return toast('Permission denied', `cannot open “${baseName(path)}”: -rwx------ operator operator`);
     if (k === 'bin') return toast('Open', `No application is installed to open “${baseName(path)}”.`);
     if (k === 'game') { try { return Apps.browser(JSON.parse(n.content).url); } catch (e) { return toast('Games', 'broken shortcut'); } }
+    if (k === 'doc') return Apps.doc(path);
     if (k === 'post') return Apps.pulse();
     if (k === 'exe') return Apps.exe(path);
     return Apps.notepad(path);
@@ -737,6 +739,17 @@
       },
     };
 
+    function bars(g) {   // a program starting: one loading bar after the other, then the result
+      const el = document.createElement('span'), W = 10, N = g.bars.length * W; let k = 0;
+      const draw = () => { el.textContent = [g.start, ...g.bars.slice(0, Math.floor(k / W) + 1).map((b, i) => { const n = Math.min(W, k - i * W); return `${b}  [${'#'.repeat(n)}${'-'.repeat(W - n)}]${n === W ? ' ok' : ''}`; })].join('\n') + '\n'; win.body.scrollTop = win.body.scrollHeight; };
+      out.append(el); ps.style.visibility = inp.style.visibility = 'hidden'; inp.disabled = true; draw();
+      const t = setInterval(() => {
+        k++; draw(); if (k < N) return;
+        clearInterval(t); print(esc(g.out)); ps.style.visibility = inp.style.visibility = ''; inp.disabled = false; setPs(); inp.focus();
+      }, 240);
+      win.cleanups.push(() => clearInterval(t));
+    }
+
     function run(raw) {
       print(`<span class="ps">${esc(prompt())}</span> ${esc(raw)}`);
       const line = raw.trim();
@@ -754,7 +767,7 @@
         } catch (e) { cap = null; err(e.message); }
         return setPs();
       }
-      { const g = GAME && GAME.cmd(line); if (g) { print(esc(g)); return setPs(); } }   // the game listens to one command
+      { const g = GAME && GAME.cmd(line); if (g) { if (g.bars) return bars(g); print(esc(g)); return setPs(); } }   // the game listens to one command
       const args = parse(line);
       const cmd = args.shift();
       if (!C[cmd]) return err(`nsh: command not found: ${cmd}  (type 'help')`);
@@ -985,6 +998,15 @@
     return win;
   };
 
+  // a .docy file from the disk, in the same Writer
+  Apps.doc = path => {
+    const t = getNode(path).content, win = createWindow({ title: baseName(path) + ' — Writer', icon: 'doc', w: 620, h: 520 });
+    win.body.innerHTML = `<div class="writer"><div class="wr-menu"><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Tools</span></div>
+      <div class="wr-desk"><article class="wr-page"><pre>${esc(t)}</pre></article></div>
+      <div class="wr-status"><span>Page 1 of 1</span><span>READ-ONLY</span></div></div>`;
+    return win;
+  };
+
   /* ---------- Stars Say: real planet positions, made-up meanings ---------- */
   // Stars Say: real planet signs (Night Sky module), made-up horoscope: "Your <planet thing> <sign joke>."
   const MEAN = { Sun: 'Your ego', Moon: 'Your mood', Mercury: 'Your inbox', Venus: 'Your love life', Mars: 'Your temper', Jupiter: 'Your luck', Saturn: 'Your boss', Uranus: 'Your router', Neptune: 'Your Wi-Fi' };
@@ -1105,9 +1127,10 @@
   const GAME = STORY && (() => {
     const STEPS = Object.assign({}, ...STORY.chapters.map(c => c.steps)), CH = STORY.chapters[0];
     let old = store.get('itos.game', {}); if (old.v !== STORY.version || !STEPS[old.node] || /[?&]new\b/.test(location.search)) old = {};
-    const s = Object.assign({ v: STORY.version, log: [], node: STORY.start, i: 0, h: 0, trust: 0, flags: {}, name: '', end: 0, done: false, closed: false, seen: Date.now() }, old);
-    const jump = (location.search.match(/[?&]step=(\w+)/) || [])[1];   // testing: /OS/?step=wall starts right there
-    if (jump && STEPS[jump]) { const k = Object.keys(STEPS); Object.assign(s, { log: [], node: jump, i: 0, h: 0, trust: 0, flags: {}, name: 'Operator', done: false, closed: false, end: STEPS[jump].clock !== 0 && k.indexOf(jump) > k.indexOf('air') ? Date.now() + 24e5 : 0 }); }
+    const s = Object.assign({ v: STORY.version, log: [], node: STORY.start, i: 0, h: 0, trust: 0, flags: {}, name: '', end: 0, wake: 0, done: false, closed: false, seen: Date.now() }, old), ORDER = Object.keys(STEPS);
+    if (s.done && !s.wake && STEPS[s.node].sleep) s.wake = s.seen + STEPS[s.node].sleep[0] * 6e4;
+    const jump = (location.search.match(/[?&]step=(\w+)/) || [])[1];   // testing: /OS/?step=door starts right there
+    if (jump && STEPS[jump]) { const k = Object.keys(STEPS); Object.assign(s, { log: [], node: jump, i: 0, h: 0, trust: 0, flags: {}, name: 'Operator', wake: 0, done: false, closed: false, end: STEPS[jump].clock !== 0 && k.indexOf(jump) > k.indexOf('air') && k.indexOf(jump) < k.indexOf('rest') ? Date.now() + 24e5 : 0 }); }
     let on = false, typing = false, busy = false, view = null, T = [];
     const later = (fn, ms) => { const t = setTimeout(() => { T = T.filter(x => x !== t); fn(); }, ms); T.push(t); };
     const save = () => { s.seen = Date.now(); store.set('itos.game', s); };
@@ -1122,7 +1145,8 @@
       return Math.sin(la) * Math.sin(d) + Math.cos(la) * Math.cos(d) * Math.cos(h) > -0.0145;
     };
     const enter = k => { if (STEPS[k].sky) k = STEPS[k].sky[daylight() ? 0 : 1]; const n = STEPS[k]; s.node = k; s.i = s.h = 0; Object.assign(s.flags, n.set); if (n.name) s.name = n.name; if (n.clock === 0) s.end = 0; else if (n.clock && !s.end) s.end = Date.now() + n.clock * 6e4; save(); run(); };
-    let clock = 0; const tick = () => { if (!on || !s.end || s.done) return; if (Date.now() >= s.end) { stop(); s.end = 0; enter(STORY.late); } else tell(); };
+    const woke = () => { if (!s.done || !s.wake || Date.now() < s.wake) return false; const k = node().sleep[1]; s.wake = 0; s.done = false; enter(k); return true; };   // the sleep between two chapters is over
+    let clock = 0; const tick = () => { if (on && woke()) return; if (!on || !s.end || s.done) return; if (Date.now() >= s.end) { stop(); s.end = 0; enter(STORY.late); } else tell(); };
     const type = (m, done) => {   // think, type, send
       const o = typeof m === 'string' ? { t: m } : m;
       later(() => { typing = true; tell(); later(() => { typing = false; push({ text: fill(o.t) }); if (o.fx) fx(o.fx); done(); }, Math.min(3600, 700 + fill(o.t).length * 42)); }, o.wait || 700);
@@ -1131,7 +1155,7 @@
       const n = node(); if (!on) return; busy = true; tell();
       if (s.i < n.say.length) return type(n.say[s.i], () => { s.i++; save(); run(); });
       if (n.go) return enter(n.go);
-      busy = false; if (n.end) s.done = true; save(); tell(); if (!s.done) hint();
+      busy = false; if (n.end) s.done = true; if (n.sleep) { s.done = true; s.wake = Date.now() + n.sleep[0] * 6e4; } save(); tell(); if (!s.done) hint();
     }
     function hint() {   // nothing happens: ask again, clearer every time
       const w = node().wait || [], a = w[s.h], b = s.h ? w[s.h - 1][0] : 0;
@@ -1141,7 +1165,7 @@
     const act = fn => { if (!on || busy || s.done) return; stop(); fn(); };
     const span = ms => { const h = Math.round(ms / 36e5); return h < 48 ? h + (h === 1 ? ' hour' : ' hours') : Math.round(h / 24) + ' days'; };
     return {
-      s, auto: () => !s.done && !s.closed, fresh: () => !s.log.length,
+      s, auto: () => (!s.done || (s.wake && Date.now() >= s.wake)) && !s.closed, mail: () => STORY.chapters.flatMap(c => c.mail || []).filter(m => ORDER.indexOf(s.node) >= ORDER.indexOf(m.step)).map(m => ({ ...m, when: new Date(m.when) })), fresh: () => !s.log.length,
       typing: () => typing, online: () => !s.done, free: () => !busy && !s.done,
       options: () => busy || s.done ? [] : (node().ask || []), files: () => !busy && !s.done && !!(node().file || node().input || node().words || node().any),
       left: () => { if (!s.end || s.done) return ''; const m = Math.max(0, Math.ceil((s.end - Date.now()) / 1e3)); return `air ${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; },
@@ -1149,12 +1173,13 @@
         const gone = Date.now() - s.seen; view = v; on = true; s.closed = false; save();
         if (!s.log.length) { CH.before.forEach((m, i) => s.log.push({ text: m, t: Date.now() - (4 - i) * 6e4 })); save(); }
         clearInterval(clock); clock = setInterval(tick, 1000);
+        if (woke()) return;
         if (s.done) return tell();
         if (s.end && Date.now() >= s.end) { s.end = 0; return enter(STORY.late); }
         if (gone > 36e5 && s.i >= node().say.length) { s.h = 0; busy = true; tell(); return type(STORY.away.replace('{time}', span(gone)), run); }
         run();
       },
-      close() { stop(); clearInterval(clock); on = false; view = null; if (!QUIT) { s.closed = true; save(); } },
+      close() { stop(); clearInterval(clock); on = false; view = null; if (!QUIT && !s.done) { s.closed = true; save(); } },
       answer(i) { const o = this.options()[i]; if (o) act(() => { s.trust += o[2] || 0; push({ me: true, text: fill(o[0]) }); enter(o[1]); }); },
       file(path) {
         act(() => {
@@ -1165,8 +1190,8 @@
       },
       cmd(line) {   // typed in the terminal: null = not for the game, otherwise what the terminal answers
         const n = node(), c = line.trim().toLowerCase().replace(/^sudo\s+/, '').replace(/\s+/g, ' ');
-        if (!/^reboot\b/.test(c)) return null; if (!on || busy || s.done || !n.cmd) return /^reboot vent/.test(c) ? 'vent: running' : null;
-        const k = n.cmd[c]; if (!k) return n.half; setTimeout(() => act(() => enter(k)), 900); return n.out;
+        if (!/^start\b/.test(c)) return null; if (!on || busy || s.done || !n.cmd) return /^start vent/.test(c) ? (s.flags.air === 'vent' ? 'vent: running' : 'vent: not ready') : null;
+        const k = n.cmd[c]; if (!k) return n.half; act(() => enter(k)); return n.bars ? { start: n.start, bars: n.bars, out: n.out } : n.out;
       },
       say(text) {   // typed by hand; pasting the key itself counts as sending it
         const n = node(), f = n.file;
@@ -1286,7 +1311,7 @@
     if (small()) { $('#icons').innerHTML = apps + files.map(f => fileIcon(f)).join(''); $('#mess').innerHTML = ''; return; }
     $('#icons').innerHTML = apps;
     const W = innerWidth || 1, x0 = Math.min(60, ($('#icons').getBoundingClientRect().right + 14) / W * 100), x1 = Math.max(x0 + 10, 100 - (260 + 100) / W * 100);
-    const pos = store.get('itos.pos', {}), taken = files.map(f => pos[f[0]]).filter(p => p && p[0] >= x0);   // moved by hand: those places are gone
+    const pos = { ...(STORY && STORY.chapters[0].icons), ...store.get('itos.pos', {}) }, taken = files.map(f => pos[f[0]]).filter(p => p && p[0] >= x0);   // moved by hand: those places are gone
     $('#mess').innerHTML = files.map(f => { let p = pos[f[0]]; if (!p || p[0] < x0) { p = spot(f[0], taken, x0, x1); taken.push(p); } return fileIcon(f, ` style="left:${p[0]}%;top:${p[1]}%"`); }).join('');
     const m = META, wx = $('#wx');
     wx.innerHTML = `<b>${esc((m.temp || '?').split(' ')[0])}</b><span>${esc((m.temp || '').split(' ').slice(1).join(' ') || 'Zadar')}</span>
@@ -1367,6 +1392,7 @@
     list.push({ id: 'blagoslov', box: 'spam', from: 'Župni ured', addr: 'obavijesti@zupa.local', to: 'ukucani', when: d(20), subj: 'OBAVIJEST: blagoslov kuće na Vašoj adresi',
       body: 'Poštovani ukućani,\n\nobavještavamo Vas da će se na Vašoj adresi održavati blagoslov kuće, u vremenu od 8 do 17 sati.\n\nMolimo da budete doma.\n\nTočno vrijeme dolaska nije moguće najaviti. Može biti u 8:05, može biti u 16:55, a može biti i baš onda kad odete do dućana po kruh. Zato Vas lijepo molimo da do dućana ne idete.\n\nPripremite stol, svijeću, čašu vode i raspelo, ako ga imate. Kava nije obavezna, ali se preporučuje. Kolači su dobrodošli, no nismo ih spomenuli.\n\nZvono neka radi. Interfon molimo ne ignorirati kao inače. Ako imate psa, neka bude u drugoj sobi, ili barem neka bude dobre volje.\n\nUkoliko niste kod kuće, pokušat ćemo ponovno. Ne znamo kada.\n\nHvala na razumijevanju i blagoslovljen dan!\n\nŽupni ured\n\n— ova poruka je automatski generirana, molimo ne odgovarajte na nju' });
     list.push({ id: 'node', box: 'inbox', from: 'node (cron)', addr: 'root@itechie', to: 'Mate', when: d(26), subj: 'build OK', body: `build OK · version ${META.version || '?'} · feeds ${META.feeds || '?'}\nuptime ${META.uptime || '?'}\n\nnothing to do. go outside.` });
+    if (GAME) list.push(...GAME.mail());
     return list.map(x => Object.assign(x, { unread: x.box === 'inbox' && /^(miles|loreta|flight|zd|josh)-/.test(x.id) && !store.get(MAIL_READ, {})[x.id] }));
   }
   const unreadCount = () => mails().filter(x => x.unread).length;

@@ -1,4 +1,4 @@
-/* CHAPTER 1: AIRLOCK. 40 real minutes of air. Key, password, reboot vent: every one of them gives air and ends the chapter; every no leads to the next.
+/* CHAPTER 1: AIRLOCK. 40 real minutes of air. Key, password, start vent: every one of them gives air and ends the chapter; every no leads to the next.
    After three times no, or when the time is over, they find the key on paper. Nobody dies, nobody gets out before the end of the game. */
 window.STORY.chapters.push({
   id: 'airlock', title: 'Airlock',
@@ -9,12 +9,23 @@ window.STORY.chapters.push({
     ['~/scripts/keys', 'ssh-keygen -f airlock', 'Generating public/private key pair.\nYour private key has been saved in airlock.private\nYour public key has been saved in airlock.public'],
   ],
   half: 'cat /et',
+  icons: { Bunker: [62, 14] },   // fixed place on the desktop in %, right of the chat and above the terminal
   before: [],
   fs: { type: 'dir', children: {
     etc: { type: 'dir', children: {
       passwd: { type: 'file', content: 'operator:x:1000:/home/operator:away\nguest:x:1001:/home/guest:you\nuser_0411:x:411:/bunker:door 407\nuser_0412:x:412:/bunker:no air' },
     } },
     home: { type: 'dir', children: { operator: { type: 'dir', children: { Desktop: { type: 'dir', children: {
+      Bunker: { type: 'dir', children: { People: { type: 'dir', children: {
+        'user_0405.docy': { type: 'file', content: 'BUNKER 002\nPERSONNEL FILE\n--------------------------------\nID          user_0405\nGENDER      Female\nAGE         44\nJOB         Medical\nJOINED      Mar 12 2024\nRELEASED    Dec 26 2025\n--------------------------------' },
+        'user_0406.docy': { type: 'file', content: 'BUNKER 002\nPERSONNEL FILE\n--------------------------------\nID          user_0406\nGENDER      Male\nAGE         52\nJOB         Security\nJOINED      Mar 12 2024\nRELEASED    Dec 26 2025\n--------------------------------' },
+        'user_0407.docy': { type: 'file', content: 'BUNKER 002\nPERSONNEL FILE\n--------------------------------\nID          user_0407\nGENDER      Female\nAGE         29\nJOB         Communications\nJOINED      Jun 3 2024\nRELEASED    Dec 26 2025\n--------------------------------' },
+        'user_0408.docy': { type: 'file', content: 'BUNKER 002\nPERSONNEL FILE\n--------------------------------\nID          user_0408\nGENDER      Male\nAGE         61\nJOB         Kitchen\nJOINED      Sep 16 2024\nRELEASED    Dec 26 2025\n--------------------------------' },
+        'user_0409.docy': { type: 'file', content: 'BUNKER 002\nPERSONNEL FILE\n--------------------------------\nID          user_0409\nGENDER      Female\nAGE         35\nJOB         Water supply\nJOINED      Oct 21 2024\nRELEASED    Dec 26 2025\n--------------------------------' },
+        'user_0410.docy': { type: 'file', content: 'BUNKER 002\nPERSONNEL FILE\n--------------------------------\nID          user_0410\nGENDER      Male\nAGE         26\nJOB         Storage\nJOINED      Jan 13 2025\nRELEASED    Dec 26 2025\n--------------------------------' },
+        'user_0411.docy': { type: 'file', content: 'BUNKER 002\nPERSONNEL FILE\n--------------------------------\nID          user_0411\nGENDER      Male\nAGE         47\nJOB         Administration\nJOINED      Jan 13 2025\nRELEASED    Dec 26 2025\n--------------------------------' },
+        'user_0412.docy': { type: 'file', content: 'BUNKER 002\nPERSONNEL FILE\n--------------------------------\nID          user_0412\nGENDER      Male\nAGE         38\nJOB         Engineering\nJOINED      Feb 7 2025\nRELEASED    Dec 26 2025\n--------------------------------' },
+      } } } },
       'not_a_password.txt': { type: 'file', content: 'door 407\n\n{word}123' },
     } }, scripts: { type: 'dir', children: {
       keys: { type: 'dir', children: {
@@ -48,10 +59,10 @@ window.STORY.chapters.push({
     his: { say: ["no. you're on his computer", 'he said if something happens, someone would sit down there'],
       ask: [['Who is he?', 'he'], ['Why should I trust you?', 'trust', -1], ['What happened?', 'air', 1]],
       wait: [[90, '{name}?'], [240, 'say something. anything']] },
-    he: { say: ['the operator. he built all of this', 'he went to check the other door. two days ago'], go: 'air' },
+    he: { say: ['the operator. he built all of this', 'he left with everyone else'], go: 'air' },
     trust: { say: ["you shouldn't", "i wouldn't either"], go: 'air' },
     // --- 40 real minutes start here
-    air: { clock: 40, say: ["i'm locked in. but that's not the problem right now", 'the airlock is jammed and there is no new air coming in', "it's {now}. i have air until {end}"],
+    air: { clock: 40, say: ['i am alone in this place', "i don't know how much time has passed", "i'm locked in. but that's not the problem right now", 'the airlock is jammed and there is no new air coming in', "it's {now}. i have air until {end}"],
       ask: [['Where are you?', 'where'], ['What do you need?', 'need', 1]],
       wait: [[60, '{name}. are you reading this'], [180, "i'm trying to stay calm. help me with that"]] },
     where: { say: ['under you i think', "when it's really windy i can hear it"], go: 'need' },
@@ -81,39 +92,45 @@ window.STORY.chapters.push({
     list: { say: [], words: { 407: 'd407' }, text: 'no. the end of the line with user_0411',
       ask: [["I can't find it.", 'nolist']],
       wait: [[120, 'did it work? click into the black window first, then type **cat /etc/passwd** and press Enter'], [300, 'you should see four lines. i need the end of the one with user_0411']] },
-    d407: { set: { told407: true }, say: ['door 407', 'ok. i go and look for it'], go: 'door' },
-    nolist: { say: ['ok. then i look for a door myself'], go: 'door' },
+    d407: { set: { told407: true }, say: ['door 407', 'ok. i go and look for it'], go: 'walk' },
+    nolist: { say: ['ok. then i look for a door myself'], go: 'walk' },
+    // --- he walks for two minutes, the visitor reads his file
+    walk: { say: ['read something while i walk', 'on that desktop is a folder, Bunker. inside is People', 'open user_0412. that one is me'], go: 'read' },
+    read: { say: [{ t: 'did you read it?', wait: 120000 }],
+      ask: [['Yes.', 'notice', 1], ['Not yet.', 'unread']],
+      wait: [[60, '{name}? did you read it?'], [180, 'Bunker, then People, then user_0412. it is short']] },
+    unread: { say: ["it's short. Bunker, then People, then user_0412", 'tell me when you did'], go: 'reading' },
+    reading: { say: [],
+      ask: [['I read it.', 'notice', 1]],
+      wait: [[90, 'did you find it? the folder is on the desktop'], [240, '{name}?']] },
+    notice: { say: ['did you notice something?'],
+      ask: [['It says you were released.', 'released', 1], ['No.', 'released']],
+      wait: [[60, 'look at the last line']] },
+    released: { say: ['i was released, but still here', "i can't get out"], go: 'door' },
     // --- 2. no key: the password of door 407
     door: { say: [{ t: "i'm at door 407", wait: 15000 }, 'there is a sign on it. AIR TANKS', 'it wants a password', 'he never remembers those. he writes them down', 'will you look on his desktop, {name}?'],
-      ask: [["I'll look.", 'pass', 1], ['No.', 'stairs', -1]],
+      ask: [["I'll look.", 'pass', 1], ['No.', 'vent', -1]],
       wait: [[60, '{name}?'], [180, "it's just a word. please"]] },
     pass: { say: [],
-      ask: [["I can't give you that.", 'stairs', -1]],
+      ask: [["I can't give you that.", 'vent', -1]],
       file: { '/home/operator/Desktop/not_a_password.txt': 'tanks', '/home/operator/Desktop/passwords.txt': 'joke', '*': 'nopass' },
       text: 'no. it says wrong',
       wait: [[120, 'anything that looks like a password?'], [240, 'look at the names of the files. he thinks he is funny'], [420, 'not_a_password.txt. open it and tell me the word'], [660, '{name}?']] },
     joke: { say: ['i know that one', "that's his idea of a joke. there must be another file"], go: 'pass' },
     nopass: { say: ["that doesn't help", 'it must be on the desktop'], go: 'pass' },
     tanks: { clock: 0, set: { air: 'tanks' }, say: ['trying', { t: "it's open", wait: 4000, fx: 'dim' }, { t: 'three tanks. two are empty', wait: 4000 }, { t: 'one is full', wait: 3000 }, 'i can breathe', 'thank you {name}'], go: 'rest' },
-    // --- between: down the stairs, he needs a voice
-    stairs: { say: ['ok', { t: 'there are stairs. they go down', wait: 6000 }, { t: "it's hot. i have to stop every few steps", wait: 15000 }, 'talk to me {name}', 'what do you see from where you are? anything'], go: 'talk' },
-    talk: { say: [], any: 'talked', text: '',
-      ask: [["I don't feel like talking.", 'silent', -1]],
-      wait: [[60, 'a tree. a cup. i don\'t care'], [180, '…']] },
-    talked: { say: [{ t: 'yeah', wait: 5000 }, { t: 'i remember that', wait: 3000 }, 'keep that window open for me'], go: 'vent' },
-    silent: { say: [{ t: 'ok', wait: 4000 }, 'then i talk. twelve steps. thirteen'], go: 'vent' },
     // --- 3. no password: deeper, the ventilation, one command in the terminal
-    vent: { say: [{ t: "i'm at the bottom", wait: 15000 }, { t: 'i found the ventilation', wait: 4000 }, "it's off. there is no switch down here", 'he always did it from that computer', 'open Terminal. it is on the desktop', 'type **reboot vent**', 'press Enter'], go: 'cmd' },
+    vent: { say: ['ok', { t: 'i went deeper', wait: 20000 }, { t: 'i found the ventilation', wait: 4000 }, "it's off. there is no switch down here", 'he always did it from that computer', 'open Terminal. it is on the desktop', 'type **start vent**', 'press Enter'], go: 'cmd' },
     cmd: { say: [],
       ask: [["No. I won't run that.", 'nothing', -2]],
-      cmd: { 'reboot vent': 'spin' }, out: 'vent: stopping ... ok\nvent: starting ... ok\nvent: 1200 rpm', half: 'reboot: what? try: reboot vent',
-      wait: [[120, 'did it work? click into the black window first, then type **reboot vent** and press Enter'], [480, '{name}?']] },
-    spin: { clock: 0, set: { air: 'vent' }, say: ['wait', { t: 'something is moving', wait: 3000, fx: 'dim' }, { t: '{name}. there is air', wait: 4000 }, 'that was you'], go: 'rest' },
+      cmd: { 'start vent': 'spin' }, start: 'vent: starting', bars: ['fan 1', 'fan 2'], out: 'vent: 1200 rpm', half: 'start: what? try: start vent',
+      wait: [[120, 'did it work? click into the black window first, then type **start vent** and press Enter'], [480, '{name}?']] },
+    spin: { clock: 0, set: { air: 'vent' }, say: [{ t: 'wait', wait: 5500 }, { t: 'something is moving', wait: 3000, fx: 'dim' }, { t: '{name}. there is air', wait: 4000 }, 'that was you'], go: 'rest' },
     // --- 4. three times no, or the 40 minutes are over: the key on paper
     nothing: { say: ['ok', { t: 'i won\'t ask again', wait: 3000 }, { t: '...', wait: 40000 }, { t: '{name}, if you read this. it was nice to talk to somebody', wait: 20000 }], go: 'paper' },
     late: { say: ['{name}', { t: "it's {now}", wait: 2500 }, { t: "i can't", wait: 6000 }], go: 'paper' },
     paper: { clock: 0, set: { air: 'paper' }, say: [{ t: 'there is paper all over the floor', wait: 7000 }, 'his notes', { t: 'wait', wait: 5000 }, 'he wrote the key down. on paper', { t: "it's turning", wait: 9000, fx: 'dim' }, { t: 'i have air', wait: 4000 }, { t: 'i found it alone, {name}. remember that', wait: 3000 }], go: 'rest' },
     // --- end of chapter one
-    rest: { say: [{ t: 'i need to lie down for a bit', wait: 5000 }, "don't close this"], end: true },
+    rest: { say: [{ t: 'i need to lie down for a bit', wait: 5000 }, "don't close this"], sleep: [60, 'wake'] },
   },
 });
