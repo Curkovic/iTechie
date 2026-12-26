@@ -466,6 +466,7 @@ body.flicker #desktop { animation: flicker 6s infinite; }
 .wr-page { width: min(620px, 92%); margin: 0 auto; padding: 56px 64px; background: #fdfdfb; box-shadow: 0 4px 24px rgba(0,0,0,.5); font: 16px/1.6 Georgia, 'Times New Roman', serif; color: #222; }
 .wr-page h1 { font: 700 26px/1.2 Georgia, serif; margin: 6px 0 18px; }
 .wr-page pre { margin: 0; font: 15px/1.7 var(--mono); white-space: pre-wrap; }
+.rl-photo { width: min(280px, 78%); } .rl-pic { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; } .rl-pic img { display: block; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 6px; }
 .rl-copy p { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: var(--mono); }
 .rl-cp { padding: 4px; background: none; border: 0; color: var(--accent); cursor: pointer; line-height: 0; }
 .rl-cp svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }

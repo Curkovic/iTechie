@@ -429,8 +429,8 @@
   };
 
   /* ---------- Image viewer ---------- */
-  Apps.image = path => {
-    const n = getNode(path);
+  Apps.image = (path, src0) => {
+    const n = src0 ? { content: src0 } : getNode(path);
     const win = createWindow({ title: baseName(path) + ' — Viewer', icon: 'image', w: 720, h: 480 });
     const src = n.content.trim().startsWith('<svg') ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(n.content) : n.content.trim();
     win.body.innerHTML = `<div class="imgview"><img alt="${esc(baseName(path))}" src="${esc(src)}"></div>`;
@@ -744,13 +744,14 @@
       },
     };
 
+    let locked = false;   // he is using this terminal
     function bars(g) {   // a program starting: one loading bar after the other, then the result
       const el = document.createElement('span'), W = 10, N = g.bars.length * W; let k = 0;
       const draw = () => { el.textContent = [g.start, ...g.bars.slice(0, Math.floor(k / W) + 1).map((b, i) => { const n = Math.min(W, k - i * W); return `${b}  [${'#'.repeat(n)}${'-'.repeat(W - n)}]${n === W ? ' ok' : ''}`; })].join('\n') + '\n'; win.body.scrollTop = win.body.scrollHeight; };
       out.append(el); ps.style.visibility = inp.style.visibility = 'hidden'; inp.disabled = true; draw();
       const t = setInterval(() => {
         k++; draw(); if (k < N) return;
-        clearInterval(t); print(esc(g.out)); ps.style.visibility = inp.style.visibility = ''; inp.disabled = false; setPs(); inp.focus();
+        clearInterval(t); print(esc(g.out)); if (locked) return; ps.style.visibility = inp.style.visibility = ''; inp.disabled = false; setPs(); inp.focus();
       }, 240);
       win.cleanups.push(() => clearInterval(t));
     }
@@ -803,7 +804,7 @@
       setPs();
     }
 
-    const tty = { win, lock: v => { ps.style.visibility = inp.style.visibility = v ? 'hidden' : ''; inp.disabled = v; if (!v) { setPs(); inp.focus(); } }, type: (who, t, done) => { const el = document.createElement('span'); out.append(el); let k = 0; const d = setInterval(() => { el.innerHTML = `<span class="ps">${esc(who)}</span> ${esc(t.slice(0, ++k))}${k < t.length ? '▌' : ''}\n`; win.body.scrollTop = win.body.scrollHeight; if (k >= t.length) { clearInterval(d); done(); } }, 75); win.cleanups.push(() => { clearInterval(d); if (k < t.length) done(); }); }, ring: (t, done) => { const el = document.createElement('span'); el.className = 't-acc'; out.append(el); let k = 0; const d = setInterval(() => { el.textContent = `${t} ${'.'.repeat(++k)}\n`; win.body.scrollTop = win.body.scrollHeight; if (k === 5) { clearInterval(d); done(); } }, 800); win.cleanups.push(() => clearInterval(d)); }, bar: (t, done) => { const el = document.createElement('span'); el.className = 't-acc'; out.append(el); let k = 0; const d = setInterval(() => { k++; el.textContent = `${t.padEnd(11)}[${'#'.repeat(k)}${'-'.repeat(10 - k)}]${k === 10 ? ' ok' : ''}\n`; win.body.scrollTop = win.body.scrollHeight; if (k === 10) { clearInterval(d); done(); } }, 130); win.cleanups.push(() => clearInterval(d)); }, clear: () => { inp.value = ''; }, print: t => print(`<span class="t-acc">${esc(t)}</span>`) }; TTY.add(tty); win.cleanups.push(() => TTY.delete(tty));
+    const tty = { win, relay: ([a, b], done) => { const el = document.createElement('span'); el.className = 't-dim'; out.append(el); let k = a; const show = () => { el.textContent = `relay  00:${String(Math.floor(k / 60)).padStart(2, '0')}:${String(k % 60).padStart(2, '0')}   ${(k * 0.31 + (k * 7 % 5) / 10).toFixed(1)} MB   ${'▁▂▃▅▆▇'.split('').map((c, i) => '▁▂▃▅▆▇'[(k * (i + 3) + i * 5) % 6]).join('')}\n`; win.body.scrollTop = win.body.scrollHeight; }; show(); const d = setInterval(() => { k++; show(); if (k >= b) { clearInterval(d); done(); } }, 1000); win.cleanups.push(() => { clearInterval(d); if (k < b) done(); }); }, lock: v => { locked = v; ps.style.visibility = inp.style.visibility = v ? 'hidden' : ''; inp.disabled = v; if (!v) { setPs(); inp.focus(); } }, type: (who, t, done) => { const el = document.createElement('span'); out.append(el); let k = 0; const d = setInterval(() => { el.innerHTML = `<span class="ps">${esc(who)}</span> ${esc(t.slice(0, ++k))}${k < t.length ? '▌' : ''}\n`; win.body.scrollTop = win.body.scrollHeight; if (k >= t.length) { clearInterval(d); done(); } }, 75); win.cleanups.push(() => { clearInterval(d); if (k < t.length) done(); }); }, ring: (t, done) => { const el = document.createElement('span'); el.className = 't-acc'; out.append(el); let k = 0; const d = setInterval(() => { el.textContent = `${t} ${'.'.repeat(++k)}\n`; win.body.scrollTop = win.body.scrollHeight; if (k === 5) { clearInterval(d); done(); } }, 800); win.cleanups.push(() => clearInterval(d)); }, bar: (t, done) => { const el = document.createElement('span'); el.className = 't-acc'; out.append(el); let k = 0; const d = setInterval(() => { k++; el.textContent = `${t.padEnd(11)}[${'#'.repeat(k)}${'-'.repeat(10 - k)}]${k === 10 ? ' ok' : ''}\n`; win.body.scrollTop = win.body.scrollHeight; if (k === 10) { clearInterval(d); done(); } }, 130); win.cleanups.push(() => clearInterval(d)); }, clear: () => { inp.value = ''; }, print: t => print(`<span class="t-acc">${esc(t)}</span>`) }; TTY.add(tty); win.cleanups.push(() => TTY.delete(tty));
     inp.addEventListener('keydown', e => {
       if (e.key === 'Enter') { run(inp.value); inp.value = ''; }
       else if (e.key === 'ArrowUp') { e.preventDefault(); if (hp > 0) inp.value = history[--hp]; }
@@ -1129,7 +1130,7 @@
     win.body.addEventListener('click', e => {
       const a = e.target.closest('[data-a]')?.dataset.a, u = e.target.closest('[data-u]');
       if (u) { const x = upcoming[+u.dataset.u]; return toast('OrbitVPN', `${x.cn}: server opens at T-0, in ${dur(x.t - Date.now())} (${x.n}).`); }
-      if (a === 'off') { VPN.on = false; clearInterval(counter); vpnTray(); return render(); }
+      if (a === 'off') { VPN.on = false; clearInterval(counter); vpnTray(); dispatchEvent(new Event('itos-vpn')); return render(); }
       if (a === 'on') {
         busy = true; VPN.srv = best; render();
         setTimeout(() => { busy = false; VPN.on = true; vpnTray(); render(); dispatchEvent(new Event('itos-vpn'));
@@ -1161,6 +1162,8 @@
     if (s.done && !s.wake && STEPS[s.node].sleep) s.wake = s.seen + STEPS[s.node].sleep[0] * 6e4;
     const jump = (location.search.match(/[?&]step=(\w+)/) || [])[1];   // testing: /OS/?step=door starts right there
     if (jump && STEPS[jump]) { const k = Object.keys(STEPS); Object.assign(s, { log: [], node: jump, i: 0, h: 0, trust: 0, flags: {}, name: 'Operator', wake: 0, done: false, closed: false, end: STEPS[jump].clock !== 0 && k.indexOf(jump) > k.indexOf('air') && k.indexOf(jump) < k.indexOf('rest') ? Date.now() + 24e5 : 0 }); }
+    const deliver = () => STORY.chapters.forEach(c => (c.later || []).forEach(f => { const d = getNode(split(f.path)[0]); if (s.flags[f.flag] && d && !d.children[baseName(f.path)]) { d.children[baseName(f.path)] = { type: 'file', content: f.content }; fsListeners.forEach(fn => fn()); } }));
+    deliver();
     let on = false, typing = false, busy = false, view = null, T = [];
     const later = (fn, ms) => { const t = setTimeout(() => { T = T.filter(x => x !== t); fn(); }, ms); T.push(t); };
     const save = () => { s.seen = Date.now(); store.set('itos.game', s); };
@@ -1169,7 +1172,7 @@
     const push = m => { m.t = Date.now(); s.log.push(m); save(); tell(m); if (!m.me && !(view && view.near())) toast(STORY.who, m.text.replace(/\*\*/g, ''), true); };
     const fx = f => { if (f === 'dim') { const d = $('#desktop'); d.classList.add('st-dim'); setTimeout(() => d.classList.remove('st-dim'), 1500); } };
     const hhmm = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    const fill = t => String(t).replace(/\{(name|now|end|weather|sunset|iss|date|world|crew|astro|caller|doppler|unix|code)\}/g, (m, k) => k === 'name' ? s.name : k === 'code' ? s.code : k === 'unix' ? Math.floor(Date.now() / 1e3) : k === 'crew' ? (META.oniss ? META.oniss + ' people are' : 'there are people') : k === 'doppler' ? doppler() : k === 'caller' ? META.caller || 'iss' : k === 'astro' ? META.astro || 'iss' : k === 'world' ? (w => w ? w[0].toLowerCase() + w.slice(1).replace(/\.$/, '') : 'football, famous people and the weather')(META.world) : k === 'date' ? new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : k === 'iss' ? (iss() ? iss() + ' km away' : 'far away') : k === 'weather' ? String(META.temp || 'quiet').replace(' ', ', ') : k === 'sunset' ? (d => `The sun ${Date.now() < d ? 'sets' : 'went down'} at ${hhmm(d)}`)(sunTimes(new Date()).set) : hhmm(k === 'now' ? Date.now() : s.end));
+    const fill = t => String(t).replace(/\{(name|now|end|weather|sunset|iss|date|world|crew|astro|caller|doppler|unix|incn|incfirst|inclong|inclast|inctext|rock|launch|launchtime|launchmsg|launchin|code)\}/g, (m, k) => k === 'name' ? s.name : k === 'code' ? s.code : k === 'rock' ? META.rock || 'no notable asteroid passes near Earth this week' : k.startsWith('launch') ? launch(k) : k.startsWith('inc') ? (i => k === 'incn' ? i.n : k === 'inclast' ? i.last : k === 'inctext' ? i.text || 'no text' : k === 'incfirst' ? i.first : new Date(i.first + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))(META.inc || { n: 36, first: '2026-11-21', last: '2026-12-26' }) : k === 'unix' ? Math.floor(Date.now() / 1e3) : k === 'crew' ? (META.oniss ? META.oniss + ' people are' : 'there are people') : k === 'doppler' ? doppler() : k === 'caller' ? META.caller || 'iss' : k === 'astro' ? META.astro || 'iss' : k === 'world' ? (w => w ? w[0].toLowerCase() + w.slice(1).replace(/\.$/, '') : 'football, famous people and the weather')(META.world) : k === 'date' ? new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : k === 'iss' ? (iss() ? iss() + ' km away' : 'far away') : k === 'weather' ? String(META.temp || 'quiet').replace(' ', ', ') : k === 'sunset' ? (d => `The sun ${Date.now() < d ? 'sets' : 'went down'} at ${hhmm(d)}`)(sunTimes(new Date()).set) : hhmm(k === 'now' ? Date.now() : s.end));
     const range = (T = Date.now()) => {   // km from Zadar to the ISS, in a straight line
       const o = META.iss; if (!o) return 0;
       const D = Math.PI / 180, dt = T / 1e3 - o[0], n = o[6] * 2 * Math.PI / 86400, a = Math.cbrt(398600.44 / n / n), e = o[3], i = o[1] * D, f = 1.5 * 0.00108263 * (6378.137 / a) ** 2 * n;
@@ -1180,18 +1183,26 @@
       return Math.hypot(p[0] - z[0], p[1] - z[1], p[2] - z[2]);
     };
     const iss = () => Math.round(range());
+    const launch = k => {   // the next real launch
+      const up = (LIVE.vpn || []).filter(x => x.t > Date.now()).sort((a, b) => a.t - b.t), x = up.find(x => x.st === 'Go for Launch') || up[0];
+      if (!x) return { launch: 'nothing planned', launchtime: '', launchmsg: 'nothing at all,', launchin: 'for days' }[k];
+      const [rocket, what] = x.n.replace(/\?/g, '').split(' | '), min = Math.round((x.t - Date.now()) / 6e4), h = Math.round(min / 60), d = Math.round(h / 24), day = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/Zagreb' });
+      const n = (v, w) => `in ${v} ${w}${v === 1 ? '' : 's'}`;
+      return k === 'launch' ? what || rocket : k === 'launchmsg' ? (/falcon|starship/i.test(rocket) ? 'SpaceX' : rocket) + ' sending ' + (what || 'something') : k === 'launchin' ? (min < 60 ? n(Math.max(1, min), 'minute') : h < 48 ? n(h, 'hour') : n(d, 'day'))
+        : (day(x.t) === day(Date.now()) ? 'today' : day(x.t)) + ' ' + new Date(x.t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zagreb' });
+    };
     const doppler = () => { const T = Date.now(), k = -437800 * (range(T + 1000) - range(T)) / 299792.458; return META.iss ? (k < 0 ? '-' : '+') + Math.abs(k).toFixed(2) + ' kHz' : 'unknown'; };   // on the ISS amateur radio downlink, 437.800 MHz
     const daylight = () => {   // is the Sun up over Zadar right now
       const n = Date.now() / 864e5 + 2440587.5 - 2451545, D = Math.PI / 180, g = (357.528 + 0.9856003 * n) * D, l = (280.46 + 0.9856474 * n + 1.915 * Math.sin(g)) * D, d = Math.asin(0.39782 * Math.sin(l)), ra = Math.atan2(0.91747 * Math.sin(l), Math.cos(l)), h = (280.46061837 + 360.98564736629 * n + 15.23) * D - ra, la = 44.12 * D;
       return Math.sin(la) * Math.sin(d) + Math.cos(la) * Math.cos(d) * Math.cos(h) > -0.0145;
     };
     const outside = () => { const h = +new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Zagreb', hour: '2-digit' }).slice(0, 2); return h >= 21 || h < 7 ? 'night' : !daylight() ? 'dark' : /rain|drizzle|shower|storm|thunder|snow/i.test(META.temp || '') ? 'rain' : 'day'; };
-    const enter = k => { if (STEPS[k].world) k = STEPS[k].world[outside()]; if (STEPS[k].sky) k = STEPS[k].sky[daylight() ? 0 : 1]; const n = STEPS[k]; s.node = k; s.i = s.h = 0; s.err = ''; setTimeout(() => dispatchEvent(new Event('itos-story'))); Object.assign(s.flags, n.set); if (n.name) s.name = n.name; if (n.clock === 0) s.end = 0; else if (n.clock && !s.end) s.end = Date.now() + n.clock * 6e4; save(); run(); };
+    const enter = k => { if (k === 'resume' && s.after) k = s.after; if (STEPS[k].watch && !VPN.on) { s.after = k; k = 'vpnoff'; } if (STEPS[k].world) k = STEPS[k].world[outside()]; if (STEPS[k].sky) k = STEPS[k].sky[daylight() ? 0 : 1]; const n = STEPS[k]; s.node = k; s.i = s.h = 0; s.err = ''; setTimeout(() => dispatchEvent(new Event('itos-story'))); Object.assign(s.flags, n.set); deliver(); if (n.name) s.name = n.name; if (n.clock === 0) s.end = 0; else if (n.clock && !s.end) s.end = Date.now() + n.clock * 6e4; save(); run(); };
     const woke = () => { if (!s.done || !s.wake || Date.now() < s.wake) return false; const k = node().sleep[1]; s.wake = 0; s.done = false; enter(k); return true; };   // the sleep between two chapters is over
     let clock = 0; const tick = () => { if (on && woke()) return; if (!on || !s.end || s.done) return; if (Date.now() >= s.end) { stop(); s.end = 0; enter(STORY.late); } else tell(); };
     const type = (m, done) => {   // think, type, send
-      const o = typeof m === 'string' ? { t: m } : m; if (o.need && !META[o.need]) return done();
-      later(() => { typing = true; tell(); later(() => { typing = false; push(o.copy ? { text: fill(o.t), copy: true } : { text: fill(o.t) }); if (o.fx) fx(o.fx); done(); }, o.type || Math.min(3600, 700 + fill(o.t).length * 42)); }, o.wait || 700);
+      const o = typeof m === 'string' ? { t: m } : m; if (o.need && (o.need[0] === '!' ? META[o.need.slice(1)] : !META[o.need])) return done();
+      later(() => { typing = true; tell(); later(() => { typing = false; push({ text: fill(o.t), ...(o.copy && { copy: true }), ...(o.img && { img: o.img }) }); if (o.fx) fx(o.fx); done(); }, o.type || Math.min(3600, 700 + fill(o.t).length * 42)); }, o.wait || 700);
     };
     const inHosts = () => /^\s*10\.0\.0\.2\s+bunker002\b/im.test((getNode('/etc/hosts.txt') || {}).content || '');
     let spoken = 0;   // a new line or an answer stops the old ones
@@ -1203,13 +1214,13 @@ const me = ++spoken, step = k => {
         if (!WM.wins.has(x.win.id)) { if (![...TTY].length) Apps.terminal(); x = [...TTY].pop(); if (over) x.lock(true); }   // closed in the middle: go on in a new one
         setTimeout(() => {
           if (me !== spoken) return; if (!k) x.clear();
-          if (l.bar) x.bar(l.bar, next); else if (l.ring) x.ring(l.ring, next); else if (l.type) x.type(l.as || 'user_0412@bunker002:~$', fill(l.type), next); else { x.print(fill(l.t || l)); next(); }
+          if (l.bar) x.bar(l.bar, next); else if (l.ring) x.ring(l.ring, next); else if (l.relay) x.relay(l.relay, next); else if (l.type) x.type(l.as || 'user_0412@bunker002:~$', fill(l.type), next); else { x.print(fill(l.t || l)); next(); }
         }, l.wait || 900);
       };
       x.win.el.classList.remove('st-call'); void x.win.el.offsetWidth; x.win.el.classList.add('st-call'); if (over) x.lock(true); step(0);
     };
     function run() {
-      const n = node(); if (!on) return; busy = true; tell(); if (n.tty && !s.i) speak(n.tty, n.watch && (() => { if (on && node() === n) enter(n.go); }));
+      const n = node(); if (!on) return; if (n.watch && !VPN.on) return enter(s.node); busy = true; tell(); if (n.tty && !s.i) speak(n.tty, n.watch && (() => { if (on && node() === n) enter(n.go); }));
       if (s.i < n.say.length) return type(n.say[s.i], () => { s.i++; save(); run(); });
       if (n.watch) return;
       if (n.go) return n.hold ? later(() => enter(n.go), n.hold) : enter(n.go);
@@ -1220,7 +1231,10 @@ const me = ++spoken, step = k => {
       const w = node().wait || [], a = w[s.h], b = s.h ? w[s.h - 1][0] : 0;
       if (a) later(() => type(a[1], () => { s.h++; save(); tell(); hint(); }), (a[0] - b) * 1000);   // the answers stay there while they write
     }
-    addEventListener('itos-vpn', () => { const k = node().vpn; if (k) act(() => enter(k)); });
+    addEventListener('itos-vpn', () => {
+      const n = node(); if (VPN.on) { if (n.vpn) act(() => enter(n.vpn)); return; }
+      if (on && n.watch) { spoken++; stop(); TTY.forEach(t => { t.lock(false); t.print('connection lost'); }); enter(s.node); }   // turned off while he is in the terminal
+    });
     const stop = () => { T.forEach(clearTimeout); T = []; typing = busy = false; };
     const act = fn => { if (!on || busy || s.done) return; stop(); fn(); };
     const span = ms => { const h = Math.round(ms / 36e5); return h < 48 ? h + (h === 1 ? ' hour' : ' hours') : Math.round(h / 24) + ' days'; };
@@ -1315,7 +1329,7 @@ const me = ++spoken, step = k => {
     };
     // the game's chat: messages are added one by one, so nothing jumps while they type
     const CP = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11"/><path d="M15 9V4H4v11h5"/></svg>', OK = '<svg viewBox="0 0 24 24"><path d="M5 13l5 5L19 7"/></svg>';
-    const STAR = '<em class="rl-star">★</em>', gmsg = (m, i, fresh) => `<div class="rl-msg${m.me ? ' me' : ''}${m.file ? ' rl-file' : ''}${m.copy ? ' rl-copy' : ''}${fresh ? ' rl-new' : ''}"><p>${m.file ? I.text : ''}${m.me ? esc(m.file || m.text) : esc(m.text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/itechie\.end(\/[\w\/-]*)/g, '<a href="$1" data-end="$1">$&</a>')}${m.copy ? `<button class="rl-cp" data-copy="${esc(m.text)}" title="Copy" aria-label="Copy">${CP}</button>` : ''}</p><time>${hm(m.t)}</time></div>`;
+    const STAR = '<em class="rl-star">★</em>', gmsg = (m, i, fresh) => `<div class="rl-msg${m.me ? ' me' : ''}${m.file ? ' rl-file' : ''}${m.copy ? ' rl-copy' : ''}${m.img ? ' rl-photo' : ''}${fresh ? ' rl-new' : ''}">${m.img ? `<button class="rl-pic" data-pic="${esc(m.img)}" title="Open"><img src="${esc(m.img)}" alt="${esc(m.text)}"></button>` : ''}<p${m.img ? ' hidden' : ''}>${m.file ? I.text : ''}${m.me ? esc(m.file || m.text) : esc(m.text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/itechie\.end(\/[\w\/-]*)/g, '<a href="$1" data-end="$1">$&</a>')}${m.copy ? `<button class="rl-cp" data-copy="${esc(m.text)}" title="Copy" aria-label="Copy">${CP}</button>` : ''}</p><time>${hm(m.t)}</time></div>`;
     let shown = -1;
     const renderGame = () => {
       const box = $('.relay', win.body), here = box && box.dataset.game, L = GAME.s.log;
@@ -1342,7 +1356,7 @@ const me = ++spoken, step = k => {
       see.near = () => list[cur] && list[cur].game && !win.el.classList.contains('min');
       win.cleanups.push(() => GAME.close()); setTimeout(() => { if (WM.wins.has(win.id)) GAME.open(see); });
       win.body.addEventListener('itos-file', e => { if (list[cur] && list[cur].game) GAME.file(e.detail); });
-      win.body.addEventListener('click', e => { const o = e.target.closest('[data-opt]'), a = e.target.closest('[data-end]'), c = e.target.closest('[data-copy]'); if (c) { clip(c.dataset.copy); c.innerHTML = OK; setTimeout(() => { c.innerHTML = CP; }, 1400); } else if (a) { e.preventDefault(); Apps.browser(a.dataset.end, { end: true }); } else if (o) GAME.answer(+o.dataset.opt); else if (e.target.closest('[data-gsend]')) gsend(); });
+      win.body.addEventListener('click', e => { const o = e.target.closest('[data-opt]'), a = e.target.closest('[data-end]'), c = e.target.closest('[data-copy]'), pic = e.target.closest('[data-pic]'); if (pic) Apps.image($('img', pic).alt, pic.dataset.pic); else if (c) { clip(c.dataset.copy); c.innerHTML = OK; setTimeout(() => { c.innerHTML = CP; }, 1400); } else if (a) { e.preventDefault(); Apps.browser(a.dataset.end, { end: true }); } else if (o) GAME.answer(+o.dataset.opt); else if (e.target.closest('[data-gsend]')) gsend(); });
       win.body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.rl-ans input')) { e.stopPropagation(); e.stopImmediatePropagation(); gsend(); } });
     }
     const render = () => {

@@ -6,7 +6,9 @@ window.STORY.chapters.push({
   } } } } } } } },
   // in the Mail app from this step on; the letter is old, so it is there from the start
   mail: [{ step: 'start', id: 'letter', box: 'spam', from: 'Ana', addr: 'ana@home.end', to: 'user_0412', fwd: 'user_0412@bunker.end', when: '2026-01-14T23:41', subj: 'just in case',
-    body: `I know you won't read this. I'm writing just in case.
+    body: `Luka,
+
+I know you won't read this. I'm writing just in case.
 
 We got out. All of us. I kept looking back at the stairs.
 

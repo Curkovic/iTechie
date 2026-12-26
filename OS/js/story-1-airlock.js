@@ -9,7 +9,7 @@ window.STORY.chapters.push({
     ['~/scripts/keys', 'ssh-keygen -f airlock', 'Generating public/private key pair.\nYour private key has been saved in airlock.private\nYour public key has been saved in airlock.public'],
   ],
   half: 'cat /et',
-  icons: { Bunker: [62, 14], 'not_a_password.txt': [70, 20] },   // fixed places on the desktop in %, right of the chat and above the terminal
+  icons: { Bunker: [62, 14], 'not_a_password.txt': [70, 20], 'ana.jpg': [70, 3] },   // fixed places on the desktop in %, right of the chat and above the terminal
   before: [],
   fs: { type: 'dir', children: {
     etc: { type: 'dir', children: {
@@ -24,7 +24,8 @@ window.STORY.chapters.push({
         'user_0409.docy': { type: 'file', content: 'BUNKER 002\nPERSONNEL FILE\n--------------------------------\nID          user_0409\nGENDER      Female\nAGE         35\nJOB         Water supply\nJOINED      Oct 21 2024\nRELEASED    Dec 26 2025\n--------------------------------' },
         'user_0410.docy': { type: 'file', content: 'BUNKER 002\nPERSONNEL FILE\n--------------------------------\nID          user_0410\nGENDER      Male\nAGE         26\nJOB         Storage\nJOINED      Jan 13 2025\nRELEASED    Dec 26 2025\n--------------------------------' },
         'user_0411.docy': { type: 'file', content: 'BUNKER 002\nPERSONNEL FILE\n--------------------------------\nID          user_0411\nGENDER      Male\nAGE         47\nJOB         Administration\nJOINED      Jan 13 2025\nRELEASED    Dec 26 2025\n--------------------------------' },
-        'user_0412.docy': { type: 'file', content: 'BUNKER 002\nPERSONNEL FILE\n--------------------------------\nID          user_0412\nGENDER      Male\nAGE         38\nJOB         Engineering\nJOINED      Feb 7 2025\nRELEASED    Dec 26 2025\n--------------------------------' },
+        'user_0412.docy': { type: 'file', content: 'BUNKER 002\nPERSONNEL FILE\n--------------------------------\nID          user_0412\nNAME        Luka\nGENDER      Male\nAGE         38\nJOB         Engineering\nJOINED      Feb 7 2025\nRELEASED    Dec 26 2025\n--------------------------------' },
+        'user_0413.docy': { type: 'file', content: 'BUNKER 002\nPERSONNEL FILE\n--------------------------------\nID          user_0413\nNAME        Ana\nGENDER      Female\nAGE         36\nJOB         Biologist\nJOINED      Feb 7 2025\nRELEASED    Dec 26 2025\n--------------------------------' },
       } } } },
       'not_a_password.txt': { type: 'file', content: 'door 407\n\n{word}123' },
     } }, scripts: { type: 'dir', children: {
@@ -46,13 +47,13 @@ window.STORY.chapters.push({
       wait: [[60, 'so i know who i am talking to']] },
     give: { say: ['what is it?'], input: 'name', next: 'named', many: 'real',
       wait: [[60, 'just a name']] },
-    noname: { name: 'Operator', say: ["ok. then you're just Operator", 'i need help'], go: 'help' },
+    noname: { name: 'Operator', say: ["ok. then you're just Operator", "i'm luka", 'i need help'], go: 'help' },
     real: { say: ['is that your real name?'],
       ask: [['Yes.', 'named'], ['No.', 'again']],
       wait: [[60, "it's a simple question"]] },
     again: { say: ['then what do i call you?'], input: 'name', next: 'named', many: 'real',
       wait: [[60, 'anything. i just need a name']] },
-    named: { say: ['ok {name}', 'i need help'], go: 'help' },
+    named: { say: ['ok {name}', "i'm luka", 'i need help'], go: 'help' },
     help: { say: [],
       ask: [['What happened?', 'air', 1], ['Is this your computer?', 'his']],
       wait: [[60, 'still there {name}?'], [180, 'say something. anything']] },
@@ -130,7 +131,8 @@ window.STORY.chapters.push({
     late: { say: ['{name}', { t: "it's {now}", wait: 2500 }, { t: "i can't", wait: 6000 }], go: 'paper' },
     paper: { clock: 0, set: { air: 'paper' }, say: [{ t: 'there is paper all over the floor', wait: 7000 }, 'my notes', { t: 'wait', wait: 5000 }, 'i wrote the key down. on paper', { t: "it's turning", wait: 9000, fx: 'dim' }, { t: 'i have air', wait: 4000 }, { t: 'i found it alone, {name}. remember that', wait: 3000 }], go: 'rest' },
     // --- end of chapter one
-    rest: { say: [{ t: 'i need to lie down for a bit', wait: 5000 }],
+    // the photo is AI made (ChatGPT), nobody real
+    rest: { say: [{ t: "so you know who you're talking to", wait: 5000 }, { t: 'me.jpg', img: 'https://pub-c4c2e4c9b31545cc9b89b57ae2b0c70a.r2.dev/os/luka.jpg', wait: 3000, type: 4000 }, { t: 'i need to lie down for a bit', wait: 8000 }],
       ask: [['Is that all?', 'awake'], ['Ok, take a rest.', 'nap', 1]] },
     nap: { say: ["i'll be back in 10 minutes", "don't close this"], sleep: [10, 'wake'] },
   },
