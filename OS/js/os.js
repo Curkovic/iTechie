@@ -1214,6 +1214,20 @@
     };
     const inHosts = () => /^\s*10\.0\.0\.2\s+bunker002\b/im.test((getNode('/etc/hosts.txt') || {}).content || '');
     let spoken = 0;   // a new line or an answer stops the old ones
+    // after the end: what was real and what was not, and everybody who is in orbit right now (live list). A click or a key skips to the link
+    const credits = el => {
+      const all = META.orbit || [], where = [...new Set(all.map(x => x[1]))], c = document.createElement('div'); c.id = 'credits';
+      c.innerHTML = `<h1>OPERATOR</h1>
+        <p>Luka is not real.</p><p>Neither are Ana, their daughter, the bunkers or the satellite Lantern.<br>All photos of them were made with AI.</p>
+        <p>But the sky was real.</p><p>The hour, the weather, the asteroid, the next launch<br>and the distance to the ISS were true while you were playing.</p>
+        <p>The astronauts named in this story are real people.<br>They never spoke these words. Every line was made up.<br>They and their space agencies have nothing to do with this game.</p>
+        ${all.length ? '<h2>In orbit right now</h2>' + where.map(w => `<h2>${esc(w)}</h2>` + all.filter(x => x[1] === w).map(x => `<p class="nm">${esc(x[0])}</p>`).join('')).join('') : ''}
+        <p class="big">You are heroes.<br>Thank you for the inspiration.</p><small>real data: itechie.eu/sources.html</small>`;
+      el.append(c); const h = c.offsetHeight, H = innerHeight, run = c.animate([{ transform: `translate(-50%, ${H}px)` }, { transform: `translate(-50%, ${-h - 40}px)` }], { duration: (h + H) / 46 * 1000, easing: 'linear', fill: 'forwards' });
+      const done = () => { removeEventListener('keydown', done); if (el.classList.contains('over')) return; run.cancel(); c.remove(); setTimeout(() => { el.classList.add('over'); $('a', el).focus({ preventScroll: true }); }, 900); };
+      run.onfinish = done; el.addEventListener('click', done, { once: true }); addEventListener('keydown', done);
+    };
+    if (/[?&]credits\b/.test(location.search)) setTimeout(() => { const el = document.createElement('div'); el.id = 'gone'; el.className = 'black'; el.innerHTML = '<a href="/">itechie.eu</a>'; document.body.append(el); setTimeout(() => credits(el), 4200); });   // testing: /OS/?credits
     // the end: everything on the screen goes away, piece by piece. Nothing is really deleted, the next visit is a normal desktop again
     const destroy = () => {
       if (document.getElementById('gone')) return; s.flags.gone = true; save(); QUIT = true; spoken++;
@@ -1228,7 +1242,7 @@
         await wait(1200); await vanish([...document.querySelectorAll('#mess .icon')], 190); await vanish([...document.querySelectorAll('#icons .icon')], 150); await vanish([...document.querySelectorAll('#wx, #dock .dk, #toasts .toast')], 160);
         await del; for (const w of [...WM.wins.values()]) if (w !== x.win && w !== relay) { w.close(); await wait(380); }
         await wait(500); x.win.close(); await wait(2600); if (relay) relay.close();   // he goes last
-        await wait(900); el.classList.add('black'); await wait(6500); el.classList.add('over'); $('a', el).focus({ preventScroll: true });
+        await wait(900); el.classList.add('black'); await wait(6000); credits(el);
       })();
     };
     const speak = (lines, over) => {   // the terminal says something by itself

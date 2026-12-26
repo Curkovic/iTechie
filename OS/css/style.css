@@ -481,6 +481,10 @@ body.flicker #desktop { animation: flicker 6s infinite; }
 #gone.black { background: #000; } #gone.over { cursor: auto; }
 #gone a { color: #e7ecef; font: 500 26px var(--mono); letter-spacing: .08em; text-decoration: none; opacity: 0; pointer-events: none; transition: opacity 3s; }
 #gone.over a { opacity: 1; pointer-events: auto; } #gone a:hover, #gone a:focus { color: var(--accent); outline: 0; }
+#gone.over { cursor: auto; }
+#credits { position: fixed; left: 50%; top: 0; width: min(620px, 86vw); text-align: center; color: #cfd6da; font: 500 20px/1.65 var(--sans); transform: translate(-50%, 100vh); }
+#credits h1 { margin: 0 0 90px; font: 700 40px/1 var(--sans); letter-spacing: .35em; text-indent: .35em; color: #fff; } #credits h2 { margin: 90px 0 22px; font: 500 14px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: #7d8c97; }
+#credits p { margin: 0 0 34px; } #credits p.nm { margin: 0 0 6px; font-size: 24px; color: #fff; } #credits p.big { margin: 90px 0 0; font-size: 26px; line-height: 1.5; color: #fff; } #credits small { display: block; margin-top: 90px; font: 13px/1.6 var(--mono); color: #7d8c97; }
 .st-gone { opacity: 0 !important; transform: scale(.7) rotate(4deg); transition: opacity .45s, transform .45s; }
 .rl-copy p { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: var(--mono); }
 .rl-cp { padding: 4px; background: none; border: 0; color: var(--accent); cursor: pointer; line-height: 0; }
