@@ -54,6 +54,8 @@
   const LIVE = window.LIVE || { fs: { type: 'dir', children: {} }, meta: {} }, META = LIVE.meta || {};
   const merge = (a, b) => { if (!b || b.type !== 'dir') return a; for (const [k, v] of Object.entries(b.children)) { if (v.type === 'dir' && a.children[k] && a.children[k].type === 'dir') merge(a.children[k], v); else a.children[k] = v; } return a; };
   let FS = merge(clone(window.DEFAULT_FS), clone(LIVE.fs));
+  const STORY = !window.__OP && window.STORY;   // the game (js/story.js); not on the operator's own machine
+  if (STORY) STORY.chapters.forEach(c => merge(FS, clone(c.fs)));
   const GUEST = '/home/guest';   // the only writable place; kept in this browser (localStorage), never sent anywhere
   const GUEST_DEFAULT = { type: 'dir', children: { 'read_me_first.txt': { type: 'file', content: 'This folder is yours.\n\nEverything else on this machine belongs to the Operator and is read-only.\nNotes you save here stay in this browser only: nothing is uploaded.\nRight-click the desktop -> "New note" to write something.\nSettings -> "Clear my notes" wipes them.\n' } } };
   FS.children.home.children.guest = store.get('itos.guest', null) || clone(GUEST_DEFAULT);
@@ -328,6 +330,24 @@
       grid.querySelectorAll('.icon.sel').forEach(x => x.classList.remove('sel')); it.classList.add('sel');
       $('.st-r', win.body).textContent = sel;
     });
+    // hold a file and pull it out of the window: whoever is under the pointer gets it (Relay)
+    grid.addEventListener('pointerdown', e => {
+      const it = e.target.closest('.icon'), n = it && getNode(full(it.dataset.name)); if (!it || touch || e.button || !n || n.type === 'dir') return;
+      const path = full(it.dataset.name), x0 = e.clientX, y0 = e.clientY; let gh = null;
+      const over = ev => { const el = document.elementFromPoint(ev.clientX, ev.clientY), z = el && el.closest('[data-drop]'); document.querySelectorAll('.dropping').forEach(q => q !== z && q.classList.remove('dropping')); if (z) z.classList.add('dropping'); return z; };
+      const mv = ev => {
+        if (!gh && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 7) return;
+        if (!gh) { gh = it.cloneNode(true); gh.className = 'icon dragging'; document.body.append(gh); getSelection().removeAllRanges(); }
+        ev.preventDefault(); gh.style.left = ev.clientX - 36 + 'px'; gh.style.top = ev.clientY - 24 + 'px'; over(ev);
+      };
+      const up = ev => {
+        removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (!gh) return;
+        gh.remove(); const z = ev.type === 'pointerup' && over(ev); document.querySelectorAll('.dropping').forEach(q => q.classList.remove('dropping'));
+        const eat = c => { c.stopPropagation(); c.preventDefault(); }; addEventListener('click', eat, true); setTimeout(() => removeEventListener('click', eat, true), 60);   // the end of a drag is not a click
+        if (z) z.dispatchEvent(new CustomEvent('itos-file', { detail: path, bubbles: true }));
+      };
+      addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    });
     // double-click = select + open (handled by the click handler above)
     grid.addEventListener('keydown', e => {
       if (e.key === 'Enter' && sel) go(full(sel));
@@ -471,7 +491,7 @@
   };
 
   /* ---------- Terminal ---------- */
-  Apps.terminal = () => {
+  Apps.terminal = (left) => {
     const win = createWindow({ title: 'Terminal', icon: 'term', w: 700, h: 440 });
     let cwd = HOME;
     const history = store.get('itos.history', null) || ['ls', 'cd ~/Documents', 'cat todo.txt', 'nano ideas.md', 'git status', 'git commit -m "fix quiz hover, again"', 'git push', 'ping itechie.eu', 'df -h', 'sudo apt upgrade', 'top', 'clear', 'exit'];
@@ -761,6 +781,10 @@
 
     print(`<span class="t-acc">ITECHIE//OS shell</span> <span class="t-dim">— guest session, read-only. type 'help'</span>`);
     setPs();
+    if (left) {   // somebody was typing here (story.js)
+      left.term.forEach(([dir, cmd, res]) => print(`<span class="ps">operator@itechie:${esc(dir)}$</span> ${esc(cmd)}${res ? '\n' + esc(res) : ''}`));
+      inp.value = left.half;
+    }
     setTimeout(() => inp.focus());
     return win;
   };
@@ -1074,6 +1098,64 @@
     if (id === 'galeb') { const seen = store.get('itos.galebseen', Date.now() / 1000 - 3 * 864e2), n = (LIVE.posts || []).filter(x => x.t > seen).length; return Math.min(n, 9); }
     return 0;
   }
+  /* ---------- the game: one chat in Relay, told by js/story.js ---------- */
+  let QUIT = false;   // shutting down closes the windows, that is not the visitor closing Relay
+  const GAME = STORY && (() => {
+    const STEPS = Object.assign({}, ...STORY.chapters.map(c => c.steps)), CH = STORY.chapters[0];
+    let old = store.get('itos.game', {}); if (old.v !== STORY.version || !STEPS[old.node] || /[?&]new\b/.test(location.search)) old = {};
+    const s = Object.assign({ v: STORY.version, log: [], node: STORY.start, i: 0, h: 0, trust: 0, flags: {}, done: false, closed: false, seen: Date.now() }, old);
+    let on = false, typing = false, busy = false, view = null, T = [];
+    const later = (fn, ms) => { const t = setTimeout(() => { T = T.filter(x => x !== t); fn(); }, ms); T.push(t); };
+    const save = () => { s.seen = Date.now(); store.set('itos.game', s); };
+    const node = () => STEPS[s.node];
+    const tell = x => { if (view) view(x); };
+    const push = m => { m.t = Date.now(); s.log.push(m); save(); tell(m); if (!m.me && !(view && view.near())) toast(STORY.who, m.text, true); };
+    const fx = f => { if (f === 'dim') { const d = $('#desktop'); d.classList.add('st-dim'); setTimeout(() => d.classList.remove('st-dim'), 1500); } };
+    const enter = k => { s.node = k; s.i = s.h = 0; Object.assign(s.flags, STEPS[k].set); save(); run(); };
+    const type = (m, done) => {   // think, type, send
+      const o = typeof m === 'string' ? { t: m } : m;
+      later(() => { typing = true; tell(); later(() => { typing = false; push({ text: o.t }); if (o.fx) fx(o.fx); done(); }, Math.min(3600, 700 + o.t.length * 42)); }, o.wait || 700);
+    };
+    function run() {
+      const n = node(); if (!on) return; busy = true; tell();
+      if (s.i < n.say.length) return type(n.say[s.i], () => { s.i++; save(); run(); });
+      if (n.go) return enter(n.go);
+      busy = false; if (n.end) s.done = true; save(); tell(); if (!s.done) hint();
+    }
+    function hint() {   // nothing happens: ask again, clearer every time
+      const w = node().wait || [], a = w[s.h], b = s.h ? w[s.h - 1][0] : 0;
+      if (a) later(() => type(a[1], () => { s.h++; save(); tell(); hint(); }), (a[0] - b) * 1000);   // the answers stay there while they write
+    }
+    const stop = () => { T.forEach(clearTimeout); T = []; typing = busy = false; };
+    const act = fn => { if (!on || busy || s.done) return; stop(); fn(); };
+    const span = ms => { const h = Math.round(ms / 36e5); return h < 48 ? h + (h === 1 ? ' hour' : ' hours') : Math.round(h / 24) + ' days'; };
+    return {
+      s, auto: () => !s.done && !s.closed, fresh: () => !s.log.length,
+      typing: () => typing, online: () => !s.done, free: () => !busy && !s.done,
+      options: () => busy || s.done ? [] : (node().ask || []), files: () => !busy && !s.done && !!node().file,
+      open(v) {
+        const gone = Date.now() - s.seen; view = v; on = true; s.closed = false; save();
+        if (!s.log.length) { CH.before.forEach((m, i) => s.log.push({ text: m, t: Date.now() - (4 - i) * 6e4 })); save(); }
+        if (s.done) return tell();
+        if (gone > 36e5 && s.i >= node().say.length) { s.h = 0; busy = true; tell(); return type(STORY.away.replace('{time}', span(gone)), run); }
+        run();
+      },
+      close() { stop(); on = false; view = null; if (!QUIT) { s.closed = true; save(); } },
+      answer(i) { const o = this.options()[i]; if (o) act(() => { s.trust += o[2] || 0; push({ me: true, text: o[0] }); enter(o[1]); }); },
+      file(path) {
+        act(() => {
+          const f = node().file; push({ me: true, file: baseName(path) });
+          if (!f) { busy = true; return type(STORY.nokey, () => { busy = false; tell(); hint(); }); }
+          enter(f[path] || f['*']);
+        });
+      },
+      say(text) {   // typed by hand; pasting the key itself counts as sending it
+        const f = node().file; if (!f) return;
+        const flat = x => String(x).replace(/\s+/g, '').toLowerCase(), hit = Object.keys(f).find(p => p !== '*' && getNode(p) && flat(text).includes(flat(getNode(p).content.split('\n').slice(-1)[0])));
+        act(() => { push({ me: true, text }); if (hit) return enter(f[hit]); busy = true; type(node().text, () => { busy = false; tell(); hint(); }); });
+      },
+    };
+  })();
   Apps.relay = (who) => {
     // game invites on top: a friend in a Rizik lobby and Mom spamming her quiz score (date-seeded so it changes daily)
     const dd = new Date().getDate(), topic = ['Croatia', 'Space', 'History', 'Survival', 'Science'][dd % 5];
@@ -1087,8 +1169,9 @@
       { who: 'HR_Posta', seen: 'today', msgs: [(t => `Paket24 dostavio je paket LE553020909HR u paketomat City Galleria, POLACISCE 4 Zadar. Preuzmi ga prije ${String(t.getDate()).padStart(2, '0')}.${String(t.getMonth() + 1).padStart(2, '0')}.${t.getFullYear()} s kodom 544731 uz naplatu 0.00eur`)(new Date(Date.now() + 864e5))],
         busy: "HR_Posta doesn't accept replies." },
     ];
-    const list = [...(KINO.sms ? [KINO.sms] : []), ...INVITES, ...(LIVE.chat || [])], win = createWindow({ title: 'Relay', icon: 'chat', w: 760, h: 540 });
-    const onSms = () => { if (!list.includes(KINO.sms)) { list.unshift(KINO.sms); cur++; } render(); };
+    const FAV = GAME && { who: STORY.who, game: true, msgs: [], get live() { return GAME.online(); }, get seen() { return GAME.online() ? (GAME.typing() ? 'typing…' : 'online') : 'just now'; } };
+    const list = [...(FAV ? [FAV] : []), ...(KINO.sms ? [KINO.sms] : []), ...INVITES, ...(LIVE.chat || [])], win = createWindow({ title: 'Relay', icon: 'chat', w: 760, h: 540 });
+    const onSms = () => { if (!list.includes(KINO.sms)) { const at = FAV ? 1 : 0; list.splice(at, 0, KINO.sms); if (cur >= at) cur++; } render(); };
     addEventListener('itos-sms', onSms); win.cleanups.push(() => removeEventListener('itos-sms', onSms));
     let cur = Math.max(0, list.findIndex(c => c.who === who));
     // Miles is "online": the guest can write, he answers once with an excuse, then drops offline (this window only, nothing is sent anywhere)
@@ -1103,16 +1186,48 @@
       extra.push({ me: true, text, t: Date.now() }); miles = 'typing'; render();
       setTimeout(() => { extra.push({ text: "Can't talk, " + MILES_BUSY[Math.floor(Math.random() * MILES_BUSY.length)], t: Date.now() }); miles = 'offline'; render(); }, 1200 + Math.random() * 1200);
     };
+    // the game's chat: messages are added one by one, so nothing jumps while they type
+    const STAR = '<em class="rl-star">★</em>', gmsg = (m, i, fresh) => `<div class="rl-msg${m.me ? ' me' : ''}${m.file ? ' rl-file' : ''}${fresh ? ' rl-new' : ''}"><p>${m.file ? I.text : ''}${esc(m.file || m.text)}</p><time>${hm(m.t)}</time></div>`;
+    let shown = -1;
+    const renderGame = () => {
+      const box = $('.relay', win.body), here = box && box.dataset.game, L = GAME.s.log;
+      if (!here) {
+        const st = x => x.live ? x.seen : x.who === 'Miles' ? (miles === 'offline' ? 'offline · just now' : 'online') : 'offline · ' + x.seen;
+        win.body.innerHTML = `<div class="relay" data-game="1"><nav>${list.map((x, i) => `<button data-i="${i}" class="${i === cur ? 'on' : ''}"><i class="${x.live || (x.who === 'Miles' && miles !== 'offline') ? 'on' : ''}"></i><b>${x.game ? STAR : ''}${esc(x.who)}</b><small>${esc(st(x))}</small></button>`).join('')}</nav>
+          <section data-drop="1"><header><b>${STAR}${esc(FAV.who)}</b><small class="rl-st"></small></header><div class="rl-log">${L.map((m, i) => gmsg(m, i)).join('')}<div class="rl-type" hidden><i></i><i></i><i></i></div></div><footer class="rl-ans"></footer></section></div>`;
+        shown = L.length;
+      }
+      const lg = $('.rl-log', win.body), dots = $('.rl-type', win.body);
+      for (; shown < L.length; shown++) dots.insertAdjacentHTML('beforebegin', gmsg(L[shown], shown, true));
+      dots.hidden = !GAME.typing(); lg.scrollTop = lg.scrollHeight;
+      const line = FAV.live ? FAV.seen : 'offline · ' + FAV.seen; $('.rl-st', win.body).textContent = line; $('nav button small', win.body).textContent = line; $('nav button i', win.body).className = FAV.live ? 'on' : '';
+      const ft = $('.rl-ans', win.body), key = JSON.stringify([GAME.options(), GAME.files(), GAME.online()]);
+      if (ft.dataset.key !== key) {
+        ft.dataset.key = key;
+        ft.innerHTML = (GAME.files() ? `<input maxlength="400" placeholder="Message ${esc(FAV.who)}…"><button class="btn" data-gsend>Send</button>` : '') + GAME.options().map((o, i) => `<button class="btn rl-opt" data-opt="${i}">${esc(o[0])}</button>`).join('')
+          + (!GAME.online() ? `<input disabled placeholder="${esc(FAV.who)} is offline. Messages can't be delivered."><button class="btn" disabled>Send</button>` : '');
+      }
+    };
+    const gsend = () => { const i = $('.rl-ans input', win.body), t = i && i.value.trim(); if (t && GAME.files()) { i.value = ''; GAME.say(t); } };
+    if (GAME) {
+      const see = () => { if (list[cur] && list[cur].game) renderGame(); else { const b = $('nav button small', win.body); if (b) b.textContent = FAV.live ? FAV.seen : 'offline · ' + FAV.seen; } };
+      see.near = () => list[cur] && list[cur].game && !win.el.classList.contains('min');
+      win.cleanups.push(() => GAME.close()); setTimeout(() => { if (WM.wins.has(win.id)) GAME.open(see); });
+      win.body.addEventListener('itos-file', e => { if (list[cur] && list[cur].game) GAME.file(e.detail); });
+      win.body.addEventListener('click', e => { const o = e.target.closest('[data-opt]'); if (o) GAME.answer(+o.dataset.opt); else if (e.target.closest('[data-gsend]')) gsend(); });
+      win.body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.rl-ans input')) { e.stopPropagation(); e.stopImmediatePropagation(); gsend(); } });
+    }
     const render = () => {
       const c = list[cur]; if (!c) { win.body.innerHTML = '<div class="relay"><p>No conversations.</p></div>'; return; }
       { const r = store.get(RELAY_READ, {}); if (!r[relayKey(c)]) { r[relayKey(c)] = 1; store.set(RELAY_READ, r); renderIcons(); } }
+      if (c.game) return renderGame();
       const msgs = c.who === 'Grok' && c.msgs.length   // Grok's newest report, wrapped as a little chat
         ? ['Hey! I finished research I will publish this!', c.msgs[c.msgs.length - 1], 'Let me know if it is ok....', 'Never mind it is live!'] : c.msgs;
       const n = msgs.length, base = Date.now() - 3600e3 * (2 + cur);
       const isM = x => x.who === 'Miles', on = x => x.live || (isM(x) && miles !== 'offline');
       const st = x => x.live ? x.seen : !isM(x) ? 'offline · ' + x.seen : miles === 'online' ? 'online' : miles === 'typing' ? 'typing…' : 'offline · just now';
       const open = on(c) && miles === 'online', more = isM(c) ? extra : [];
-      win.body.innerHTML = `<div class="relay"><nav>${list.map((x, i) => `<button data-i="${i}" class="${i === cur ? 'on' : ''}"><i class="${on(x) ? 'on' : ''}"></i><b>${esc(x.who)}</b><small>${esc(st(x))}</small></button>`).join('')}</nav>
+      win.body.innerHTML = `<div class="relay"><nav>${list.map((x, i) => `<button data-i="${i}" class="${i === cur ? 'on' : ''}"><i class="${on(x) ? 'on' : ''}"></i><b>${x.game ? STAR : ''}${esc(x.who)}</b><small>${esc(st(x))}</small></button>`).join('')}</nav>
         <section><header><b>${esc(c.who)}</b><small>${esc(isM(c) || c.live ? st(c) : 'offline · last seen ' + c.seen)}</small></header><div class="rl-log">${msgs.map((m, i) =>
           `<div class="rl-msg"><p>${esc(m)}</p><time>${new Date(base - (n - 1 - i) * 47 * 60e3).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>`).join('')}${c.card ? `<div class="rl-msg rl-card"><b>${esc(c.card.title)}</b><p>${esc(c.card.text)}</p>
           <button class="btn rl-join" data-join="${esc(c.card.url)}">${esc(c.card.btn)}</button>${c.card.foot ? `<small>${esc(c.card.foot)}</small>` : ''}<time>${hm(Date.now() - 6 * 60e3)}</time></div>` : ''}${c.after ? `<div class="rl-msg"><p>${esc(c.after)}</p><time>${hm(Date.now() - 5 * 60e3)}</time></div>` : ''}${more.map(m =>
@@ -1406,7 +1521,7 @@
   function iconMenu(el, x, y) {
     if (el.dataset.app) return menu(x, y, [['Open', () => activateIcon(el)]]);
     const p = HOME + '/Desktop/' + el.dataset.file, n = getNode(p);
-    menu(x, y, [['Open', () => activateIcon(el)], ['Show in Files', () => Apps.files(HOME + '/Desktop')],
+    menu(x, y, [['Open', () => activateIcon(el)], ...(n.type === 'dir' ? [] : [['Copy', () => clip('', p)]]), ['Show in Files', () => Apps.files(HOME + '/Desktop')],
       ['Properties', () => toast(el.dataset.file, `${kindOf(el.dataset.file, n)} · ${n.type === 'dir' ? Object.keys(n.children).length + ' items' : (n.content || '').length + ' bytes'} · owner operator · read-only`)]]);
   }
   const onDesk = t => !t.closest('.win, #taskbar, #startmenu, #ctx, #wifi, #toasts');
@@ -1415,6 +1530,40 @@
     e.preventDefault();
     const ic = e.target.closest('.icon');
     ic ? iconMenu(ic, e.clientX, e.clientY) : deskMenu(e.clientX, e.clientY);
+  });
+  // inside the windows: the machine's own menu and clipboard (text or a whole file), never the browser's
+  let CLIP = null;
+  const clip = (text, file) => {
+    CLIP = { text, file }; if (file) return toast('Clipboard', baseName(file));
+    const old = () => { const a = document.activeElement, t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;opacity:0'; document.body.append(t); t.select(); try { document.execCommand('copy'); } catch (e) { } t.remove(); if (a && a.focus) a.focus(); };
+    if (navigator.clipboard && isSecureContext) navigator.clipboard.writeText(text).catch(old); else old();
+  };
+  document.addEventListener('copy', e => { const a = document.activeElement, t = a && a.selectionStart != null && a.selectionEnd > a.selectionStart ? a.value.slice(a.selectionStart, a.selectionEnd) : String(getSelection()); if (t) CLIP = { text: t }; });
+  const drop = (zone, file) => zone.dispatchEvent(new CustomEvent('itos-file', { detail: file, bubbles: true }));
+  document.addEventListener('paste', e => { const z = e.target.closest && e.target.closest('[data-drop]'); if (z && CLIP && CLIP.file) { e.preventDefault(); drop(z, CLIP.file); } });
+  const cwdOf = el => { const w = el.closest('.win'), p = w && w.querySelector('.explorer .path'); return p ? p.value.replace(/\/$/, '') : ''; };
+  document.addEventListener('keydown', e => {   // Cmd/Ctrl+C on a chosen file
+    if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'c' || String(getSelection())) return;
+    const i = document.querySelector('.win.focused .ex-grid .icon.sel'), f = i && cwdOf(i) + '/' + i.dataset.name, n = f && getNode(f); if (n && n.type !== 'dir') { e.preventDefault(); clip('', f); }
+  });
+  document.addEventListener('contextmenu', e => {
+    const w = e.target.closest('.win'); if (!w) { if (!onDesk(e.target)) e.preventDefault(); return; }
+    e.preventDefault(); const x = e.clientX, y = e.clientY, it = e.target.closest('.ex-grid .icon'), zone = e.target.closest('[data-drop]');
+    if (it) {
+      const f = cwdOf(it) + '/' + it.dataset.name, n = getNode(f); if (!n) return;
+      return menu(x, y, [['Open', () => n.type === 'dir' ? Apps.files(f) : openPath(f)], ...(n.type === 'dir' ? [] : [['Copy', () => clip('', f)]]),
+        ['Properties', () => toast(it.dataset.name, `${kindOf(it.dataset.name, n)} · ${n.type === 'dir' ? Object.keys(n.children).length + ' items' : (n.content || '').length + ' bytes'}${readOnly(f) ? ' · owner operator · read-only' : ''}`)]]);
+    }
+    const term = e.target.closest('.term'), ed = e.target.closest('textarea, input:not([type=range]):not([type=checkbox])') || (term && term.querySelector('.term-in')) || (zone && zone.querySelector('footer input:not(:disabled)'));
+    const own = ed && e.target === ed, a = own ? ed.selectionStart : 0, b = own ? ed.selectionEnd : 0, sel = own ? ed.value.slice(a, b) : String(getSelection()), can = ed && !ed.readOnly && !ed.disabled, m = [];
+    const put = (t, from, to) => { ed.focus(); ed.setRangeText(t, from, to, 'end'); ed.dispatchEvent(new Event('input', { bubbles: true })); };
+    if (sel && own && can) m.push(['Cut', () => { clip(sel); put('', a, b); }]);
+    if (sel) m.push(['Copy', () => clip(sel)]);
+    if (CLIP && CLIP.file && zone) m.push(['Paste ' + esc(baseName(CLIP.file)), () => drop(zone, CLIP.file)]);
+    else if (CLIP && CLIP.text && can) m.push(['Paste', () => put(CLIP.text, own ? a : ed.value.length, own ? b : ed.value.length)]);
+    if (own && ed.value) m.push(['Select all', () => { ed.focus(); ed.select(); }]); else if (term) m.push(['Select all', () => getSelection().selectAllChildren(term.querySelector('.term-out'))]);
+    if (!m.length) m.push(['Close window', () => { const c = w.querySelector('[data-a=close]'); if (c) c.click(); }]);
+    menu(x, y, m);
   });
   let lp = null;
   $('#desktop').addEventListener('pointerdown', e => {
@@ -1539,6 +1688,13 @@
       clear(); lg.hidden = true; $('#boot').hidden = true; $('#desktop').hidden = false;
       BOOTED = Date.now(); tickClock(); renderIcons();
       setTimeout(() => { try { Apps.writer().minimize(); Apps.files(HOME + '/Downloads').minimize(); } catch (e) { } }, 120);   // the owner's last session, still open
+      if (GAME && !small() && GAME.auto()) setTimeout(() => {   // somebody was here a minute ago
+        // places from Mate's screenshot (part of the screen): Relay 15.7% / 13.8%, Terminal 57.6% / 41.8% and as big as fits there
+        const a = $('#windows').getBoundingClientRect(), W = innerWidth, H = innerHeight;
+        const put = (w, l, t) => { w.el.style.left = Math.max(8, Math.min(a.width - w.el.offsetWidth - 8, W * l - a.left)) + 'px'; w.el.style.top = Math.max(8, Math.min(a.height - w.el.offsetHeight - 8, H * t - a.top)) + 'px'; };
+        const t = GAME.fresh() && Apps.terminal(STORY.chapters[0]); if (t) { t.el.style.width = Math.max(420, Math.min(860, W * 0.424 - 24)) + 'px'; t.el.style.height = Math.max(260, Math.min(620, a.bottom - H * 0.418 - 16)) + 'px'; put(t, 0.576, 0.418); }
+        put(Apps.relay(), 0.157, 0.138);
+      }, 260);
       clearInterval(window.__nag); window.__nag = setInterval(() => {
         if (document.hidden || Math.random() < 0.4) return;
         const N = [['Software Updater', `${12 + Math.floor(Math.random() * 30)} updates are available. Remind me later.`], ['Backup', 'Last backup: 3 days ago. Plug in the backup drive.'], ['UPS', 'Self-test passed.'],
@@ -1551,6 +1707,7 @@
   }
   function reboot() { boot(); }
   function shutdown() {
+    QUIT = true; setTimeout(() => { QUIT = false; }, 0);
     WM.wins.forEach(w => w.close());
     $('#desktop').hidden = true; $('#off').hidden = false;
   }
