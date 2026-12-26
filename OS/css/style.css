@@ -466,6 +466,13 @@ body.flicker #desktop { animation: flicker 6s infinite; }
 .wr-page { width: min(620px, 92%); margin: 0 auto; padding: 56px 64px; background: #fdfdfb; box-shadow: 0 4px 24px rgba(0,0,0,.5); font: 16px/1.6 Georgia, 'Times New Roman', serif; color: #222; }
 .wr-page h1 { font: 700 26px/1.2 Georgia, serif; margin: 6px 0 18px; }
 .wr-page pre { margin: 0; font: 15px/1.7 var(--mono); white-space: pre-wrap; }
+.rl-copy p { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-family: var(--mono); }
+.rl-cp { padding: 4px; background: none; border: 0; color: var(--accent); cursor: pointer; line-height: 0; }
+.rl-cp svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.rl-msg a { color: var(--cyan); text-decoration: underline; cursor: pointer; }
+.win.st-call .titlebar { animation: st-call .7s steps(2, jump-none) 12; }
+@keyframes st-call { from { filter: none; } to { filter: invert(1); } }
+@media (prefers-reduced-motion: reduce) { .win.st-call .titlebar { animation: none; } }
 .ml-fwd { display: flex; gap: 10px; align-items: center; margin-top: 16px; }
 .ml-fwd input { flex: 1; min-width: 0; padding: 7px 10px; background: transparent; border: 1px solid currentColor; color: inherit; font: 14px var(--mono); }
 .wr-flag { font: 11px var(--mono); color: #c0392b; letter-spacing: .1em; }

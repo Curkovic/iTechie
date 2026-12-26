@@ -80,7 +80,7 @@
   const split = path => { const i = path.lastIndexOf('/'); return [path.slice(0, i) || '/', path.slice(i + 1)]; };
   const baseName = path => split(path)[1] || '/';
   const ext = name => { const i = name.lastIndexOf('.'); return i > 0 ? name.slice(i + 1).toLowerCase() : ''; };
-  const readOnly = path => !(path === GUEST || String(path).startsWith(GUEST + '/'));   // everything but ~guest is read-only
+  const readOnly = path => !(path === GUEST || String(path).startsWith(GUEST + '/') || (getNode(String(path)) || {}).rw);   // everything but ~guest is read-only
   const pretty = path => path === HOME ? '~' : path.startsWith(HOME + '/') ? '~' + path.slice(HOME.length) : path.startsWith(GUEST) ? '~guest' + path.slice(GUEST.length) : path;
 
   function fsMake(path, type, content = '') {
@@ -97,10 +97,11 @@
     if (readOnly(path)) throw new Error(DENIED);
     const n = getNode(path);
     if (n && n.type === 'dir') throw new Error('is a directory');
+    if (n && n.rw) store.set('itos.rw', { ...store.get('itos.rw', {}), [path]: content });
     if (n) { n.content = content; saveFS(); } else fsMake(path, 'file', content);
   }
   function fsRemove(path, recursive = false) {
-    if (path === '/' || readOnly(path) || path === '/home' || path === HOME || path === GUEST) throw new Error(DENIED);
+    if (path === '/' || readOnly(path) || (getNode(path) || {}).rw || path === '/home' || path === HOME || path === GUEST) throw new Error(DENIED);
     const [dir, name] = split(path);
     const d = getNode(dir), n = d && d.children[name];
     if (!n) throw new Error('no such file or directory');
@@ -108,6 +109,8 @@
     delete d.children[name];
     saveFS();
   }
+  if (/[?&]new\b/.test(location.search)) store.set('itos.rw', {});
+  Object.entries(store.get('itos.rw', {})).forEach(([p, t]) => { const n = getNode(p); if (n && n.rw) n.content = t; });   // edited files of the game
   function kindOf(name, n) {
     if (n.type === 'dir') return 'folder';
     if (n.locked) return 'lock';
@@ -284,8 +287,8 @@
   Apps.files = (start = HOME) => {
     const win = createWindow({ title: 'Files', icon: 'folder', w: 760, h: 480 });
     let cwd = getNode(start)?.type === 'dir' ? start : HOME, hist = [cwd], hi = 0, sel = null;
-    const places = [['Home', HOME, 'home'], ['Desktop', HOME + '/Desktop', 'monitor'], ['Documents', HOME + '/Documents', 'doc'], ['Space', HOME + '/Space', 'star'], ['Pictures', HOME + '/Pictures', 'image'],
-      ['Music', HOME + '/Music', 'music'], ['Downloads', HOME + '/Downloads', 'down'], ['Games', HOME + '/Games', 'pad'], ['Miles', HOME + '/Miles', 'post'], ['scripts', HOME + '/scripts', 'term'], ['My notes', GUEST, 'note'], ['System', '/system', 'gear'], ['Bookmarks', '/net', 'link'], ['Root /', '/', 'folder']];
+    const places = [['Home', HOME, 'home'], ['Desktop', HOME + '/Desktop', 'monitor'], ['Documents', HOME + '/Documents', 'doc'], ['Pictures', HOME + '/Pictures', 'image'],
+      ['Downloads', HOME + '/Downloads', 'down'], ['Games', HOME + '/Games', 'pad'], ['scripts', HOME + '/scripts', 'term'], ['My notes', GUEST, 'note'], ['System', '/system', 'gear'], ['Root /', '/', 'folder']];
     win.body.innerHTML = `<div class="explorer">
       <div class="bar"><button class="btn" data-a="back" title="Back">◀</button><button class="btn" data-a="fwd" title="Forward">▶</button>
       <button class="btn" data-a="up" title="Up">▲</button><input class="path" spellcheck="false">
@@ -395,7 +398,7 @@
     const n = path ? getNode(path) : null, ro = !!path && readOnly(path);
     const win = createWindow({ title: ro ? 'Viewer' : 'Notepad', icon: 'note', w: 680, h: 480 });
     let dirty = false;
-    win.body.innerHTML = `<div class="notepad"><div class="bar">${ro ? '<span class="ro-badge">READ-ONLY</span>' : '<button class="btn" data-a="save">Save</button><span class="ro-badge ok">~guest · this browser only</span>'}<span class="np-status"></span></div>
+    win.body.innerHTML = `<div class="notepad"><div class="bar">${ro ? '<span class="ro-badge">READ-ONLY</span>' : '<button class="btn" data-a="save">Save</button><span class="ro-badge ok">' + (n && n.rw ? '' : '~guest · ') + 'this browser only</span>'}<span class="np-status"></span></div>
       <textarea spellcheck="false" ${ro ? 'readonly' : ''}></textarea></div>`;
     const ta = $('textarea', win.body), st = $('.np-status', win.body);
     ta.value = n ? n.content : '';
@@ -438,7 +441,7 @@
   const BOOKMARKS = [['Home', '/'], ['News', '/news/'], ['Events', '/events/'], ['Weather', '/weather/'], ['City', '/city/'], ['Night Sky', '/sky/'],
     ['Launches', '/launches/'], ['Column', '/rogue/'], ['Incidents', '/incidents/'], ['Picks', '/picks/'], ['Posts', '/posts/'], ['Quiz', '/quiz/'], ['Arcade', '/games/']];
   Apps.browser = (startUrl = '/', opt = {}) => {
-    const HOST = opt.local ? 'itechie.local' : 'itechie.eu';
+    const HOST = opt.end ? 'itechie.end' : opt.local ? 'itechie.local' : 'itechie.eu';
     // same game/page already open? bring that window to the front instead of opening a duplicate (the plain Web button still opens a new one)
     const key = startUrl !== '/' ? HOST + startUrl : null;
     const open = key && [...WM.wins.values()].find(w => w.startKey === key);
@@ -454,8 +457,8 @@
     const fr = $('iframe', win.body), urlIn = $('.path', win.body), lb = $('.loadbar', win.body);
     const parse = raw => {
       let s = String(raw || '').trim();
-      if (/^https?:\/\//i.test(s) && !/^https?:\/\/(www\.)?itechie\.(eu|local)/i.test(s)) return { ext: s };
-      s = s.replace(/^https?:\/\/(www\.)?itechie\.(eu|local)/i, '').replace(/^(www\.)?itechie\.(eu|local)/i, '');
+      if (/^https?:\/\//i.test(s) && !/^https?:\/\/(www\.)?itechie\.(eu|local|end)/i.test(s)) return { ext: s };
+      s = s.replace(/^https?:\/\/(www\.)?itechie\.(eu|local|end)/i, '').replace(/^(www\.)?itechie\.(eu|local|end)/i, '');
       if (!s.startsWith('/')) s = '/' + s;
       return { path: s };
     };
@@ -470,6 +473,7 @@
       try {
         const loc = fr.contentWindow.location, doc = fr.contentDocument;
         if (/^\/OS(\/|$)/i.test(loc.pathname)) { fr.contentWindow.history.back(); return toast('Web', 'You are already on this machine.'); }
+        doc.addEventListener('pointerdown', () => focusWin(win), true);   // clicks inside the page never reach the window itself
         urlIn.value = HOST + loc.pathname + loc.search + loc.hash;
         win.setTitle((doc.title || HOST).replace(/\s*\/\/.*$/, '') + ' — Web');
         doc.querySelectorAll('a[href^="http"]').forEach(a => { if (!/itechie\.eu/.test(a.href)) a.target = '_blank'; });
@@ -751,6 +755,19 @@
       win.cleanups.push(() => clearInterval(t));
     }
 
+    function scan(list) {   // ping them one after another
+      ps.style.visibility = inp.style.visibility = 'hidden'; inp.disabled = true; let k = 0, n = 0, el = null;
+      const t = setInterval(() => {
+        const [name, who] = list[k];
+        if (!n) { el = document.createElement('span'); out.append(el); }
+        el.textContent = `ping ${name} ${'.'.repeat(++n)}`; win.body.scrollTop = win.body.scrollHeight;
+        if (n < 5) return;
+        el.innerHTML = `ping ${esc(name)} ..... ` + (who ? '<span class="t-acc">reply</span>' : '<span class="t-dim">no answer</span>') + '\n';
+        n = 0; if (++k < list.length) return;
+        clearInterval(t); print(`${list.filter(x => x[1]).length} of ${list.length} online`); ps.style.visibility = inp.style.visibility = ''; inp.disabled = false; setPs(); inp.focus();
+      }, 190);
+      win.cleanups.push(() => clearInterval(t));
+    }
     function pings(left) {   // real distance to the ISS and the time light needs there and back
       ps.style.visibility = inp.style.visibility = 'hidden'; inp.disabled = true;
       const t = setInterval(() => {
@@ -778,7 +795,7 @@
         } catch (e) { cap = null; err(e.message); }
         return setPs();
       }
-      { const g = GAME && GAME.cmd(line); if (g) { if (g.bars) return bars(g); if (g.ping) return pings(g.ping); print(esc(g)); return setPs(); } }   // the game listens to one command
+      { const g = GAME && GAME.cmd(line); if (g) { if (g.bars) return bars(g); if (g.ping) return pings(g.ping); if (g.scan) return scan(g.scan); print(esc(g)); return setPs(); } }   // the game listens to one command
       const args = parse(line);
       const cmd = args.shift();
       if (!C[cmd]) return err(`nsh: command not found: ${cmd}  (type 'help')`);
@@ -786,7 +803,7 @@
       setPs();
     }
 
-    const tty = { win, print: t => print(`<span class="t-acc">${esc(t)}</span>`) }; TTY.add(tty); win.cleanups.push(() => TTY.delete(tty));
+    const tty = { win, lock: v => { ps.style.visibility = inp.style.visibility = v ? 'hidden' : ''; inp.disabled = v; if (!v) { setPs(); inp.focus(); } }, type: (who, t, done) => { const el = document.createElement('span'); out.append(el); let k = 0; const d = setInterval(() => { el.innerHTML = `<span class="ps">${esc(who)}</span> ${esc(t.slice(0, ++k))}${k < t.length ? '▌' : ''}\n`; win.body.scrollTop = win.body.scrollHeight; if (k >= t.length) { clearInterval(d); done(); } }, 75); win.cleanups.push(() => { clearInterval(d); if (k < t.length) done(); }); }, ring: (t, done) => { const el = document.createElement('span'); el.className = 't-acc'; out.append(el); let k = 0; const d = setInterval(() => { el.textContent = `${t} ${'.'.repeat(++k)}\n`; win.body.scrollTop = win.body.scrollHeight; if (k === 5) { clearInterval(d); done(); } }, 800); win.cleanups.push(() => clearInterval(d)); }, bar: (t, done) => { const el = document.createElement('span'); el.className = 't-acc'; out.append(el); let k = 0; const d = setInterval(() => { k++; el.textContent = `${t.padEnd(11)}[${'#'.repeat(k)}${'-'.repeat(10 - k)}]${k === 10 ? ' ok' : ''}\n`; win.body.scrollTop = win.body.scrollHeight; if (k === 10) { clearInterval(d); done(); } }, 130); win.cleanups.push(() => clearInterval(d)); }, clear: () => { inp.value = ''; }, print: t => print(`<span class="t-acc">${esc(t)}</span>`) }; TTY.add(tty); win.cleanups.push(() => TTY.delete(tty));
     inp.addEventListener('keydown', e => {
       if (e.key === 'Enter') { run(inp.value); inp.value = ''; }
       else if (e.key === 'ArrowUp') { e.preventDefault(); if (hp > 0) inp.value = history[--hp]; }
@@ -810,7 +827,7 @@
     setPs();
     if (left) {   // somebody was typing here (story.js)
       left.term.forEach(([dir, cmd, res]) => print(`<span class="ps">operator@itechie:${esc(dir)}$</span> ${esc(cmd)}${res ? '\n' + esc(res) : ''}`));
-      inp.value = left.half;
+      if (!/[?&]step=/.test(location.search)) inp.value = left.half;   // only in a real new game, not with the testing links
     }
     setTimeout(() => inp.focus());
     return win;
@@ -981,7 +998,7 @@
       if (a === 'who') return profiles();
       if (a === 'verify') {
         KINO.code = String(1000 + Math.floor(Math.random() * 9000)); KINO.tries = 3;
-        KINO.sms = { who: 'KINO', seen: 'just now', msgs: [`Your Kino verification code is ${KINO.code}. Don't share it with anyone.`], busy: "KINO doesn't accept replies." };
+        KINO.sms = { who: 'KINO', t: Date.now(), seen: 'just now', msgs: [`Your Kino verification code is ${KINO.code}. Don't share it with anyone.`], busy: "KINO doesn't accept replies." };
         dispatchEvent(new Event('itos-sms')); renderIcons(); toast('Relay', 'KINO: new message'); return redrawHouse();
       }
       if (a === 'code') {
@@ -1115,7 +1132,7 @@
       if (a === 'off') { VPN.on = false; clearInterval(counter); vpnTray(); return render(); }
       if (a === 'on') {
         busy = true; VPN.srv = best; render();
-        setTimeout(() => { busy = false; VPN.on = true; vpnTray(); render();
+        setTimeout(() => { busy = false; VPN.on = true; vpnTray(); render(); dispatchEvent(new Event('itos-vpn'));
           clearInterval(counter); counter = setInterval(() => { if (!VPN.on) return; VPN.bytes += 40e3 + Math.random() * 400e3; const d = $('.ovpn-data', win.body); if (d) d.textContent = (VPN.bytes / 1e6).toFixed(1) + ' MB'; }, 1000);
         }, 2600);
       }
@@ -1152,49 +1169,65 @@
     const push = m => { m.t = Date.now(); s.log.push(m); save(); tell(m); if (!m.me && !(view && view.near())) toast(STORY.who, m.text.replace(/\*\*/g, ''), true); };
     const fx = f => { if (f === 'dim') { const d = $('#desktop'); d.classList.add('st-dim'); setTimeout(() => d.classList.remove('st-dim'), 1500); } };
     const hhmm = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    const fill = t => String(t).replace(/\{(name|now|end|weather|sunset|iss|date|world|crew|astro|unix|code)\}/g, (m, k) => k === 'name' ? s.name : k === 'code' ? s.code : k === 'unix' ? Math.floor(Date.now() / 1e3) : k === 'crew' ? (META.oniss ? META.oniss + ' people are' : 'there are people') : k === 'astro' ? META.astro || 'iss' : k === 'world' ? (w => w ? w[0].toLowerCase() + w.slice(1).replace(/\.$/, '') : 'football, famous people and the weather')(META.world) : k === 'date' ? new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : k === 'iss' ? (iss() ? iss() + ' km away' : 'far away') : k === 'weather' ? String(META.temp || 'quiet').replace(' ', ', ') : k === 'sunset' ? (d => `The sun ${Date.now() < d ? 'sets' : 'went down'} at ${hhmm(d)}`)(sunTimes(new Date()).set) : hhmm(k === 'now' ? Date.now() : s.end));
-    const iss = () => {   // km from Zadar to the ISS right now, in a straight line
+    const fill = t => String(t).replace(/\{(name|now|end|weather|sunset|iss|date|world|crew|astro|caller|doppler|unix|code)\}/g, (m, k) => k === 'name' ? s.name : k === 'code' ? s.code : k === 'unix' ? Math.floor(Date.now() / 1e3) : k === 'crew' ? (META.oniss ? META.oniss + ' people are' : 'there are people') : k === 'doppler' ? doppler() : k === 'caller' ? META.caller || 'iss' : k === 'astro' ? META.astro || 'iss' : k === 'world' ? (w => w ? w[0].toLowerCase() + w.slice(1).replace(/\.$/, '') : 'football, famous people and the weather')(META.world) : k === 'date' ? new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : k === 'iss' ? (iss() ? iss() + ' km away' : 'far away') : k === 'weather' ? String(META.temp || 'quiet').replace(' ', ', ') : k === 'sunset' ? (d => `The sun ${Date.now() < d ? 'sets' : 'went down'} at ${hhmm(d)}`)(sunTimes(new Date()).set) : hhmm(k === 'now' ? Date.now() : s.end));
+    const range = (T = Date.now()) => {   // km from Zadar to the ISS, in a straight line
       const o = META.iss; if (!o) return 0;
-      const D = Math.PI / 180, dt = Date.now() / 1e3 - o[0], n = o[6] * 2 * Math.PI / 86400, a = Math.cbrt(398600.44 / n / n), e = o[3], i = o[1] * D, f = 1.5 * 0.00108263 * (6378.137 / a) ** 2 * n;
+      const D = Math.PI / 180, dt = T / 1e3 - o[0], n = o[6] * 2 * Math.PI / 86400, a = Math.cbrt(398600.44 / n / n), e = o[3], i = o[1] * D, f = 1.5 * 0.00108263 * (6378.137 / a) ** 2 * n;
       const M = o[5] * D + n * dt, u = o[4] * D + f * (2 - 2.5 * Math.sin(i) ** 2) * dt + M + 2 * e * Math.sin(M), r = a * (1 - e * Math.cos(M));
-      const node = o[2] * D - f * Math.cos(i) * dt - (280.46061837 + 360.98564736629 * (Date.now() / 864e5 + 2440587.5 - 2451545)) * D;   // turned with the Earth
+      const node = o[2] * D - f * Math.cos(i) * dt - (280.46061837 + 360.98564736629 * (T / 864e5 + 2440587.5 - 2451545)) * D;   // turned with the Earth
       const p = [r * (Math.cos(node) * Math.cos(u) - Math.sin(node) * Math.sin(u) * Math.cos(i)), r * (Math.sin(node) * Math.cos(u) + Math.cos(node) * Math.sin(u) * Math.cos(i)), r * Math.sin(u) * Math.sin(i)];
       const la = 44.12 * D, lo = 15.23 * D, z = [6378 * Math.cos(la) * Math.cos(lo), 6378 * Math.cos(la) * Math.sin(lo), 6357 * Math.sin(la)];
-      return Math.round(Math.hypot(p[0] - z[0], p[1] - z[1], p[2] - z[2]));
+      return Math.hypot(p[0] - z[0], p[1] - z[1], p[2] - z[2]);
     };
+    const iss = () => Math.round(range());
+    const doppler = () => { const T = Date.now(), k = -437800 * (range(T + 1000) - range(T)) / 299792.458; return META.iss ? (k < 0 ? '-' : '+') + Math.abs(k).toFixed(2) + ' kHz' : 'unknown'; };   // on the ISS amateur radio downlink, 437.800 MHz
     const daylight = () => {   // is the Sun up over Zadar right now
       const n = Date.now() / 864e5 + 2440587.5 - 2451545, D = Math.PI / 180, g = (357.528 + 0.9856003 * n) * D, l = (280.46 + 0.9856474 * n + 1.915 * Math.sin(g)) * D, d = Math.asin(0.39782 * Math.sin(l)), ra = Math.atan2(0.91747 * Math.sin(l), Math.cos(l)), h = (280.46061837 + 360.98564736629 * n + 15.23) * D - ra, la = 44.12 * D;
       return Math.sin(la) * Math.sin(d) + Math.cos(la) * Math.cos(d) * Math.cos(h) > -0.0145;
     };
     const outside = () => { const h = +new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Zagreb', hour: '2-digit' }).slice(0, 2); return h >= 21 || h < 7 ? 'night' : !daylight() ? 'dark' : /rain|drizzle|shower|storm|thunder|snow/i.test(META.temp || '') ? 'rain' : 'day'; };
-    const enter = k => { if (STEPS[k].world) k = STEPS[k].world[outside()]; if (STEPS[k].sky) k = STEPS[k].sky[daylight() ? 0 : 1]; const n = STEPS[k]; s.node = k; s.i = s.h = 0; setTimeout(() => dispatchEvent(new Event('itos-story'))); Object.assign(s.flags, n.set); if (n.name) s.name = n.name; if (n.clock === 0) s.end = 0; else if (n.clock && !s.end) s.end = Date.now() + n.clock * 6e4; save(); run(); };
+    const enter = k => { if (STEPS[k].world) k = STEPS[k].world[outside()]; if (STEPS[k].sky) k = STEPS[k].sky[daylight() ? 0 : 1]; const n = STEPS[k]; s.node = k; s.i = s.h = 0; s.err = ''; setTimeout(() => dispatchEvent(new Event('itos-story'))); Object.assign(s.flags, n.set); if (n.name) s.name = n.name; if (n.clock === 0) s.end = 0; else if (n.clock && !s.end) s.end = Date.now() + n.clock * 6e4; save(); run(); };
     const woke = () => { if (!s.done || !s.wake || Date.now() < s.wake) return false; const k = node().sleep[1]; s.wake = 0; s.done = false; enter(k); return true; };   // the sleep between two chapters is over
     let clock = 0; const tick = () => { if (on && woke()) return; if (!on || !s.end || s.done) return; if (Date.now() >= s.end) { stop(); s.end = 0; enter(STORY.late); } else tell(); };
     const type = (m, done) => {   // think, type, send
       const o = typeof m === 'string' ? { t: m } : m; if (o.need && !META[o.need]) return done();
-      later(() => { typing = true; tell(); later(() => { typing = false; push({ text: fill(o.t) }); if (o.fx) fx(o.fx); done(); }, o.type || Math.min(3600, 700 + fill(o.t).length * 42)); }, o.wait || 700);
+      later(() => { typing = true; tell(); later(() => { typing = false; push(o.copy ? { text: fill(o.t), copy: true } : { text: fill(o.t) }); if (o.fx) fx(o.fx); done(); }, o.type || Math.min(3600, 700 + fill(o.t).length * 42)); }, o.wait || 700);
     };
-    const speak = lines => {   // the terminal says something by itself
+    const inHosts = () => /^\s*10\.0\.0\.2\s+bunker002\b/im.test((getNode('/etc/hosts.txt') || {}).content || '');
+    let spoken = 0;   // a new line or an answer stops the old ones
+    const speak = (lines, over) => {   // the terminal says something by itself
       let x = [...TTY].pop(); if (!x) { Apps.terminal(); x = [...TTY].pop(); } else if (x.win.el.classList.contains('min')) x.win.task.click(); else x.win.focus();
-      lines.forEach((l, i) => setTimeout(() => x.print(fill(l)), 1200 * (i + 1)));
+const me = ++spoken, step = k => {
+        const l = lines[k], next = () => step(k + 1); if (me !== spoken) return;
+        if (l === undefined) { if (over) { x.lock(false); over(); } return; }
+        if (!WM.wins.has(x.win.id)) { if (![...TTY].length) Apps.terminal(); x = [...TTY].pop(); if (over) x.lock(true); }   // closed in the middle: go on in a new one
+        setTimeout(() => {
+          if (me !== spoken) return; if (!k) x.clear();
+          if (l.bar) x.bar(l.bar, next); else if (l.ring) x.ring(l.ring, next); else if (l.type) x.type(l.as || 'user_0412@bunker002:~$', fill(l.type), next); else { x.print(fill(l.t || l)); next(); }
+        }, l.wait || 900);
+      };
+      x.win.el.classList.remove('st-call'); void x.win.el.offsetWidth; x.win.el.classList.add('st-call'); if (over) x.lock(true); step(0);
     };
     function run() {
-      const n = node(); if (!on) return; busy = true; tell(); if (n.tty && !s.i) speak(n.tty);
+      const n = node(); if (!on) return; busy = true; tell(); if (n.tty && !s.i) speak(n.tty, n.watch && (() => { if (on && node() === n) enter(n.go); }));
       if (s.i < n.say.length) return type(n.say[s.i], () => { s.i++; save(); run(); });
+      if (n.watch) return;
       if (n.go) return n.hold ? later(() => enter(n.go), n.hold) : enter(n.go);
-      busy = false; if (n.end) s.done = true; if (n.sleep) { s.done = true; s.wake = Date.now() + n.sleep[0] * 6e4; } save(); tell(); if (!s.done) hint();
+      const ready = () => { if (n.vpn && VPN.on) return enter(n.vpn); busy = false; if (n.end) s.done = true; if (n.sleep) { s.done = true; s.wake = Date.now() + n.sleep[0] * 6e4; } save(); tell(); if (!s.done) hint(); };
+      if (n.quiet) later(ready, n.quiet); else ready();
     }
     function hint() {   // nothing happens: ask again, clearer every time
       const w = node().wait || [], a = w[s.h], b = s.h ? w[s.h - 1][0] : 0;
       if (a) later(() => type(a[1], () => { s.h++; save(); tell(); hint(); }), (a[0] - b) * 1000);   // the answers stay there while they write
     }
+    addEventListener('itos-vpn', () => { const k = node().vpn; if (k) act(() => enter(k)); });
     const stop = () => { T.forEach(clearTimeout); T = []; typing = busy = false; };
     const act = fn => { if (!on || busy || s.done) return; stop(); fn(); };
     const span = ms => { const h = Math.round(ms / 36e5); return h < 48 ? h + (h === 1 ? ' hour' : ' hours') : Math.round(h / 24) + ' days'; };
     return {
       s, auto: () => (!s.done || (s.wake && Date.now() >= s.wake)) && !s.closed, mail: () => STORY.chapters.flatMap(c => c.mail || []).filter(m => ORDER.indexOf(s.node) >= ORDER.indexOf(m.step)).map(m => ({ ...m, when: new Date(m.when) })), fresh: () => !s.log.length,
       typing: () => typing, online: () => !s.done, free: () => !busy && !s.done,
-      options: () => busy || s.done ? [] : (node().ask || []).map(o => [fill(o[0]), ...o.slice(1)]), files: () => !busy && !s.done && !!(node().file || node().code || node().input || node().words || node().any),
+      options: () => busy || s.done ? [] : (node().ask || []).filter(o => !o[3] || o[3] === s.err).map(o => [fill(o[0]), ...o.slice(1)]), files: () => !busy && !s.done && !!(node().file || node().code || node().input || node().words || node().any),
       left: () => { if (!s.end || s.done) return ''; const m = Math.max(0, Math.ceil((s.end - Date.now()) / 1e3)); return `air ${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; },
       open(v) {
         const gone = Date.now() - s.seen; view = v; on = true; s.closed = false; save();
@@ -1222,12 +1255,14 @@
         const norm = line.trim().toLowerCase().replace(/\s+/g, ' '), bare = x => x.replace(/^sudo /, ''), word = x => bare(x).split(' ')[0], n = node(), next = n.go && STEPS[n.go].cmd, early = busy && n.early && next, src = early ? STEPS[n.go] : n;
         const mine = src.talk || [n.cmd, next].some(o => o && Object.keys(o).some(k => word(k) === word(norm)));
         if (s.flags.ping && bare(norm) === 'ping iss' && !(n.cmd && n.cmd[norm])) return { ping: 4 };   // done once, works from then on
+        if (s.flags.hosts && bare(norm) === 'ping bunker002') { const t = STEPS.test; return !inHosts() ? t.needhosts : !VPN.on ? t.needvpn : { start: t.start, bars: t.bars, out: t.out }; }
+        if (s.flags.scan && bare(norm) === 'ping bunkers') return VPN.on ? { scan: STEPS.bunkers.scan } : STEPS.bunkers.needvpn;
         if (s.flags.route && word(norm) === 'route') return 'bunker -> iss   ok';
         if (!on || (busy && !early) || s.done || !src.cmd) return /^start vent/.test(bare(norm)) ? (s.flags.air === 'vent' ? 'vent: running' : 'vent: not ready') : on && !s.done && mine ? word(norm) + ': not ready' : null;
         if (!mine) return null;
-        const hit = src.cmd[norm] ? norm : bare(norm), k = src.cmd[hit]; if (!k) return src.half && fill(src.half);
-        const o = typeof src.out === 'string' || !src.out ? src.out : src.out[hit]; if (early) stop(); if (/\{code\}/.test(o)) s.code = String(1000 + Math.floor(Math.random() * 9000));
-        act(() => enter(k)); return src.ping ? { ping: 4 } : src.bars ? { start: src.start, bars: src.bars, out: o } : fill(o) || ' ';
+        const hit = src.cmd[norm] ? norm : bare(norm), k = src.cmd[hit]; if (!k) return src.half && fill(src.half); s.err = src.needhosts && !inHosts() ? 'hosts' : src.needvpn && !VPN.on ? 'vpn' : ''; if (s.err) { save(); tell(); return s.err === 'hosts' ? src.needhosts : src.needvpn; }
+        const o = typeof src.out === 'string' || !src.out ? src.out : src.out[hit]; if (early) stop(); spoken++; if (/\{code\}/.test(o)) s.code = String(1000 + Math.floor(Math.random() * 9000));
+        act(() => enter(k)); return src.scan ? { scan: src.scan } : src.ping ? { ping: 4 } : src.bars ? { start: src.start, bars: src.bars, out: o } : fill(o) || ' ';
       },
       say(text) {   // typed by hand; pasting the key itself counts as sending it
         const n = node(), f = n.file;
@@ -1242,6 +1277,8 @@
     };
   })();
   Apps.relay = (who) => {
+    const was = [...WM.wins.values()].find(w => w.relay);   // one Relay only: bring it to the front
+    if (was) { was.el.classList.remove('min'); was.task.classList.remove('minimized'); focusWin(was); return was; }
     // game invites on top: a friend in a Rizik lobby and Mom spamming her quiz score (date-seeded so it changes daily)
     const dd = new Date().getDate(), topic = ['Croatia', 'Space', 'History', 'Survival', 'Science'][dd % 5];
     const INVITES = [
@@ -1255,8 +1292,13 @@
         busy: "HR_Posta doesn't accept replies." },
     ];
     const FAV = GAME && { who: STORY.who, game: true, msgs: [], get live() { return GAME.online(); }, get seen() { return GAME.online() ? [GAME.typing() ? 'typing…' : 'online', GAME.left()].filter(Boolean).join(' · ') : 'just now'; } };
-    const list = [...(FAV ? [FAV] : []), ...(KINO.sms ? [KINO.sms] : []), ...INVITES, ...(LIVE.chat || [])], win = createWindow({ title: 'Relay', icon: 'chat', w: 760, h: 540 });
-    const onSms = () => { if (!list.includes(KINO.sms)) { const at = FAV ? 1 : 0; list.splice(at, 0, KINO.sms); if (cur >= at) cur++; } render(); };
+    const list = [...(FAV ? [FAV] : []), ...(KINO.sms ? [KINO.sms] : []), ...INVITES, ...(LIVE.chat || [])], win = createWindow({ title: 'Relay', icon: 'chat', w: 760, h: 540 }); win.relay = true;
+    const onSms = () => {
+      const old = list.findIndex(c => c.who === 'KINO'), at = FAV ? 1 : 0;
+      if (old >= 0) list[old] = KINO.sms; else { list.splice(at, 0, KINO.sms); if (cur >= at) cur++; }
+      const box = $('.relay', win.body), typed = ($('.rl-ans input:not([disabled])', win.body) || {}).value; if (box) delete box.dataset.game;   // the game chat redraws its list only when told to
+      render(); const i = $('.rl-ans input:not([disabled])', win.body); if (i && typed) i.value = typed;
+    };
     addEventListener('itos-sms', onSms); win.cleanups.push(() => removeEventListener('itos-sms', onSms));
     let cur = Math.max(0, list.findIndex(c => c.who === who));
     // Miles is "online": the guest can write, he answers once with an excuse, then drops offline (this window only, nothing is sent anywhere)
@@ -1272,7 +1314,8 @@
       setTimeout(() => { extra.push({ text: "Can't talk, " + MILES_BUSY[Math.floor(Math.random() * MILES_BUSY.length)], t: Date.now() }); miles = 'offline'; render(); }, 1200 + Math.random() * 1200);
     };
     // the game's chat: messages are added one by one, so nothing jumps while they type
-    const STAR = '<em class="rl-star">★</em>', gmsg = (m, i, fresh) => `<div class="rl-msg${m.me ? ' me' : ''}${m.file ? ' rl-file' : ''}${fresh ? ' rl-new' : ''}"><p>${m.file ? I.text : ''}${m.me ? esc(m.file || m.text) : esc(m.text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')}</p><time>${hm(m.t)}</time></div>`;
+    const CP = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11"/><path d="M15 9V4H4v11h5"/></svg>', OK = '<svg viewBox="0 0 24 24"><path d="M5 13l5 5L19 7"/></svg>';
+    const STAR = '<em class="rl-star">★</em>', gmsg = (m, i, fresh) => `<div class="rl-msg${m.me ? ' me' : ''}${m.file ? ' rl-file' : ''}${m.copy ? ' rl-copy' : ''}${fresh ? ' rl-new' : ''}"><p>${m.file ? I.text : ''}${m.me ? esc(m.file || m.text) : esc(m.text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/itechie\.end(\/[\w\/-]*)/g, '<a href="$1" data-end="$1">$&</a>')}${m.copy ? `<button class="rl-cp" data-copy="${esc(m.text)}" title="Copy" aria-label="Copy">${CP}</button>` : ''}</p><time>${hm(m.t)}</time></div>`;
     let shown = -1;
     const renderGame = () => {
       const box = $('.relay', win.body), here = box && box.dataset.game, L = GAME.s.log;
@@ -1299,7 +1342,7 @@
       see.near = () => list[cur] && list[cur].game && !win.el.classList.contains('min');
       win.cleanups.push(() => GAME.close()); setTimeout(() => { if (WM.wins.has(win.id)) GAME.open(see); });
       win.body.addEventListener('itos-file', e => { if (list[cur] && list[cur].game) GAME.file(e.detail); });
-      win.body.addEventListener('click', e => { const o = e.target.closest('[data-opt]'); if (o) GAME.answer(+o.dataset.opt); else if (e.target.closest('[data-gsend]')) gsend(); });
+      win.body.addEventListener('click', e => { const o = e.target.closest('[data-opt]'), a = e.target.closest('[data-end]'), c = e.target.closest('[data-copy]'); if (c) { clip(c.dataset.copy); c.innerHTML = OK; setTimeout(() => { c.innerHTML = CP; }, 1400); } else if (a) { e.preventDefault(); Apps.browser(a.dataset.end, { end: true }); } else if (o) GAME.answer(+o.dataset.opt); else if (e.target.closest('[data-gsend]')) gsend(); });
       win.body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.rl-ans input')) { e.stopPropagation(); e.stopImmediatePropagation(); gsend(); } });
     }
     const render = () => {
@@ -1308,7 +1351,7 @@
       if (c.game) return renderGame();
       const msgs = c.who === 'Grok' && c.msgs.length   // Grok's newest report, wrapped as a little chat
         ? ['Hey! I finished research I will publish this!', c.msgs[c.msgs.length - 1], 'Let me know if it is ok....', 'Never mind it is live!'] : c.msgs;
-      const n = msgs.length, base = Date.now() - 3600e3 * (2 + cur);
+      const n = msgs.length, base = c.t || Date.now() - 3600e3 * (2 + cur);
       const isM = x => x.who === 'Miles', on = x => x.live || (isM(x) && miles !== 'offline');
       const st = x => x.live ? x.seen : !isM(x) ? 'offline · ' + x.seen : miles === 'online' ? 'online' : miles === 'typing' ? 'typing…' : 'offline · just now';
       const open = on(c) && miles === 'online', more = isM(c) ? extra : [];

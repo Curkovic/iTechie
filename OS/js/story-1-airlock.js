@@ -9,7 +9,7 @@ window.STORY.chapters.push({
     ['~/scripts/keys', 'ssh-keygen -f airlock', 'Generating public/private key pair.\nYour private key has been saved in airlock.private\nYour public key has been saved in airlock.public'],
   ],
   half: 'cat /et',
-  icons: { Bunker: [62, 14] },   // fixed place on the desktop in %, right of the chat and above the terminal
+  icons: { Bunker: [62, 14], 'not_a_password.txt': [70, 20] },   // fixed places on the desktop in %, right of the chat and above the terminal
   before: [],
   fs: { type: 'dir', children: {
     etc: { type: 'dir', children: {
