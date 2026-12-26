@@ -118,7 +118,7 @@ window.STORY.chapters.push({
       wait: [[120, 'anything that looks like a password?'], [240, 'look at the names of the files. i thought i was funny'], [420, 'not_a_password.txt. open it and tell me the word'], [660, '{name}?']] },
     joke: { say: ['i know that one', "that was my idea of a joke. there must be another file"], go: 'pass' },
     nopass: { say: ["that doesn't help", 'it must be on the desktop'], go: 'pass' },
-    tanks: { clock: 0, set: { air: 'tanks' }, say: ['trying', { t: "it's open", wait: 4000, fx: 'dim' }, { t: 'three tanks. two are empty', wait: 4000 }, { t: 'one is full', wait: 3000 }, 'i can breathe', 'thank you {name}'], go: 'rest' },
+    tanks: { clock: 0, set: { air: 'tanks' }, say: ['trying', { t: "it's open", wait: 4000, fx: 'dim' }, { t: 'three tanks. two are empty', wait: 4000 }, { t: 'one is full', wait: 3000 }, 'i can breathe', 'thank you {name}', { t: 'door407.jpg', img: 'https://pub-c4c2e4c9b31545cc9b89b57ae2b0c70a.r2.dev/os/door407.jpg', tall: true, wait: 4000, type: 3000 }], go: 'liedown' },
     // --- 3. no password: deeper, the ventilation, one command in the terminal
     vent: { say: ['ok', { t: 'i went deeper', wait: 20000 }, { t: 'i found the ventilation', wait: 4000 }, "it's off. there is no switch down here", 'i always did it from that computer', 'open Terminal. it is on the desktop', 'type **start vent**', 'press Enter'], go: 'cmd' },
     cmd: { say: [],
@@ -132,7 +132,8 @@ window.STORY.chapters.push({
     paper: { clock: 0, set: { air: 'paper' }, say: [{ t: 'there is paper all over the floor', wait: 7000 }, 'my notes', { t: 'wait', wait: 5000 }, 'i wrote the key down. on paper', { t: "it's turning", wait: 9000, fx: 'dim' }, { t: 'i have air', wait: 4000 }, { t: 'i found it alone, {name}. remember that', wait: 3000 }], go: 'rest' },
     // --- end of chapter one
     // the photo is AI made (ChatGPT), nobody real
-    rest: { say: [{ t: "so you know who you're talking to", wait: 5000 }, { t: 'me.jpg', img: 'https://pub-c4c2e4c9b31545cc9b89b57ae2b0c70a.r2.dev/os/luka.jpg', wait: 3000, type: 4000 }, { t: 'i need to lie down for a bit', wait: 8000 }],
+    rest: { say: [{ t: "so you know who you're talking to", wait: 5000 }, { t: 'me.jpg', img: 'https://pub-c4c2e4c9b31545cc9b89b57ae2b0c70a.r2.dev/os/luka.jpg', wait: 3000, type: 4000 }], go: 'liedown' },   // the password has its own photo, at door 407
+    liedown: { say: [{ t: 'i need to lie down for a bit', wait: 8000 }],
       ask: [['Is that all?', 'awake'], ['Ok, take a rest.', 'nap', 1]] },
     nap: { say: ["i'll be back in 10 minutes", "don't close this"], sleep: [10, 'wake'] },
   },

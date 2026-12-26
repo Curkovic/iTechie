@@ -61,6 +61,6 @@ window.STORY.chapters.push({
     anaphoto: { nobox: true, say: [], file: { '/home/operator/Desktop/ana.jpg': 'seesana', '*': 'notana' },
       wait: [[60, 'ana.jpg. pull it into this window'], [240, '{name}?']] },
     notana: { say: ["that's not her", 'ana.jpg, on the desktop'], go: 'anaphoto' },
-    seesana: { say: [{ t: "she's smiling", wait: 9000, type: 9000 }, { t: 'there are elephants behind her', wait: 5000 }, { t: 'she always wanted to go there', wait: 6000 }, { t: "that was yesterday. she doesn't know yet", wait: 7000, type: 5000 }], end: true },
+    seesana: { say: [{ t: "she's smiling", wait: 9000, type: 9000 }, { t: 'there are elephants behind her', wait: 5000 }, { t: 'she always wanted to go there', wait: 6000 }, { t: "that was yesterday. she doesn't know yet", wait: 7000, type: 5000 }], go: 'remote' },
   },
 });

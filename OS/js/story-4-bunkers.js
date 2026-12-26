@@ -2,7 +2,10 @@
 window.STORY.chapters.push({
   id: 'bunkers', title: 'Bunkers',
   // rw: the visitor may edit it (Notepad), saved in their browser
-  fs: { type: 'dir', children: { etc: { type: 'dir', children: {
+  // the wedding photo is AI made, nobody real
+  fs: { type: 'dir', children: { home: { type: 'dir', children: { operator: { type: 'dir', children: { Pictures: { type: 'dir', children: {
+    'wedding.jpg': { type: 'file', content: 'https://pub-c4c2e4c9b31545cc9b89b57ae2b0c70a.r2.dev/os/wedding.jpg' },
+  } } } } } }, etc: { type: 'dir', children: {
     'hosts.txt': { type: 'file', rw: true, content: '# number     name\n127.0.0.1    localhost\n127.0.1.1    itechie\n' },
   } } } },
   steps: {
@@ -59,6 +62,10 @@ window.STORY.chapters.push({
     changed: { say: [{ t: 'we had that number for eleven years', wait: 12000, type: 6000 }, { t: 'she changed it', wait: 9000, type: 8000 }],
       ask: [['Maybe it was too hard to keep it.', 'stay', 1], ['We will find her.', 'stay', 1]],
       wait: [[90, '{name}?']] },
-    stay: { say: [{ t: 'yes', wait: 6000 }, { t: 'leave me in that file. please', wait: 7000 }], go: 'retry' },
+    stay: { say: [{ t: 'yes', wait: 6000 }, { t: 'there is a photo from our wedding on that computer. in Pictures', wait: 9000 }, 'can i see it?'], go: 'wedding' },
+    wedding: { nobox: true, say: [], file: { '/home/operator/Pictures/wedding.jpg': 'seeus', '*': 'notus' },
+      wait: [[60, 'Files, then Pictures. wedding.jpg'], [150, 'pull it into this window'], [420, '{name}?']] },
+    notus: { say: ["that's not us", 'wedding.jpg, in Pictures'], go: 'wedding' },
+    seeus: { say: [{ t: 'she was laughing at me', wait: 9000, type: 8000 }, { t: 'i said yes before they even asked me', wait: 6000 }, { t: 'she told that story to everybody', wait: 5000 }, { t: 'leave me in that file. please', wait: 12000 }], go: 'retry' },
   },
 });

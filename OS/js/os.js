@@ -429,11 +429,11 @@
   };
 
   /* ---------- Image viewer ---------- */
-  Apps.image = (path, src0) => {
+  Apps.image = (path, src0, stamp) => {
     const n = src0 ? { content: src0 } : getNode(path);
     const win = createWindow({ title: baseName(path) + ' — Viewer', icon: 'image', w: 720, h: 480 });
     const src = n.content.trim().startsWith('<svg') ? 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(n.content) : n.content.trim();
-    win.body.innerHTML = `<div class="imgview"><img alt="${esc(baseName(path))}" src="${esc(src)}"></div>`;
+    win.body.innerHTML = `<div class="imgview">${stamp ? '<span class="cam">' : ''}<img alt="${esc(baseName(path))}" src="${esc(src)}">${stamp ? `<i>${esc(stamp)}</i></span>` : ''}</div>`;
     return win;
   };
 
@@ -1202,7 +1202,7 @@
     let clock = 0; const tick = () => { if (on && woke()) return; if (!on || !s.end || s.done) return; if (Date.now() >= s.end) { stop(); s.end = 0; enter(STORY.late); } else tell(); };
     const type = (m, done) => {   // think, type, send
       const o = typeof m === 'string' ? { t: m } : m; if (o.need && (o.need[0] === '!' ? META[o.need.slice(1)] : !META[o.need])) return done();
-      later(() => { typing = true; tell(); later(() => { typing = false; push({ text: fill(o.t), ...(o.copy && { copy: true }), ...(o.img && { img: o.img }) }); if (o.fx) fx(o.fx); done(); }, o.type || Math.min(3600, 700 + fill(o.t).length * 42)); }, o.wait || 700);
+      later(() => { typing = true; tell(); later(() => { typing = false; push({ text: fill(o.t), ...(o.copy && { copy: true }), ...(o.img && { img: o.img }), ...(o.tall && { tall: true }), ...(o.stamp && { stamp: new Date().toLocaleString('sv-SE') }) }); if (o.fx) fx(o.fx); done(); }, o.type || Math.min(3600, 700 + fill(o.t).length * 42)); }, o.wait || 700);
     };
     const inHosts = () => /^\s*10\.0\.0\.2\s+bunker002\b/im.test((getNode('/etc/hosts.txt') || {}).content || '');
     let spoken = 0;   // a new line or an answer stops the old ones
@@ -1257,7 +1257,7 @@ const me = ++spoken, step = k => {
       answer(i) { const o = this.options()[i]; if (o) act(() => { s.trust += o[2] || 0; push({ me: true, text: fill(o[0]) }); enter(o[1]); }); },
       file(path) {
         act(() => {
-          const f = node().file; push({ me: true, file: baseName(path) });
+          const f = node().file, pic = /\.(jpe?g|png|webp)$/i.test(path) && String((getNode(path) || {}).content || '').trim(); push(/^https:/.test(pic) ? { me: true, text: baseName(path), img: pic } : { me: true, file: baseName(path) });   // a photo shows as a photo
           if (!f) { busy = true; return type(STORY.nokey, () => { busy = false; tell(); hint(); }); }
           enter(f[path] || f['*']);
         });
@@ -1334,7 +1334,7 @@ const me = ++spoken, step = k => {
     };
     // the game's chat: messages are added one by one, so nothing jumps while they type
     const CP = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11"/><path d="M15 9V4H4v11h5"/></svg>', OK = '<svg viewBox="0 0 24 24"><path d="M5 13l5 5L19 7"/></svg>';
-    const STAR = '<em class="rl-star">★</em>', gmsg = (m, i, fresh) => `<div class="rl-msg${m.me ? ' me' : ''}${m.file ? ' rl-file' : ''}${m.copy ? ' rl-copy' : ''}${m.img ? ' rl-photo' : ''}${fresh ? ' rl-new' : ''}">${m.img ? `<button class="rl-pic" data-pic="${esc(m.img)}" title="Open"><img src="${esc(m.img)}" alt="${esc(m.text)}"></button>` : ''}<p${m.img ? ' hidden' : ''}>${m.file ? I.text : ''}${m.me ? esc(m.file || m.text) : esc(m.text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/itechie\.end(\/[\w\/-]*)/g, '<a href="$1" data-end="$1">$&</a>')}${m.copy ? `<button class="rl-cp" data-copy="${esc(m.text)}" title="Copy" aria-label="Copy">${CP}</button>` : ''}</p><time>${hm(m.t)}</time></div>`;
+    const STAR = '<em class="rl-star">★</em>', gmsg = (m, i, fresh) => `<div class="rl-msg${m.me ? ' me' : ''}${m.file ? ' rl-file' : ''}${m.copy ? ' rl-copy' : ''}${m.img ? ' rl-photo' : ''}${m.tall ? ' rl-tall' : ''}${fresh ? ' rl-new' : ''}">${m.img ? `<button class="rl-pic" data-pic="${esc(m.img)}" title="Open"${m.stamp ? ` data-stamp="${esc(m.stamp)}"` : ''}>${m.stamp ? '<span class="cam">' : ''}<img src="${esc(m.img)}" alt="${esc(m.text)}">${m.stamp ? `<i>${esc(m.stamp)}</i></span>` : ''}</button>` : ''}<p${m.img ? ' hidden' : ''}>${m.file ? I.text : ''}${m.me ? esc(m.file || m.text) : esc(m.text).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/itechie\.end(\/[\w\/-]*)/g, '<a href="$1" data-end="$1">$&</a>')}${m.copy ? `<button class="rl-cp" data-copy="${esc(m.text)}" title="Copy" aria-label="Copy">${CP}</button>` : ''}</p><time>${hm(m.t)}</time></div>`;
     let shown = -1;
     const renderGame = () => {
       const box = $('.relay', win.body), here = box && box.dataset.game, L = GAME.s.log;
@@ -1361,7 +1361,7 @@ const me = ++spoken, step = k => {
       see.near = () => list[cur] && list[cur].game && !win.el.classList.contains('min');
       win.cleanups.push(() => GAME.close()); setTimeout(() => { if (WM.wins.has(win.id)) GAME.open(see); });
       win.body.addEventListener('itos-file', e => { if (list[cur] && list[cur].game) GAME.file(e.detail); });
-      win.body.addEventListener('click', e => { const o = e.target.closest('[data-opt]'), a = e.target.closest('[data-end]'), c = e.target.closest('[data-copy]'), pic = e.target.closest('[data-pic]'); if (pic) Apps.image($('img', pic).alt, pic.dataset.pic); else if (c) { clip(c.dataset.copy); c.innerHTML = OK; setTimeout(() => { c.innerHTML = CP; }, 1400); } else if (a) { e.preventDefault(); Apps.browser(a.dataset.end, { end: true }); } else if (o) GAME.answer(+o.dataset.opt); else if (e.target.closest('[data-gsend]')) gsend(); });
+      win.body.addEventListener('click', e => { const o = e.target.closest('[data-opt]'), a = e.target.closest('[data-end]'), c = e.target.closest('[data-copy]'), pic = e.target.closest('[data-pic]'); if (pic) Apps.image($('img', pic).alt, pic.dataset.pic, pic.dataset.stamp); else if (c) { clip(c.dataset.copy); c.innerHTML = OK; setTimeout(() => { c.innerHTML = CP; }, 1400); } else if (a) { e.preventDefault(); Apps.browser(a.dataset.end, { end: true }); } else if (o) GAME.answer(+o.dataset.opt); else if (e.target.closest('[data-gsend]')) gsend(); });
       win.body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.rl-ans input')) { e.stopPropagation(); e.stopImmediatePropagation(); gsend(); } });
     }
     const render = () => {

@@ -2,7 +2,7 @@
    The engine is in os.js (GAME). Progress stays in the visitor's browser (localStorage itos.game), nothing is sent anywhere.
    Testing: /OS/?new starts from the beginning, /OS/?step=door right at that step. Raise version when old progress no longer fits; everybody then starts again.
 
-   A step:  say   = what they write, one after another: 'text', or { t: 'text', wait: ms before, type: ms of typing dots, fx: 'dim', copy: true = with a copy icon, img: 'address' = a photo in the chat (t = its name), need: 'x' = only when the live data x is there ('!x' = only when it is not) }
+   A step:  say   = what they write, one after another: 'text', or { t: 'text', wait: ms before, type: ms of typing dots, fx: 'dim', copy: true = with a copy icon, img: 'address' = a photo in the chat (t = its name), tall: true = upright photo, stamp: true = with the real date and time in its corner, need: 'x' = only when the live data x is there ('!x' = only when it is not) }
             ask   = ready answers [text, next step, trust +/-, 'hosts' or 'vpn' = only after the terminal said that error]
             file  = files that can be dropped or pasted into the chat { path: next step, '*': any other file }
             nobox = true: no text box, the file can only be dropped in
