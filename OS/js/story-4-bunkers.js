@@ -40,7 +40,7 @@ window.STORY.chapters.push({
     camsee: { say: [{ t: 'and? what do you see?', wait: 1500 }],
       ask: [['You.', 'camyou', 1], ['A man at a computer.', 'camyou', 1]],
       wait: [[60, 'is there a sky?']] },
-    camyou: { say: [{ t: 'what', wait: 3000 }, { t: 'wait', wait: 5000 }, { t: 'there is a camera behind me', wait: 5000 }, 'a whole year and i never saw it'],
+    camyou: { say: [{ t: 'what', wait: 3000 }, { t: 'wait', wait: 5000 }, { t: 'the one behind me?', wait: 5000 }, 'i thought they were all dead'],
       ask: [['Nice mug.', 'mug', 1], ['You need a haircut.', 'haircut', 1]],
       wait: [[60, '{name}?']] },
     mug: { say: [{ t: 'thanks. my girl gave it to me', wait: 3000 }], go: 'camother' },
