@@ -23,7 +23,8 @@
             early = the command of the next step works while they are still writing,  hold = ms of silence before go
             vpn   = next step when OrbitVPN is connected (also when it already was),  needvpn = what the command answers without it
             needhosts = what the command answers while 10.0.0.2 bunker002 is not in /etc/hosts.txt
-            scan  = [[name, true = answers]]: the command pings them one after another
+            cam   = a video or a .jpg ([day, night] by the real sky), open for five seconds in its own window (title, tag = text on a picture), then go
+            scan  = [[name, true = answers]]: the command pings them one after another (verb, yes, no = other words for ping, reply, no answer)
             fwd   = next step when the visitor forwards the letter in Mail (a letter with fwd: 'address')
             words = { word: next step }, a typed answer that contains the word;  any = next step for whatever they type
             sky   = [step if it is really day in Zadar, step if it is night]

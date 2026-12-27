@@ -757,14 +757,14 @@
       win.cleanups.push(() => clearInterval(t));
     }
 
-    function scan(list) {   // ping them one after another
+    function scan(list, { verb = 'ping', yes = 'reply', no = 'no answer' } = {}) {   // ping them one after another
       ps.style.visibility = inp.style.visibility = 'hidden'; inp.disabled = true; let k = 0, n = 0, el = null;
       const t = setInterval(() => {
         const [name, who] = list[k];
         if (!n) { el = document.createElement('span'); out.append(el); }
-        el.textContent = `ping ${name} ${'.'.repeat(++n)}`; win.body.scrollTop = win.body.scrollHeight;
+        el.textContent = `${verb} ${name} ${'.'.repeat(++n)}`; win.body.scrollTop = win.body.scrollHeight;
         if (n < 5) return;
-        el.innerHTML = `ping ${esc(name)} ..... ` + (who ? '<span class="t-acc">reply</span>' : '<span class="t-dim">no answer</span>') + '\n';
+        el.innerHTML = `${esc(verb)} ${esc(name)} ..... ` + (who ? `<span class="t-acc">${esc(yes)}</span>` : `<span class="t-dim">${esc(no)}</span>`) + '\n';
         n = 0; if (++k < list.length) return;
         clearInterval(t); print(`${list.filter(x => x[1]).length} of ${list.length} online`); ps.style.visibility = inp.style.visibility = ''; inp.disabled = false; setPs(); inp.focus();
       }, 190);
@@ -797,7 +797,7 @@
         } catch (e) { cap = null; err(e.message); }
         return setPs();
       }
-      { const g = GAME && GAME.cmd(line); if (g) { if (g.bars) return bars(g); if (g.ping) return pings(g.ping); if (g.scan) return scan(g.scan); print(esc(g)); return setPs(); } }   // the game listens to one command
+      { const g = GAME && GAME.cmd(line); if (g) { if (g.bars) return bars(g); if (g.ping) return pings(g.ping); if (g.scan) return scan(g.scan, g); print(esc(g)); return setPs(); } }   // the game listens to one command
       const args = parse(line);
       const cmd = args.shift();
       if (!C[cmd]) return err(`nsh: command not found: ${cmd}  (type 'help')`);
@@ -1247,6 +1247,23 @@
         await wait(900); el.classList.add('black'); await wait(6000); credits(el);
       })();
     };
+    const camera = (n, over) => {   // five seconds of a live camera, then the signal is lost; the visitor closes the window
+      const win = createWindow({ title: n.title + ' — live', icon: 'image', w: 640, h: 520 }); let out = false, t = 0;
+      const src = Array.isArray(n.cam) ? n.cam[daylight() ? 0 : 1] : n.cam, still = /\.jpg$/.test(src);
+      win.body.innerHTML = `<div class="camwin"><span class="cam">${still ? `<img src="${esc(src)}" alt=""><em class="camtag">${esc(n.tag || '')}</em><em class="camtag rec">REC</em>` : `<video src="${esc(src)}" muted loop playsinline preload="auto"></video>`}<i hidden></i><div class="camload"><b>${esc(n.title)}</b><span></span></div></span></div>`;
+      const v = $(still ? 'img' : 'video', win.body), i = $('.cam i', win.body), clock = () => { i.textContent = new Date().toLocaleString('sv-SE'); }, c = setInterval(clock, 250); clock();
+      win.cleanups.push(() => { clearInterval(c); clearTimeout(t); go2(); });
+      const go2 = () => { if (!out) { out = true; over(); } };
+      const lost = () => { if (!still) v.pause(); clearInterval(c); const o = $('.camload', win.body); if (o) o.remove(); i.hidden = true; $('.cam', win.body).insertAdjacentHTML('beforeend', `<div class="camload"><b>${esc(n.title)}</b><span>signal lost</span></div>`); t = setTimeout(go2, 12000); };   // he goes on when the window is closed, or after a while
+      const end = ms => { clearTimeout(t); t = setTimeout(lost, ms); }; end(15000);   // also when the picture never comes
+      const ld = $('.camload', win.body), bar = $('.camload span', win.body), t0 = Date.now(); let k = 0; if (!still) { v.muted = true; v.load(); }
+      const load = setInterval(() => {   // at least three seconds of connecting, longer when the video needs it
+        k = Math.min(20, k + 1); bar.textContent = `connecting [${'#'.repeat(k >> 1)}${'-'.repeat(10 - (k >> 1))}]`;
+        const ms = Date.now() - t0; if (ms < 3000 || ((still ? !v.complete : v.readyState < 3) && ms < 7000)) return;
+        clearInterval(load); if (!v.isConnected || out) return; const show = () => { ld.remove(); i.hidden = false; end(5000); }; if (still) return show(); v.addEventListener('playing', show, { once: true }); const go = v.play(); if (go) go.catch(() => {});
+      }, 150);
+      win.cleanups.push(() => clearInterval(load));
+    };
     const speak = (lines, over) => {   // the terminal says something by itself
       let x = [...TTY].pop(); if (!x) { Apps.terminal(); x = [...TTY].pop(); } else if (x.win.el.classList.contains('min')) x.win.task.click(); else x.win.focus();
 const me = ++spoken, step = k => {
@@ -1261,9 +1278,9 @@ const me = ++spoken, step = k => {
       x.win.el.classList.remove('st-call'); void x.win.el.offsetWidth; x.win.el.classList.add('st-call'); if (over) x.lock(true); step(0);
     };
     function run() {
-      const n = node(); if (!on) return; if (n.watch && !VPN.on) return enter(s.node); busy = true; tell(); if (n.tty && !s.i) speak(n.tty, n.watch && (() => { if (on && node() === n) enter(n.go); }));
+      const n = node(); if (!on) return; if (n.watch && !VPN.on) return enter(s.node); busy = true; tell(); if (n.cam) camera(n, () => { if (on && node() === n) enter(n.go); }); if (n.tty && !s.i) speak(n.tty, n.watch && (() => { if (on && node() === n) enter(n.go); }));
       if (s.i < n.say.length) return type(n.say[s.i], () => { s.i++; save(); run(); });
-      if (n.watch) return;
+      if (n.watch || n.cam) return;
       if (n.go) return n.hold ? later(() => enter(n.go), n.hold) : enter(n.go);
       const ready = () => { if (n.destroy && !s.flags.gone) later(destroy, n.destroy); if (n.vpn && VPN.on) return enter(n.vpn); busy = false; if (n.end) s.done = true; if (n.sleep) { s.done = true; s.wake = Date.now() + n.sleep[0] * 6e4; } save(); tell(); if (!s.done) hint(); };
       if (n.quiet) later(ready, n.quiet); else ready();
@@ -1317,7 +1334,7 @@ const me = ++spoken, step = k => {
         if (!mine) return null;
         const hit = src.cmd[norm] ? norm : bare(norm), k = src.cmd[hit]; if (!k) return src.half && fill(src.half); s.err = src.needhosts && !inHosts() ? 'hosts' : src.needvpn && !VPN.on ? 'vpn' : ''; if (s.err) { save(); tell(); return s.err === 'hosts' ? src.needhosts : src.needvpn; }
         const o = typeof src.out === 'string' || !src.out ? src.out : src.out[hit]; if (early) stop(); spoken++; if (/\{code\}/.test(o)) s.code = String(1000 + Math.floor(Math.random() * 9000));
-        act(() => enter(k)); return src.scan ? { scan: src.scan } : src.ping ? { ping: 4 } : src.bars ? { start: src.start, bars: src.bars, out: o } : fill(o) || ' ';
+        act(() => enter(k)); return src.scan ? { scan: src.scan, verb: src.verb, yes: src.yes, no: src.no } : src.ping ? { ping: 4 } : src.bars ? { start: src.start, bars: src.bars, out: o } : fill(o) || ' ';
       },
       say(text) {   // typed by hand; pasting the key itself counts as sending it
         const n = node(), f = n.file;

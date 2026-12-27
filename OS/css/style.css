@@ -468,6 +468,19 @@ body.flicker #desktop { animation: flicker 6s infinite; }
 .wr-page pre { margin: 0; font: 15px/1.7 var(--mono); white-space: pre-wrap; }
 .rl-photo { width: min(280px, 78%); } .rl-pic { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; } .rl-pic img { display: block; width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 6px; }
 .cam { position: relative; display: block; container-type: inline-size; } .cam i { position: absolute; top: 5.2%; right: 3.6%; padding: .1em .3em; background: rgba(20,20,20,.75); color: #eee; font: normal max(7px, 2.2cqw)/1.3 var(--mono); }
+.camwin { display: grid; place-items: center; height: 100%; background: #000; } .camwin .cam { width: 100%; aspect-ratio: 4 / 3; max-height: 100%; } .camwin video { display: block; width: 100%; height: 100%; object-fit: contain; } .camload { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; text-align: center; background: #050608; color: #cfd6da; font: 14px/1.4 var(--mono); overflow: hidden; }
+.camload::before { content: ''; position: absolute; inset: -60%; opacity: .16; background: repeating-linear-gradient(0deg, #fff 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, #fff 0 1px, transparent 1px 4px); animation: camnoise .5s steps(4) infinite; }
+.camload b { position: relative; color: var(--accent); font-weight: 500; } .camload span { position: relative; }
+@keyframes camnoise { 25% { transform: translate(3%, -4%); } 50% { transform: translate(-4%, 2%); } 75% { transform: translate(2%, 5%); } }
+@media (prefers-reduced-motion: reduce) { .camload::before { animation: none; } }
+.camwin .cam { overflow: hidden; }
+.camwin .cam::after { content: ''; position: absolute; inset: -60%; opacity: .1; pointer-events: none; background: repeating-linear-gradient(0deg, #fff 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, #fff 0 1px, transparent 1px 4px); animation: camnoise .5s steps(4) infinite; }
+.camwin img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 4% / 5%; animation: camjump 2.3s steps(1) infinite; }
+.camtag { position: absolute; left: 5%; top: 4.4%; font: normal max(9px, 2.4cqw)/1.3 var(--mono); color: #fff; text-shadow: 0 0 3px #000; } .camtag.rec { left: auto; right: 5%; top: auto; bottom: 6%; }
+.camwin video { animation: camjump 2.3s steps(1) infinite; }
+@keyframes camjump { 0%, 46%, 52%, 81%, 85%, 100% { transform: none; filter: none; } 47% { transform: translate(5px, -3px); filter: brightness(1.18); } 50% { transform: translate(-3px, 0); filter: brightness(.86); } 83% { transform: translateY(4px); filter: contrast(1.15) brightness(.92); } }
+@media (prefers-reduced-motion: reduce) { .camwin .cam::after, .camwin video, .camwin img { animation: none; } }
+.camwin .cam i { top: 4.4%; right: 5%; background: none; color: #fff; }
 .rl-pic .cam img { aspect-ratio: 4 / 3; }
 .rl-tall { width: min(220px, 70%); } .rl-tall .rl-pic img { aspect-ratio: 3 / 4; }
 .imgview .cam { height: 100%; aspect-ratio: 4 / 3; max-width: 100%; } .imgview .cam img { width: 100%; height: 100%; object-fit: contain; }
