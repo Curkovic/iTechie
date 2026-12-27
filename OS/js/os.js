@@ -55,7 +55,12 @@
   const merge = (a, b) => { if (!b || b.type !== 'dir') return a; for (const [k, v] of Object.entries(b.children)) { if (v.type === 'dir' && a.children[k] && a.children[k].type === 'dir') merge(a.children[k], v); else a.children[k] = v; } return a; };
   let FS = merge(clone(window.DEFAULT_FS), clone(LIVE.fs));
   const STORY = !window.__OP && window.STORY;   // the game (js/story.js); not on the operator's own machine
-  if (STORY) STORY.chapters.forEach(c => merge(FS, JSON.parse(JSON.stringify(c.fs).replace(/\{word\}/g, String(META.wod || 'maraschino').replace(/["\\\s]/g, '')))));
+  // every date of the story moves: he was left alone exactly one year before the day the visitor starts to play
+  const BEGAN = (() => { const g = store.get('itos.game', {}); return STORY && g.began && g.v === STORY.version && !/[?&](new|step=)/.test(location.search) ? g.began : Date.now(); })();
+  const moved_ = d => { const y = new Date(BEGAN); y.setHours(12, 0, 0, 0); y.setFullYear(y.getFullYear() - 1); const t = new Date(d.includes('T') ? d : d + 'T12:00'); t.setDate(t.getDate() + Math.round((y - new Date('2025-12-26T12:00')) / 864e5)); return t; };
+  const dates = t => String(t).replace(/\{d:(\d{4}-\d\d-\d\d):(\w)\}/g, (_, d, k) => { const t = moved_(d), g = o => t.toLocaleDateString('en-GB', o), p = x => String(x).padStart(2, '0');
+    return k === 'i' ? `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())}` : k === 'l' ? g({ day: 'numeric', month: 'long', year: 'numeric' }) : k === 's' ? `${t.getDate()} ${g({ month: 'short' }).slice(0, 3)} ${t.getFullYear()}` : `${g({ month: 'short' }).slice(0, 3)} ${t.getDate()} ${t.getFullYear()}`; });
+  if (STORY) STORY.chapters.forEach(c => merge(FS, JSON.parse(dates(JSON.stringify(c.fs)).replace(/\{word\}/g, String(META.wod || 'maraschino').replace(/["\\\s]/g, '')))));
   const GUEST = '/home/guest';   // the only writable place; kept in this browser (localStorage), never sent anywhere
   const GUEST_DEFAULT = { type: 'dir', children: { 'read_me_first.txt': { type: 'file', content: 'This folder is yours.\n\nEverything else on this machine belongs to the Operator and is read-only.\nNotes you save here stay in this browser only: nothing is uploaded.\nRight-click the desktop -> "New note" to write something.\nSettings -> "Clear my notes" wipes them.\n' } } };
   FS.children.home.children.guest = store.get('itos.guest', null) || clone(GUEST_DEFAULT);
@@ -217,6 +222,13 @@
       else if (el.classList.contains('focused')) win.minimize();
       else focusWin(win);
     };
+
+    // made bigger: never behind the bottom bar or out on the right, the corner to pull must stay on the screen
+    if (window.ResizeObserver) { const ro = new ResizeObserver(() => {
+      if (el.classList.contains('max') || el.classList.contains('min')) return; const A = $('#windows').getBoundingClientRect();
+      if (el.offsetTop + el.offsetHeight > A.height + 1) el.style.height = Math.max(180, A.height - el.offsetTop) + 'px';
+      if (el.offsetLeft + el.offsetWidth > A.width + 1) el.style.width = Math.max(260, A.width - el.offsetLeft) + 'px';
+    }); ro.observe(el); win.cleanups.push(() => ro.disconnect()); }
 
     // drag by title bar
     const bar = el.querySelector('.titlebar');
@@ -1158,11 +1170,11 @@
   const GAME = STORY && (() => {
     const STEPS = Object.assign({}, ...STORY.chapters.map(c => c.steps)), CH = STORY.chapters[0];
     let old = store.get('itos.game', {}); if (old.v !== STORY.version || !STEPS[old.node] || /[?&]new\b/.test(location.search)) old = {};
-    const s = Object.assign({ v: STORY.version, log: [], node: STORY.start, i: 0, h: 0, trust: 0, flags: {}, name: '', end: 0, wake: 0, done: false, closed: false, seen: Date.now() }, old), ORDER = Object.keys(STEPS);
+    const s = Object.assign({ v: STORY.version, log: [], node: STORY.start, i: 0, h: 0, trust: 0, flags: {}, name: '', end: 0, wake: 0, done: false, closed: false, seen: Date.now(), began: BEGAN }, old), ORDER = Object.keys(STEPS);
     if (s.done && (STEPS[s.node].ask || STEPS[s.node].go)) { s.done = false; s.wake = 0; }   // saved before this step got answers
     if (s.done && !s.wake && STEPS[s.node].sleep) s.wake = s.seen + STEPS[s.node].sleep[0] * 6e4;
     const jump = (location.search.match(/[?&]step=(\w+)/) || [])[1];   // testing: /OS/?step=door starts right there
-    if (jump && STEPS[jump]) { const k = Object.keys(STEPS); Object.assign(s, { log: [], node: jump, i: 0, h: 0, trust: 0, flags: {}, name: 'Operator', wake: 0, gseen: 0, done: false, closed: false, end: STEPS[jump].clock !== 0 && k.indexOf(jump) > k.indexOf('air') && k.indexOf(jump) < k.indexOf('rest') ? Date.now() + 24e5 : 0 }); }
+    if (jump && STEPS[jump]) { const k = Object.keys(STEPS); Object.assign(s, { began: BEGAN, log: [], node: jump, i: 0, h: 0, trust: 0, flags: {}, name: 'Operator', wake: 0, gseen: 0, done: false, closed: false, end: STEPS[jump].clock !== 0 && k.indexOf(jump) > k.indexOf('air') && k.indexOf(jump) < k.indexOf('rest') ? Date.now() + 24e5 : 0 }); }
     let speaker = '';
     const deliver = () => STORY.chapters.forEach(c => (c.later || []).forEach(f => { const d = getNode(split(f.path)[0]); if (s.flags[f.flag] && d && !d.children[baseName(f.path)]) { d.children[baseName(f.path)] = { type: 'file', content: f.content }; fsListeners.forEach(fn => fn()); } }));
     deliver();
@@ -1180,7 +1192,7 @@
     };
     const fx = f => { if (f === 'dim') { const d = $('#desktop'); d.classList.add('st-dim'); setTimeout(() => d.classList.remove('st-dim'), 1500); } };
     const hhmm = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    const fill = t => String(t).replace(/\{(name|now|end|weather|sunset|iss|date|world|crew|astro|caller|doppler|unix|incn|incfirst|inclong|inclast|inctext|rock|launch|launchtime|launchmsg|launchin|code)\}/g, (m, k) => k === 'name' ? s.name : k === 'code' ? s.code : k === 'rock' ? META.rock || 'no notable asteroid passes near Earth this week' : k.startsWith('launch') ? launch(k) : k.startsWith('inc') ? (i => k === 'incn' ? i.n : k === 'inclast' ? i.last : k === 'inctext' ? i.text || 'no text' : k === 'incfirst' ? i.first : new Date(i.first + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))(META.inc || { n: 36, first: '2026-11-21', last: '2026-12-26' }) : k === 'unix' ? Math.floor(Date.now() / 1e3) : k === 'crew' ? (META.oniss ? META.oniss + ' people are' : 'there are people') : k === 'doppler' ? doppler() : k === 'caller' ? META.caller || 'iss' : k === 'astro' ? META.astro || 'iss' : k === 'world' ? (w => w ? w[0].toLowerCase() + w.slice(1).replace(/\.$/, '') : 'football, famous people and the weather')(META.world) : k === 'date' ? new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : k === 'iss' ? (iss() ? iss() + ' km away' : 'far away') : k === 'weather' ? String(META.temp || 'quiet').replace(' ', ', ') : k === 'sunset' ? (d => `The sun ${Date.now() < d ? 'sets' : 'went down'} at ${hhmm(d)}`)(sunTimes(new Date()).set) : hhmm(k === 'now' ? Date.now() : s.end));
+    const fill = t => dates(t).replace(/\{(name|now|end|weather|sunset|iss|date|world|crew|astro|caller|doppler|unix|incn|incfirst|inclong|inclast|inctext|rock|launch|launchtime|launchmsg|launchin|code)\}/g, (m, k) => k === 'name' ? s.name : k === 'code' ? s.code : k === 'rock' ? META.rock || 'no notable asteroid passes near Earth this week' : k.startsWith('launch') ? launch(k) : k.startsWith('inc') ? (i => k === 'incn' ? i.n : k === 'inclast' ? i.last : k === 'inctext' ? i.text || 'no text' : k === 'incfirst' ? i.first : new Date(i.first + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))(META.inc || { n: 36, first: '2026-11-21', last: '2026-12-26' }) : k === 'unix' ? Math.floor(Date.now() / 1e3) : k === 'crew' ? (META.oniss ? META.oniss + ' people are' : 'there are people') : k === 'doppler' ? doppler() : k === 'caller' ? META.caller || 'iss' : k === 'astro' ? META.astro || 'iss' : k === 'world' ? (w => w ? w[0].toLowerCase() + w.slice(1).replace(/\.$/, '') : 'football, famous people and the weather')(META.world) : k === 'date' ? new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : k === 'iss' ? (iss() ? iss() + ' km away' : 'far away') : k === 'weather' ? String(META.temp || 'quiet').replace(' ', ', ') : k === 'sunset' ? (d => `The sun ${Date.now() < d ? 'sets' : 'went down'} at ${hhmm(d)}`)(sunTimes(new Date()).set) : hhmm(k === 'now' ? Date.now() : s.end));
     const range = (T = Date.now()) => {   // km from Zadar to the ISS, in a straight line
       const o = META.iss; if (!o) return 0;
       const D = Math.PI / 180, dt = T / 1e3 - o[0], n = o[6] * 2 * Math.PI / 86400, a = Math.cbrt(398600.44 / n / n), e = o[3], i = o[1] * D, f = 1.5 * 0.00108263 * (6378.137 / a) ** 2 * n;
@@ -1297,7 +1309,7 @@ const me = ++spoken, step = k => {
     const act = fn => { if (!on || busy || s.done) return; stop(); fn(); };
     const span = ms => { const h = Math.round(ms / 36e5); return h < 48 ? h + (h === 1 ? ' hour' : ' hours') : Math.round(h / 24) + ' days'; };
     return {
-      s, auto: () => (!s.done || (s.wake && Date.now() >= s.wake) || (node().destroy && !s.flags.gone)) && !s.closed, mail: () => STORY.chapters.flatMap(c => c.mail || []).filter(m => ORDER.indexOf(s.node) >= ORDER.indexOf(m.step)).map(m => ({ ...m, when: new Date(m.when) })), fresh: () => !s.log.length,
+      s, auto: () => (!s.done || (s.wake && Date.now() >= s.wake) || (node().destroy && !s.flags.gone)) && !s.closed, mail: () => STORY.chapters.flatMap(c => c.mail || []).filter(m => ORDER.indexOf(s.node) >= ORDER.indexOf(m.step)).map(m => ({ ...m, when: moved_(m.when) })), fresh: () => !s.log.length,
       typing: () => typing, group: () => !!node().group, speaker: () => speaker, online: () => !s.done, free: () => !busy && !s.done,
       options: () => busy || s.done ? [] : (node().ask || []).filter(o => !o[3] || o[3] === s.err).map(o => [fill(o[0]), ...o.slice(1)]), files: () => !busy && !s.done && !!(node().file || node().code || node().day || node().input || node().words || node().any),
       left: () => { if (!s.end || s.done) return ''; const m = Math.max(0, Math.ceil((s.end - Date.now()) / 1e3)); return `air ${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; },
@@ -1840,7 +1852,7 @@ const me = ++spoken, step = k => {
       place('Miles', HOME + '/Miles', 'doc') + place('My notes', GUEST, 'note') + place('Trash', HOME + '/Trash', 'trash')],
     ['System', 'gear', item('settings') + `<button class="sm-item" data-a="about">${I.text}About this machine</button><button class="sm-item" data-a="top">${I.term}Node monitor</button>`],
   ];
-  sm.innerHTML = `<div class="sm-head"><b>ITECHIE//OS</b><small>guest@itechie.end${STORY ? '<br>last login: user_0412 · 26 Dec 2025' : ''}</small></div><div class="sm-list">
+  sm.innerHTML = `<div class="sm-head"><b>ITECHIE//OS</b><small>guest@itechie.end${STORY ? '<br>last login: user_0412 · ' + dates('{d:2025-12-26:s}') : ''}</small></div><div class="sm-list">
     <div class="sm-pin">${['files', 'terminal', 'browser'].map(item).join('')}<button class="sm-item" data-a="mail">${I.mail}Mail</button></div>
     <div class="sm-sep"></div>
     ${GROUPS.map(([t, ic, inner], i) => `<div class="sm-grp" data-g="${i}"><button class="sm-item sm-gh" data-grp="${i}">${I[ic]}${t}<span class="sm-car">›</span></button><div class="sm-sub">${inner}</div></div>`).join('')}

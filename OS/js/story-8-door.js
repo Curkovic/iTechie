@@ -41,7 +41,7 @@ window.STORY.chapters.push({
       { t: '!! MAIN DOOR   emergency', wait: 1500 }, { bar: 'opening' },
       { t: '!! MAIN DOOR   OPEN', wait: 1500 },
     ] },
-    opened: { say: [{ t: 'it opened', wait: 6000 }, { t: '💪', wait: 2500 }, { t: 'cam04.jpg', img: 'https://pub-c4c2e4c9b31545cc9b89b57ae2b0c70a.r2.dev/os/cam04.jpg', stamp: true, wait: 5000, type: 5000 }],
+    opened: { say: [{ t: 'it opened', wait: 6000 }, { t: '💪', wait: 2500 }, { t: 'cam03.jpg', img: 'https://pub-c4c2e4c9b31545cc9b89b57ae2b0c70a.r2.dev/os/cam03-soaked.jpg', stamp: true, wait: 5000, type: 5000 }],
       ask: [["You're soaked!", 'soaked', 1], ['Go! Now!', 'gonow', 1]],
       wait: [[40, 'did you see it?']] },
     soaked: { say: ['first rain in a year'], go: 'gonow' },

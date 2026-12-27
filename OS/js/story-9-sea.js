@@ -32,7 +32,7 @@ window.STORY.chapters.push({
       ask: [["Why didn't you tell them?", 'group3', 1], ['Did it come?', 'group4', 1]] },
     group3: { group: true, say: [{ t: 'we told them something was coming', who: 'someone', wait: 3000 }, { t: 'we were afraid of what people do when they know the rest', who: 'someone', wait: 3000 }], go: 'group4' },
     group4: { group: true, say: [
-      { t: 'last December we knew for sure. it will miss us', who: 'someone', wait: 4000 },
+      { t: 'a year ago we knew for sure. it will miss us', who: 'someone', wait: 4000 },
       { t: 'so we sent everybody home. all bunkers, the same day', who: 'someone', wait: 3000 },
       { t: 'that morning my reactor broke', who: 'user_0412', wait: 5000 },
       { t: 'they told us one man stayed behind that door', who: 'someone', wait: 5000 },
