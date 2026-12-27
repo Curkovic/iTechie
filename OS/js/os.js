@@ -1214,15 +1214,17 @@
     };
     const inHosts = () => /^\s*10\.0\.0\.2\s+bunker002\b/im.test((getNode('/etc/hosts.txt') || {}).content || '');
     let spoken = 0;   // a new line or an answer stops the old ones
-    // after the end: what was real and what was not, and everybody who is in orbit right now (live list). A click or a key skips to the link
+    // after the end: what was real and what was not, and everybody who is on the ISS right now (live list). A click or a key skips to the link
     const credits = el => {
-      const all = META.orbit || [], where = [...new Set(all.map(x => x[1]))], c = document.createElement('div'); c.id = 'credits';
+      const all = META.issnames || [], c = document.createElement('div'); c.id = 'credits';
       c.innerHTML = `<h1>OPERATOR</h1>
+        <p class="nm" style="margin-bottom:90px">Thank you for participating in this fictional story.</p>
         <p>Luka is not real.</p><p>Neither are Ana, their daughter, the bunkers or the satellite Lantern.<br>All photos of them were made with AI.</p>
-        <p>But the sky was real.</p><p>The hour, the weather, the asteroid, the next launch<br>and the distance to the ISS were true while you were playing.</p>
+        <p>But the sky was real.<br>If it was night outside, it was night in his photos.</p><p>The hour, the sunset, the weather, the asteroid, the next launch<br>and the distance to the ISS were true while you were playing.</p>
         <p>The astronauts named in this story are real people.<br>They never spoke these words. Every line was made up.<br>They and their space agencies have nothing to do with this game.</p>
-        ${all.length ? '<h2>In orbit right now</h2>' + where.map(w => `<h2>${esc(w)}</h2>` + all.filter(x => x[1] === w).map(x => `<p class="nm">${esc(x[0])}</p>`).join('')).join('') : ''}
-        <p class="big">You are heroes.<br>Thank you for the inspiration.</p><small>real data: itechie.eu/sources.html</small>`;
+        ${all.length ? '<h2>On the ISS right now</h2>' + all.map(x => `<p class="nm">${esc(x)}</p>`).join('') : ''}
+        <p class="big">You are heroes.<br>Thank you for the inspiration.</p><small>real data: itechie.eu/sources.html</small>
+        <p class="big" style="margin-top:220px">Do not lose trust in yourself.</p>`;
       el.append(c); const h = c.offsetHeight, H = innerHeight, run = c.animate([{ transform: `translate(-50%, ${H}px)` }, { transform: `translate(-50%, ${-h - 40}px)` }], { duration: (h + H) / 46 * 1000, easing: 'linear', fill: 'forwards' });
       const done = () => { removeEventListener('keydown', done); if (el.classList.contains('over')) return; run.cancel(); c.remove(); setTimeout(() => { el.classList.add('over'); $('a', el).focus({ preventScroll: true }); }, 900); };
       run.onfinish = done; el.addEventListener('click', done, { once: true }); addEventListener('keydown', done);
