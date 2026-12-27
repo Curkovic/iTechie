@@ -1924,11 +1924,12 @@ const me = ++spoken, step = k => {
     $('#desktop').hidden = true; $('#off').hidden = false;
   }
   $('#power').onclick = boot;
-  function start() {      // phones get a notice first; "Open anyway" is remembered in this browser
-    const small = matchMedia('(max-width: 760px)').matches || (touch && Math.min(innerWidth, innerHeight) < 600);
-    if (!small || store.get('itos.mobileok', false)) return boot();
+  function start() {      // not for phones: the game needs a mouse and a keyboard. A window that gets big enough goes on
+    const small = () => matchMedia('(max-width: 760px)').matches || (touch && Math.min(innerWidth, innerHeight) < 600);
+    if (!small()) return boot();
     $('#boot').hidden = true; $('#mob').hidden = false;
-    $('#mob-go').onclick = () => { store.set('itos.mobileok', true); $('#mob').hidden = true; boot(); };
+    const again = () => { if (small()) return; removeEventListener('resize', again); $('#mob').hidden = true; boot(); };
+    addEventListener('resize', again);
   }
 
   // Expose a tiny API for tinkering from the dev console
