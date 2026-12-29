@@ -869,6 +869,7 @@
         <div><h3>WALLPAPER</h3><div class="swatches">${WALLS.map(([k, t]) => `<button class="btn ${S.wall === k ? 'on' : ''}" data-w="${k}">${t}</button>`).join('')}</div></div>
         <div><h3>MY NOTES</h3><p class="sysinfo" style="margin-bottom:10px">Notes you write live in ~guest, in this browser only. Nothing is uploaded or tracked.</p>
           <button class="btn" data-a="clear">Clear my notes</button></div>
+        ${GAME && !GAME.fresh() ? '<div><h3>GAME</h3><button class="btn" data-a="regame">Reset game</button></div>' : ''}
         <div><h3>NODE MONITOR</h3><div class="sysinfo mon">${(META.stats || []).map(([k, v, t]) => `<span title="${esc(t)}">${esc(k)}</span><b>${esc(v)}</b>`).join('')}
           ${META.feeds ? `<span>FEEDS</span><b>${esc(META.feeds)}</b>` : ''}${META.ai ? `<span>AI CORE</span><b>${esc(META.ai)}</b>` : ''}<span>UPTIME</span><b>${esc(META.uptime || '?')}</b></div></div>
         <div><h3>SYSTEM</h3><div class="sysinfo">
@@ -880,6 +881,9 @@
       if (c) { S.accent = c.dataset.c; applySettings(); render(); }
       const w = e.target.closest('[data-w]');
       if (w) { S.wall = w.dataset.w; applySettings(); render(); }
+      if (e.target.closest('[data-a=regame]')) {   // only there when the game has begun; everything about it lives in this browser
+        if (await ask(win, { label: 'Start the game again from the beginning?', input: false, ok: 'Reset' })) { GAME.reset(); location.replace(location.pathname); }
+      }
       if (e.target.closest('[data-a=clear]')) {
         if (await ask(win, { label: 'Delete all your notes in ~guest?', input: false, ok: 'Delete' })) { FS.children.home.children.guest = clone(GUEST_DEFAULT); saveFS(); toast('My notes', 'cleared'); }
       }
@@ -1332,6 +1336,7 @@ const me = ++spoken, step = k => {
           enter(f[path] || f['*']);
         });
       },
+      reset() { QUIT = true; stop(); clearInterval(clock); on = false; view = null; store.set('itos.rw', {}); store.set('itos.game', {}); },
       iss, box: () => node().box, nobox: () => !!node().nobox,
       canFwd: () => !s.done && !!node().fwd,
       forward() { if (!this.canFwd()) return false; stop(); enter(node().fwd); return true; },   // the letter, sent from Mail; also while they are typing
