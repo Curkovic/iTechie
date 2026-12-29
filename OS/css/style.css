@@ -25,6 +25,9 @@
 html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 15px; }
 button, input, textarea { font: inherit; color: inherit; background: none; border: 0; }
 button { cursor: pointer; }
+/* said out loud everywhere: Safari keeps the last pointer (hand, text) over places that leave it open */
+html, body, #desktop, #taskbar, .win, .win-body, .win-body div, .win-body section, .win-body article, .win-body p, .win-body span { cursor: default; }
+button *, a *, label, label * { cursor: pointer; } a[href] { cursor: pointer; } input, textarea { cursor: text; } input[type=checkbox] { cursor: pointer; } button:disabled, button:disabled * { cursor: default; }
 ::selection { background: var(--accent); color: #000; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: var(--line); }
@@ -846,3 +849,7 @@ body.saver #desktop::before { content: ""; position: absolute; inset: 0; backgro
 #taskbar, #ctx, .icon, .explorer .bar, .ex-side, .ex-status, .notepad .bar, .relay nav, .relay header, .relay footer .btn, .rl-msg time, .btn { -webkit-user-select: none; user-select: none; }
 .relay.low .rl-st { color: #ff3b5c; }   /* less than five minutes of air */
 .rl-msg strong { font-weight: 700; color: inherit; }   /* what the visitor has to type */
+
+/* own pointers, stronger than the general rule */
+.win-body .term, .win-body .term * { cursor: text; } .win-body .s-news .card, .win-body .s-news .card *, .win-body .mail li, .win-body .mail li *, .win-body .vp [data-href], .win-body .vp [data-href] *, .win-body .ovpn-list li, .win-body .ovpn-list li * { cursor: pointer; }
+.win-body .mail li.empty { cursor: default; } .win-body button span, .win-body a span, .win-body button p, .win-body a p, .win-body button div, .win-body a div { cursor: pointer; } #gone { cursor: none; } #gone.over { cursor: auto; } .titlebar, .titlebar .title, .titlebar .t-icon { cursor: move; } .notepad textarea[readonly] { cursor: default; }
