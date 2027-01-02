@@ -853,3 +853,24 @@ body.saver #desktop::before { content: ""; position: absolute; inset: 0; backgro
 /* own pointers, stronger than the general rule */
 .win-body .term, .win-body .term * { cursor: text; } .win-body .s-news .card, .win-body .s-news .card *, .win-body .mail li, .win-body .mail li *, .win-body .vp [data-href], .win-body .vp [data-href] *, .win-body .ovpn-list li, .win-body .ovpn-list li * { cursor: pointer; }
 .win-body .mail li.empty { cursor: default; } .win-body button span, .win-body a span, .win-body button p, .win-body a p, .win-body button div, .win-body a div { cursor: pointer; } #gone { cursor: none; } #gone.over { cursor: auto; } .titlebar, .titlebar .title, .titlebar .t-icon { cursor: move; } .notepad textarea[readonly] { cursor: default; }
+
+/* the start of the game: the map looks for somebody in the bunkers (takeover in os.js) */
+#take { position: fixed; inset: 0; z-index: 9900; background: #000; overflow: hidden; cursor: default; font-family: var(--mono); color: #cfd6dd; transition: opacity .6s; }
+#take.out { opacity: 0; pointer-events: none; }
+#take svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.6s, transform 1.6s cubic-bezier(.7, 0, .9, .4); }
+#take.s2 svg { opacity: 1; } #take.zoom svg { transform: scale(9); opacity: 0; }
+#take .tk-night { fill: #000; opacity: .55; }
+#take h1 { position: absolute; left: 0; right: 0; top: 50%; margin: -.6em 0 0; text-align: center; font: 700 clamp(30px, 5.2vw, 78px)/1.2 var(--sans); letter-spacing: .16em; color: #ff003c; opacity: 0; transition: opacity .8s; }
+#take.s1 h1 { opacity: 1; animation: tk-alarm 1.9s ease-in-out infinite; } #take.s2 h1 { opacity: 0; animation: none; }
+#take .tk-data, #take pre { position: absolute; bottom: 7%; margin: 0; font: 14px/1.7 var(--mono); opacity: 0; transition: opacity 1s; text-shadow: 0 0 6px #000, 0 0 6px #000; }
+#take .tk-data { right: 4%; text-align: right; color: var(--dim); } #take pre { left: 4%; height: 18.7em; }
+#take.s2 .tk-data, #take.s2 pre { opacity: 1; } #take.zoom .tk-data { opacity: 0; }
+#take pre b { font-weight: 500; } #take pre .no { color: #ff4d6d; } #take pre .yes, #take pre .open { color: #39ff14; } #take pre .open { font-size: 20px; }
+#take .tk-skip { position: absolute; left: 0; right: 0; bottom: 2%; text-align: center; font-size: 12px; color: #667; }
+#take .tk-b { opacity: 0; transition: opacity .3s; --c: var(--accent); } #take .tk-b.on { opacity: 1; } #take .tk-b.no { --c: #ff003c; opacity: .6; } #take .tk-b.yes { --c: #39ff14; }
+#take .tk-b circle { fill: var(--c); } #take .tk-b text { font: 500 9px var(--mono); fill: var(--c); }
+#take .tk-b .ring { fill: none; stroke: var(--c); stroke-width: 1.2; transform-box: fill-box; transform-origin: center; animation: tk-ring 1.4s ease-out infinite; } #take .tk-b.no .ring { display: none; }
+#take .tk-b .r2 { animation-delay: -.7s; } #take .tk-home.yes .ring { animation-name: tk-big; }
+@keyframes tk-alarm { 50% { opacity: .45; } }
+@keyframes tk-ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(2.6); opacity: 0; } } @keyframes tk-big { from { transform: scale(.3); opacity: 1; } to { transform: scale(5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #take h1, #take .ring { animation: none !important; } }

@@ -1931,7 +1931,11 @@ const me = ++spoken, step = k => {
     }
     guest();
     function finish() {
-      clear(); lg.hidden = true; $('#boot').hidden = true; $('#desktop').hidden = false;
+      clear(); lg.hidden = true; $('#boot').hidden = true;
+      if (GAME && GAME.fresh() && GAME.auto() && !small() && !/[?&]step=/.test(location.search)) takeover(desktop); else desktop();
+    }
+    function desktop() {
+      $('#desktop').hidden = false;
       BOOTED = Date.now(); tickClock(); renderIcons();
       setTimeout(() => { try { Apps.writer().minimize(); Apps.files(HOME + '/Downloads').minimize(); } catch (e) { } }, 120);   // the owner's last session, still open
       if (GAME && !small() && GAME.auto()) setTimeout(() => {   // somebody was here a minute ago
@@ -1950,6 +1954,45 @@ const me = ++spoken, step = k => {
       const lines = (LIVE.chat || []).flatMap(c => c.msgs.map(m => [c.who, m]));   // a cached AI line instead of a system notice
       if (lines.length) { const [who, m] = lines[Math.floor(Math.random() * lines.length)]; setTimeout(() => toast(who, m, true), 600); }
     }
+  }
+  /* the start of the game, only before the first message: the computer looks for anybody in the bunkers, on the real Earth of this minute.
+     Everybody is silent but 002, and that one is right here. The same numbers as `ping bunkers` in chapter four. A key skips it, the mouse does not. */
+  function takeover(done) {
+    const X = lon => (lon + 180) / 360 * 1000, Y = lat => (90 - lat) / 180 * 500, D = Math.PI / 180, hx = X(LON), hy = Y(LAT);
+    const BUNKERS = [['005', -31, 22], ['001', 65, -18], ['008', 62, 105], ['003', 56, -106], ['007', -26, 118], ['004', -15, -55], ['006', 48, 68]];
+    const n = Date.now() / 864e5 + 2440587.5 - 2451545, g = (357.528 + 0.9856003 * n) * D, l = (280.46 + 0.9856474 * n + 1.915 * Math.sin(g)) * D;   // where the Sun is right now
+    const dec = Math.asin(0.39782 * Math.sin(l)), sub = Math.atan2(0.91747 * Math.sin(l), Math.cos(l)) - (280.46061837 + 360.98564736629 * n) * D, pole = dec > 0 ? 500 : 0;
+    let night = `M0 ${pole}`; for (let lon = -180; lon <= 180; lon += 3) night += ` L${X(lon).toFixed(1)} ${Y(Math.atan(-Math.cos(lon * D - sub) / Math.tan(dec)) / D).toFixed(1)}`; night += ` L1000 ${pole} Z`;
+    const el = document.createElement('div'), km = GAME.iss(); el.id = 'take';
+    el.innerHTML = `<svg viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><image href="/world.svg" width="1000" height="500"/><path class="tk-night" d="${night}"/>
+      ${BUNKERS.map(([b, la, lo]) => `<g class="tk-b" data-b="${b}"><circle class="ring" cx="${X(lo)}" cy="${Y(la)}" r="9"/><circle class="ring r2" cx="${X(lo)}" cy="${Y(la)}" r="9"/><circle cx="${X(lo)}" cy="${Y(la)}" r="2.6"/><text x="${X(lo) + 8}" y="${Y(la) + 3}">${b}</text></g>`).join('')}
+      <g class="tk-b tk-home" data-b="002"><circle class="ring" cx="${hx}" cy="${hy}" r="9"/><circle class="ring r2" cx="${hx}" cy="${hy}" r="9"/><circle cx="${hx}" cy="${hy}" r="2.6"/><text x="${hx + 8}" y="${hy + 3}">002</text></g></svg>
+      <h1>EMERGENCY PROTOCOL</h1><p class="tk-data">${[META.threat && 'threat level  ' + META.threat.split(' · ')[0], META.temp && 'outside  ' + META.temp, km && 'iss  ' + km + ' km'].filter(Boolean).map(esc).join('<br>')}</p>
+      <pre></pre><div class="tk-skip">press any key to skip</div>`;
+    document.body.append(el);
+    const log = $('pre', el), svg = $('svg', el); let over = false; const wait = ms => new Promise(r => setTimeout(r, ms));
+    let au = null; try { au = new (window.AudioContext || window.webkitAudioContext)(); au.resume().catch(() => {}); } catch { }   // browsers stay silent until the visitor has clicked something on this page
+    const beep = (f, at, len, loud) => {   // one sonar tone that fades away
+      loud *= store.get('itos.vol', 35) / 35; if (!au || au.state !== 'running' || over || !loud) return; const t = au.currentTime + at, o = au.createOscillator(), a = au.createGain();
+      o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 0.985, t + len); a.gain.setValueAtTime(0.0001, t); a.gain.exponentialRampToValueAtTime(loud, t + 0.012); a.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(a).connect(au.destination); o.start(t); o.stop(t + len + 0.05);
+    };
+    const sonar = f => { beep(f, 0, 1.1, 0.16); beep(f, 0.28, 0.9, 0.05); beep(f, 0.56, 0.8, 0.018); };   // with its echo
+    const end = () => { if (over) return; over = true; if (au) setTimeout(() => au.close().catch(() => {}), 1200); removeEventListener('keydown', key, true); el.classList.add('out'); done(); setTimeout(() => el.remove(), 700); };
+    const key = e => { e.preventDefault(); e.stopPropagation(); end(); };
+    addEventListener('keydown', key, true); el.addEventListener('click', () => { if (au) au.resume().catch(() => {}); });   // the mouse never skips it, a click only wakes up the sound
+    const ping = async (b, yes) => {
+      const q = $(`[data-b="${b}"]`, el), s = document.createElement('span'); q.classList.add('on'); log.append(s); sonar(740);
+      for (let i = 1; i <= 5 && !over; i++) { s.textContent = `ping bunker ${b} ${'.'.repeat(i)}\n`; await wait(yes ? 480 : 190); }
+      s.innerHTML = `ping bunker ${b} ..... <b class="${yes ? 'yes' : 'no'}">${yes ? 'reply' : 'no answer'}</b>\n`; q.classList.add(yes ? 'yes' : 'no'); if (yes) { sonar(1110); setTimeout(() => sonar(1480), 190); }
+    };
+    (async () => {
+      await wait(700); el.classList.add('s1'); await wait(3000); el.classList.add('s2'); await wait(1900);
+      for (const [b] of BUNKERS) { if (over) return; await ping(b); await wait(260); }
+      await wait(900); if (over) return; await ping('002', true); await wait(1100); if (over) return;
+      log.insertAdjacentHTML('beforeend', '\n<b class="open">channel opened</b>'); [740, 1110, 1480].forEach((f, i) => beep(f, i * 0.13, 1.4, 0.09)); await wait(1900); if (over) return;
+      const m = svg.getScreenCTM(); svg.style.transformOrigin = `${hx * m.a + m.e}px ${hy * m.d + m.f}px`; el.classList.add('zoom'); await wait(1500); end();
+    })();
   }
   function reboot() { boot(); }
   function shutdown() {
