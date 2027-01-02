@@ -886,3 +886,9 @@ body.saver #desktop::before { content: ""; position: absolute; inset: 0; backgro
     font: 400 10px/1.2 var(--mono); letter-spacing: 0; text-transform: none; color: #b9c0c7; animation: ic-tip .12s .15s both; }
 }
 @keyframes ic-tip { from { opacity: 0; } }
+
+/* the last screen when Miles got out: his line under the link */
+#gone:has(.ms) { align-content: center; gap: 34px; } #gone a.ms { font-size: 15px; letter-spacing: .02em; color: #7d8c97; }
+
+/* one letter too long for the icon: keep it on one line */
+#mess .icon[data-file="itechie.eu.html"] span:last-child { white-space: nowrap; margin-inline: -12px; }

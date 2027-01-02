@@ -9,7 +9,7 @@ window.STORY.chapters.push({
     ['~/scripts/keys', 'ssh-keygen -f airlock', 'Generating public/private key pair.\nYour private key has been saved in airlock.private\nYour public key has been saved in airlock.public'],
   ],
   half: 'cat /et',
-  icons: { Bunker: [62, 14], 'not_a_password.txt': [70, 20], 'ana.jpg': [70, 3] },   // fixed places on the desktop in %, right of the chat and above the terminal
+  icons: { Bunker: [62, 14], 'not_a_password.txt': [70, 20], 'itechie.eu.html': [80, 20], 'ana.jpg': [70, 3] },   // fixed places on the desktop in %, right of the chat and above the terminal
   before: [],
   fs: { type: 'dir', children: {
     etc: { type: 'dir', children: {
@@ -28,6 +28,7 @@ window.STORY.chapters.push({
         'user_0413.docy': { type: 'file', content: 'BUNKER 002\nPERSONNEL FILE\n--------------------------------\nID          user_0413\nNAME        Ana\nGENDER      Female\nAGE         36\nJOB         Biologist\nJOINED      {d:2025-02-07:f}\nRELEASED    {d:2025-12-26:f}\n--------------------------------' },
       } } } },
       'not_a_password.txt': { type: 'file', content: 'door 407\n\n{word}123' },
+      'itechie.eu.html': { type: 'file', content: '', web: '/', eu: true },   // the site Miles writes for, so Luka could read him
     } }, scripts: { type: 'dir', children: {
       keys: { type: 'dir', children: {
         'airlock.private': { type: 'file', content: 'AIRLOCK 01 / MANUAL OVERRIDE\nprivate key. never give this to anyone.\n\n7f3a 09c1 e4d2 55b8 1b6e a0f7 c93d 2284\n6e11 d8f0 37ac 9b42 f05d 81ce 4a97 b3e6\n0412 c7d9 2ef8 6a13 958b e02c 74f1 dd50' },

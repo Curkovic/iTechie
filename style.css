@@ -2476,3 +2476,11 @@ a.tl-name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ft-short .ft-health dt, .ft-short .ft-health dd:nth-of-type(n+2) { display: none; } .ft-short .ft-health dd { margin-left: 0; }   /* footer line: only the status word */
 /* On This Day on the phone: fixed height, so nothing jumps while sliding over the timeline */
 @media (max-width: 760px) { .tlx { gap: 4px 12px; } .tlx .odx-y { flex: 1; } .tlx .odx-m { order: 3; flex: 0 0 100%; } .tlx-l { order: 4; } .tlx .odx-t { height: 6em; min-height: 0; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; } .tlx .odx-f { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } }
+
+/* ---------- Luka under the AI writers: the way into the game (/OS/). Needs a big screen, a mouse and a keyboard, so phones and tablets never see it ---------- */
+.lkx { gap: 12px; text-decoration: none; } .lkx .odx-t { flex: 1; }
+@media (max-width: 899px), (hover: none) and (pointer: coarse) { .lkx { display: none; } }
+.lkx-d { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--green, #2bdc6b); }
+.lkx b { margin-right: 6px; font-weight: 400; color: var(--yellow); }
+.lkx-c { display: inline-block; width: 7px; height: 1em; margin-left: 6px; vertical-align: -2px; background: var(--muted); animation: lkx-c 1.1s steps(1) infinite; } .lkx:hover .odx-t { color: var(--cyan); } .lkx:hover .lkx-c { background: var(--cyan); }
+@keyframes lkx-c { 50% { opacity: 0; } } @media (prefers-reduced-motion: reduce) { .lkx-c { animation: none; } }

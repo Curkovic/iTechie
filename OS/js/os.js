@@ -281,7 +281,7 @@
     const k = kindOf(baseName(path), n);
     if (k === 'folder') return Apps.files(path);
     if (k === 'app') return APPS.find(a => a.id === n.app).run();
-    if (n.web) return Apps.browser(n.web, { local: true });
+    if (n.web) return Apps.browser(n.web, { local: !n.eu });
     if (k === 'image') return Apps.image(path);
     if (k === 'link') return Apps.browser(n.content.trim());
     if (k === 'lock') return toast('Permission denied', `cannot open “${baseName(path)}”: -rwx------ operator operator`);
@@ -1197,7 +1197,7 @@
     if (s.done && (STEPS[s.node].ask || STEPS[s.node].go)) { s.done = false; s.wake = 0; }   // saved before this step got answers
     if (s.done && !s.wake && STEPS[s.node].sleep) s.wake = s.seen + STEPS[s.node].sleep[0] * 6e4;
     const jump = (location.search.match(/[?&]step=(\w+)/) || [])[1];   // testing: /OS/?step=door starts right there
-    if (jump && STEPS[jump]) { const k = Object.keys(STEPS); Object.assign(s, { began: BEGAN, log: [], node: jump, i: 0, h: 0, trust: 0, flags: {}, name: 'Operator', wake: 0, gseen: 0, done: false, closed: false, end: STEPS[jump].clock !== 0 && k.indexOf(jump) > k.indexOf('air') && k.indexOf(jump) < k.indexOf('rest') ? Date.now() + 24e5 : 0 }); }
+    if (jump && STEPS[jump]) { const k = Object.keys(STEPS); Object.assign(s, { began: BEGAN, log: [], node: jump, i: 0, h: 0, trust: 0, flags: /[?&]miles\b/.test(location.search) ? { gmiles: true } : {}, name: 'Operator', wake: 0, gseen: 0, lseen: 0, ...(STORY.miles && k.indexOf(jump) <= k.indexOf(STORY.miles.from) ? { miles: null } : {}), done: false, closed: false, end: STEPS[jump].clock !== 0 && k.indexOf(jump) > k.indexOf('air') && k.indexOf(jump) < k.indexOf('rest') ? Date.now() + 24e5 : 0 }); }
     let speaker = '';
     const deliver = () => STORY.chapters.forEach(c => (c.later || []).forEach(f => { const d = getNode(split(f.path)[0]); if (s.flags[f.flag] && d && !d.children[baseName(f.path)]) { d.children[baseName(f.path)] = { type: 'file', content: f.content }; fsListeners.forEach(fn => fn()); } }));
     deliver();
@@ -1241,15 +1241,18 @@
       return Math.sin(la) * Math.sin(d) + Math.cos(la) * Math.cos(d) * Math.cos(h) > -0.0145;
     };
     const outside = () => { const h = +new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/Zagreb', hour: '2-digit' }).slice(0, 2); return h >= 21 || h < 7 ? 'night' : !daylight() ? 'dark' : /rain|drizzle|shower|storm|thunder|snow/i.test(META.temp || '') ? 'rain' : 'day'; };
-    const enter = k => { if (k === 'resume' && s.after) k = s.after; if (STEPS[k].watch && !VPN.on) { s.after = k; k = 'vpnoff'; } if (STEPS[k].world) k = STEPS[k].world[outside()]; if (STEPS[k].sky) k = STEPS[k].sky[daylight() ? 0 : 1]; const n = STEPS[k]; s.node = k; s.i = s.h = 0; s.err = ''; setTimeout(() => dispatchEvent(new Event('itos-story'))); Object.assign(s.flags, n.set); deliver(); if (n.name) s.name = n.name; if (n.clock === 0) s.end = 0; else if (n.clock && !s.end) s.end = Date.now() + n.clock * 6e4; save(); run(); };
+    const enter = k => { if (k === 'resume' && s.after) k = s.after; if (STEPS[k].watch && !VPN.on) { s.after = k; k = 'vpnoff'; } if (STEPS[k].world) k = STEPS[k].world[outside()]; if (STEPS[k].sky) k = STEPS[k].sky[daylight() ? 0 : 1]; if (STEPS[k].flag) k = STEPS[k].flag[s.flags[STEPS[k].flag[0]] ? 1 : 2]; const n = STEPS[k]; s.node = k; s.i = s.h = 0; s.err = ''; setTimeout(() => dispatchEvent(new Event('itos-story'))); Object.assign(s.flags, n.set); deliver(); if (n.name) s.name = n.name; if (n.clock === 0) s.end = 0; else if (n.clock && !s.end) s.end = Date.now() + n.clock * 6e4; save(); run(); };
     const woke = () => { if (!s.done || !s.wake || Date.now() < s.wake) return false; const k = node().sleep[1]; s.wake = 0; s.done = false; enter(k); return true; };   // the sleep between two chapters is over
     let clock = 0; const tick = () => { if (on && woke()) return; if (!on || !s.end || s.done) return; if (Date.now() >= s.end) { stop(); s.end = 0; enter(STORY.late); } else tell(); };
     const type = (m, done) => {   // think, type, send
-      const o = typeof m === 'string' ? { t: m } : m; if (o.need && (o.need[0] === '!' ? META[o.need.slice(1)] : !META[o.need])) return done();
+      const o = typeof m === 'string' ? { t: m } : m; if (o.need && (o.need[0] === '!' ? META[o.need.slice(1)] : !META[o.need])) return done(); if (o.if && !s.flags[o.if]) return done();
+      if (o.open && !(view && view.near(!!node().group))) return later(() => type(m, done), 400);   // waits until the visitor has this chat open
       later(() => { typing = !o.sys; speaker = o.who || ''; tell(); later(() => { typing = false; push({ text: fill(o.t), ...(o.who && { who: o.who }), ...(o.sys && { sys: true }), ...(o.copy && { copy: true }), ...(o.img && { img: o.img }), ...(o.tall && { tall: true }), ...(o.stamp && { stamp: new Date().toLocaleString('sv-SE') }) }); if (o.fx) fx(o.fx); done(); }, o.sys ? 0 : o.type || Math.min(3600, 700 + fill(o.t).length * 42)); }, o.wait || 700);
     };
     const inHosts = () => /^\s*10\.0\.0\.2\s+bunker002\b/im.test((getNode('/etc/hosts.txt') || {}).content || '');
     let spoken = 0;   // a new line or an answer stops the old ones
+    // the last screen: the link home, and a word from Miles if he was saved
+    const last = () => '<a href="/">itechie.eu</a>' + (s.flags.msaved ? '<a class="ms" href="/rogue/">I got out. Tomorrow\'s column is on time. Miles</a>' : '');
     // after the end: what was real and what was not, and everybody who is on the ISS right now (live list). A click or a key skips to the link
     const credits = el => {
       const all = META.issnames || [], c = document.createElement('div'); c.id = 'credits';
@@ -1265,11 +1268,11 @@
       const done = () => { removeEventListener('keydown', done); if (el.classList.contains('over')) return; run.cancel(); c.remove(); setTimeout(() => { el.classList.add('over'); $('a', el).focus({ preventScroll: true }); }, 900); };
       run.onfinish = done; el.addEventListener('click', done, { once: true }); addEventListener('keydown', done);
     };
-    if (/[?&]credits\b/.test(location.search)) setTimeout(() => { const el = document.createElement('div'); el.id = 'gone'; el.className = 'black'; el.innerHTML = '<a href="/">itechie.eu</a>'; document.body.append(el); setTimeout(() => credits(el), 4200); });   // testing: /OS/?credits
+    if (/[?&]credits\b/.test(location.search)) setTimeout(() => { const el = document.createElement('div'); el.id = 'gone'; el.className = 'black'; el.innerHTML = last(); document.body.append(el); setTimeout(() => credits(el), 4200); });   // testing: /OS/?credits
     // the end: everything on the screen goes away, piece by piece. Nothing is really deleted, the next visit is a normal desktop again
     const destroy = () => {
       if (document.getElementById('gone')) return; s.flags.gone = true; save(); QUIT = true; spoken++;
-      const el = document.createElement('div'); el.id = 'gone'; el.innerHTML = '<a href="/">itechie.eu</a>'; document.body.append(el);
+      const el = document.createElement('div'); el.id = 'gone'; el.innerHTML = last(); document.body.append(el);
       const wait = ms => new Promise(r => setTimeout(r, ms)), files = [], walk = (n, q) => Object.entries(n.children || {}).forEach(([k, v]) => { files.push(q + '/' + k); walk(v, q + '/' + k); }); walk(FS, '');
       if (box) box.remove(); if (![...TTY].length) Apps.terminal();
       const x = [...TTY].pop(), relay = [...WM.wins.values()].find(w => w.relay); x.win.focus(); x.lock(true); x.clear();
@@ -1314,11 +1317,11 @@ const me = ++spoken, step = k => {
       x.win.el.classList.remove('st-call'); void x.win.el.offsetWidth; x.win.el.classList.add('st-call'); if (over) x.lock(true); step(0);
     };
     function run() {
-      const n = node(); if (!on) return; if (n.watch && !VPN.on) return enter(s.node); busy = true; tell(); if (n.cam) camera(n, () => { if (on && node() === n) enter(n.go); }); if (n.tty && !s.i) speak(n.tty, n.watch && (() => { if (on && node() === n) enter(n.go); }));
+      const n = node(); if (!on) return; if (n.watch && !VPN.on) return enter(s.node); busy = true; tell(); if (n.cam) camera(n, () => { if (on && node() === n) enter(n.go); }); if (n.tty && !s.i) speak(n.tty, (n.watch || n.take) && (() => { if (on && node() === n) enter(n.go); }));
       if (s.i < n.say.length) return type(n.say[s.i], () => { s.i++; save(); run(); });
-      if (n.watch || n.cam) return;
+      if (n.watch || n.take || n.cam) return;
       if (n.go) return n.hold ? later(() => enter(n.go), n.hold) : enter(n.go);
-      const ready = () => { if (n.destroy && !s.flags.gone) later(destroy, n.destroy); if (n.vpn && VPN.on) return enter(n.vpn); busy = false; if (n.end) s.done = true; if (n.sleep) { s.done = true; s.wake = Date.now() + n.sleep[0] * 6e4; } save(); tell(); if (!s.done) hint(); };
+      const ready = () => { if (n.destroy && !s.flags.gone) later(destroy, n.destroy); if (n.vpn && VPN.on) return enter(n.vpn); busy = false; if (n.end) s.done = true; if (n.sleep) { s.done = true; s.wake = Date.now() + n.sleep[0] * 6e4; } save(); tell(); if (!s.done) hint(); if (n.idle) later(() => enter(n.idle[1]), n.idle[0] * 1000); };   // idle = nobody answers, the story goes on
       if (n.quiet) later(ready, n.quiet); else ready();
     }
     function hint() {   // nothing happens: ask again, clearer every time
@@ -1335,7 +1338,7 @@ const me = ++spoken, step = k => {
     return {
       s, auto: () => (!s.done || (s.wake && Date.now() >= s.wake) || (node().destroy && !s.flags.gone)) && !s.closed, mail: () => STORY.chapters.flatMap(c => c.mail || []).filter(m => ORDER.indexOf(s.node) >= ORDER.indexOf(m.step)).map(m => ({ ...m, when: moved_(m.when) })), fresh: () => !s.log.length,
       typing: () => typing, group: () => !!node().group, speaker: () => speaker, online: () => !s.done, free: () => !busy && !s.done,
-      options: () => busy || s.done ? [] : (node().ask || []).filter(o => !o[3] || o[3] === s.err).map(o => [fill(o[0]), ...o.slice(1)]), files: () => !busy && !s.done && !!(node().file || node().code || node().day || node().input || node().words || node().any),
+      options: () => busy || s.done ? [] : (node().ask || []).filter(o => (!o[3] || o[3] === s.err) && (o[4] !== 'miles' || (!s.flags.gmiles && ((s.miles || {}).log || []).some(m => m.me)))).map(o => [fill(o[0]), ...o.slice(1)]), files: () => !busy && !s.done && !!(node().file || node().code || node().day || node().input || node().words || node().any),
       left: () => { if (!s.end || s.done) return ''; const m = Math.max(0, Math.ceil((s.end - Date.now()) / 1e3)); return `air ${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; },
       open(v) {
         const gone = Date.now() - s.seen; view = v; on = true; s.closed = false; save();
@@ -1348,7 +1351,8 @@ const me = ++spoken, step = k => {
         run();
       },
       close() { stop(); clearInterval(clock); on = false; view = null; if (!QUIT && !s.done) { s.closed = true; save(); } },
-      answer(i) { const o = this.options()[i]; if (o) act(() => { s.trust += o[2] || 0; push({ me: true, text: fill(o[0]) }); enter(o[1]); }); },
+      answer(i) { const o = this.options()[i]; if (o && o[4] === 'miles') { s.flags.gmiles = true; ['{name} added Miles', 'Miles joined'].forEach(t => push({ text: fill(t), sys: true })); return tell(); }   // he only reads along, the question stays
+        if (o) act(() => { s.trust += o[2] || 0; push({ me: true, text: fill(o[0]) }); enter(o[1]); }); },
       file(path) {
         act(() => {
           const f = node().file, pic = /\.(jpe?g|png|webp)$/i.test(path) && String((getNode(path) || {}).content || '').trim(); push(/^https:/.test(pic) ? { me: true, text: baseName(path), img: pic } : { me: true, file: baseName(path) });   // a photo shows as a photo
@@ -1407,7 +1411,7 @@ const me = ++spoken, step = k => {
         busy: "HR_Posta doesn't accept replies." },
     ];
     const FAV = GAME && { who: STORY.who, game: true, msgs: [], get live() { return GAME.online(); }, get seen() { return GAME.online() ? [GAME.typing() && !GAME.group() ? 'typing…' : 'online', GAME.left()].filter(Boolean).join(' · ') : 'just now'; } };
-    const GRP = GAME && { who: 'group 0412', game: true, group: true, msgs: [], live: true, seen: STORY.who + ', someone, you' };
+    const GRP = GAME && { who: 'group 0412', game: true, group: true, msgs: [], live: true, get seen() { return GAME.s.flags.gmiles && GAME.past('nowweknow') ? 'Miles, you' : STORY.who + ', someone, ' + (GAME.s.flags.gmiles ? 'Miles, ' : '') + 'you'; } };
     // in the game Miles is right under Luka, and the daily damage report comes from an AI in bunker 006 that nobody switched off: no name, he watches the cameras there, hears the news on the radio of the ISS when it flies over, and never answers
     const CHAT = (LIVE.chat || []).map(c => STORY && c.who === 'Grok' ? { ...c, who: 'no name', from: 'bunker 006', gap: 3, msgs: c.msgs.length ? ['iss overhead. listening', c.msgs[c.msgs.length - 1], 'iss gone'] : [] } : c);
     const list = [...(FAV ? [FAV] : []), ...(GRP && GAME.s.flags.group ? [GRP] : []), ...CHAT.filter(c => STORY && c.who === 'Miles'), ...(KINO.sms ? [KINO.sms] : []), ...INVITES, ...CHAT.filter(c => !STORY || c.who !== 'Miles')], win = createWindow({ title: 'Relay', icon: 'chat', w: 760, h: 540 }); win.relay = true;
@@ -1425,15 +1429,15 @@ const me = ++spoken, step = k => {
       "I'm at the market haggling over figs.", "deadline in 20 minutes. It was yesterday.", "I'm on the ferry, signal is goi…", "fjaka."];
     // in the game he is away until Luka said that everybody got out, then he answers questions (STORY.miles), kept with the rest of the game
     const M = STORY && STORY.miles, mg = M && (GAME.s.miles = GAME.s.miles || { at: 'start', log: [], q: [] });
-    let miles = M && !GAME.past(M.from) ? 'away' : 'online', extra = mg ? mg.log : [];
+    let miles = M && !GAME.past(M.from) ? 'away' : M && GAME.s.flags.msaved ? 'offline' : 'online', extra = mg ? mg.log : [];
     if (mg && mg.q.length) { mg.q.forEach(t => extra.push({ text: t, t: Date.now() })); mg.q = []; }   // the window was closed while he was typing
-    const mOn = () => miles !== 'offline' && miles !== 'away', mAsk = () => { if (!M || miles !== 'online') return []; const n = M[mg.at] || M.start; if (n.ask) return n.ask; if (n.any || n.end) return []; const h = M.hub.filter(o => !(mg.done || []).includes(o[1]) && (!o[2] || mData()[o[2]])); return h.length ? h.slice(0, 3) : [M.bye]; };
+    const mGone = () => GAME.s.flags.msaved, mOn = () => miles !== 'offline' && miles !== 'away', mAsk = () => { if (!M || miles !== 'online') return []; const n = M[mg.at] || M.start; if (n.ask) return n.ask; if (n.any || n.end) return []; const h = M.hub.filter(o => !(mg.done || []).includes(o[1]) && (!o[2] || mData()[o[2]])); return h.length ? h.slice(0, 3) : [M.bye]; };
     const mTell = () => {   // his lines, one after another
-      if (!WM.wins.has(win.id)) return; if (!mg.q.length) { miles = 'online'; GAME.keep(); return render(); }
+      if (!WM.wins.has(win.id)) return; if (!mg.q.length) { miles = mGone() ? 'offline' : 'online'; GAME.keep(); return render(); }
       miles = 'typing'; if (isMiles()) render(); else mNav();
-      setTimeout(() => { if (!WM.wins.has(win.id)) return; extra.push({ text: mg.q.shift(), t: Date.now() }); if (!mg.q.length) miles = 'online'; GAME.keep(); if (isMiles()) render(); else mNav(); if (mg.q.length) setTimeout(mTell, 300); }, 1100 + mg.q[0].length * 28);
+      setTimeout(() => { if (!WM.wins.has(win.id)) return; extra.push({ text: mg.q.shift(), t: Date.now() }); if (!mg.q.length) miles = mGone() ? 'offline' : 'online'; GAME.keep(); if (isMiles()) render(); else mNav(); if (mg.q.length) setTimeout(mTell, 300); }, 1100 + mg.q[0].length * 28);
     };
-    const isMiles = () => list[cur] && list[cur].who === 'Miles', mNav = () => { const b = [...win.body.querySelectorAll('nav [data-i]')].find(x => list[+x.dataset.i].who === 'Miles'); if (b) { b.querySelector('i').className = mOn() ? 'on' : ''; b.querySelector('small').textContent = miles === 'typing' ? 'typing…' : mOn() ? 'online' : 'offline · ' + (miles === 'away' ? list[+b.dataset.i].seen : 'just now'); } };
+    const isMiles = () => list[cur] && list[cur].who === 'Miles', mNav = () => { setTimeout(marks); const b = [...win.body.querySelectorAll('nav [data-i]')].find(x => list[+x.dataset.i].who === 'Miles'); if (b) { b.querySelector('i').className = mOn() ? 'on' : ''; b.querySelector('small').textContent = miles === 'typing' ? 'typing…' : mOn() ? 'online' : 'offline · ' + (miles === 'away' ? list[+b.dataset.i].seen : 'just now'); } };
     // what is real about Miles today: his newest columns, tomorrow's draft, his Croatian, the camera and the weather
     const mData = () => {
       const txt = p => (getNode(HOME + p) || {}).content || '', T = x => x.toLowerCase().replace(/(^|[\s\-])\S/g, c => c.toUpperCase()), m = LIVE.mail || {}, hr = txt('/Desktop/miles_croatian.txt'), day = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -1475,16 +1479,19 @@ const me = ++spoken, step = k => {
           + (!GAME.online() ? `<input disabled placeholder="${esc(FAV.who)} is offline. Messages can't be delivered."><button class="btn" disabled>Send</button>` : '');
       }
     };
+    // the number of new messages on Luka, the group and Miles: blinks in the list until that chat is opened
+    const marks = () => {
+      if (!GAME || !WM.wins.has(win.id)) return;
+      const mark = (c, n, o, k) => { const at = list.indexOf(c), b = at >= 0 && $(`nav [data-i="${at}"]`, win.body); if (o[k] == null) o[k] = c === GRP ? 0 : n; if (cur === at) o[k] = n; if (b) { b.classList.toggle('rl-call', n > o[k]); b.dataset.new = n - o[k]; } };
+      const L = GAME.s.log.filter(m => !m.me); mark(FAV, L.filter(m => !m.g).length, GAME.s, 'lseen'); mark(GRP, L.filter(m => m.g).length, GAME.s, 'gseen');
+      if (mg) mark(list.find(c => c.who === 'Miles'), mg.log.filter(m => !m.me).length, mg, 'seen');
+    };
     const gsend = () => { const i = $('.rl-ans input', win.body), t = i && i.value.trim(); if (t && GAME.files()) { i.value = ''; GAME.say(t); } };
     if (GAME) {
-      const see = () => { if (miles === 'away' && GAME.past(M.from)) { miles = 'online'; if (isMiles()) render(); else mNav(); }   // Luka said that everybody is out
+      const see = () => { if (miles === 'online' && mGone()) { miles = 'offline'; if (isMiles()) render(); else mNav(); }
+        if (miles === 'away' && GAME.past(M.from)) { miles = 'online'; if (isMiles()) render(); else mNav(); }   // Luka said that everybody is out
         if (GAME.s.flags.group && !list.includes(GRP)) { list.splice(1, 0, GRP); if (cur >= 1) cur++; const b = $('.relay', win.body); if (b) delete b.dataset.game; render(); }
-        const gi = list.indexOf(GRP), blink = () => {   // the group blinks in the list until it is opened
-          const gb = gi >= 0 && $(`nav [data-i="${gi}"]`, win.body); if (!gb) return;
-          const n = GAME.s.log.filter(m => m.g && !m.me).length; if (cur === gi) GAME.s.gseen = n;
-          const fresh = n - (GAME.s.gseen || 0); gb.classList.toggle('rl-call', fresh > 0); gb.dataset.new = fresh;
-        };
-        setTimeout(blink);
+        setTimeout(marks);
         if (list[cur] && list[cur].game) renderGame(); else { const b = $('nav button small', win.body); if (b) b.textContent = FAV.live ? FAV.seen : 'offline · ' + FAV.seen; } };
       see.near = g => {   // his chat is really visible: open, not minimised, not under another window
         const l = $('.rl-log', win.body); if (!list[cur] || !list[cur].game || !!list[cur].group !== !!g || !l || win.el.classList.contains('min')) return false;
@@ -1497,7 +1504,7 @@ const me = ++spoken, step = k => {
       win.body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.rl-ans input')) { e.stopPropagation(); e.stopImmediatePropagation(); gsend(); } });
     }
     const render = () => {
-      const c = list[cur]; if (!c) { win.body.innerHTML = '<div class="relay"><p>No conversations.</p></div>'; return; }
+      setTimeout(marks); const c = list[cur]; if (!c) { win.body.innerHTML = '<div class="relay"><p>No conversations.</p></div>'; return; }
       { const r = store.get(RELAY_READ, {}); if (!r[relayKey(c)]) { r[relayKey(c)] = 1; store.set(RELAY_READ, r); renderIcons(); } }
       if (c.game) return renderGame();
       const msgs = c.who === 'Grok' && c.msgs.length   // Grok's newest report, wrapped as a little chat

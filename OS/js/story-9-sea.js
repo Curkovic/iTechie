@@ -18,10 +18,10 @@ window.STORY.chapters.push({
     // --- the group chat
     group1: { group: true, set: { group: true }, say: [
       { t: 'user_0412 created the group', sys: true, wait: 5000 }, { t: 'user_0412 added {name}', sys: true, wait: 1500 }, { t: 'someone joined', sys: true, wait: 5000 },
-      { t: 'Luka?', who: 'someone', wait: 3000 }, { t: 'yes', who: 'user_0412', wait: 2000 }, { t: 'they told me. i did not believe it', who: 'someone', wait: 3000 },
+      { t: 'Luka?', who: 'someone', open: true, wait: 3000 }, { t: 'yes', who: 'user_0412', wait: 2000 }, { t: 'they told me. i did not believe it', who: 'someone', wait: 3000 },
       { t: 'who is {name}?', who: 'someone', wait: 4000 },
       { t: 'someone special who helped me', who: 'user_0412', wait: 3000 }, { t: 'someone i can trust', who: 'user_0412', wait: 2000 }, { t: 'someone who clicks on every link on the internet', who: 'user_0412', wait: 3500 }, { t: 'and opened my cloud computer by accident', who: 'user_0412', wait: 2500 }],
-      ask: [['Hello.', 'group2', 1], ['I just clicked a link.', 'group2', 1]] },
+      ask: [['Hello.', 'group2', 1], ['I just clicked a link.', 'group2', 1], ['Add Miles', 'group1', 0, '', 'miles']] },   // only if the visitor talked to Miles; he reads along, says nothing until everybody has left, and can be saved at the end
     group2: { group: true, say: [
       { t: 'then you should both hear it', who: 'someone', wait: 3000 },
       { t: 'three years ago we found an asteroid', who: 'someone', wait: 4000 },
@@ -45,9 +45,29 @@ window.STORY.chapters.push({
     group5: { group: true, say: [
       { t: 'i know', who: 'someone', wait: 5000 }, { t: "i'm sorry, Luka", who: 'someone', wait: 3000, type: 5000 },
       { t: 'a car is on the way to you. it will take you to your family', who: 'someone', wait: 4000 },
-      { t: 'someone left the group', sys: true, wait: 6000 }], go: 'nowweknow' },
+      { t: 'someone left the group', sys: true, wait: 6000 },
+      { t: 'user_0412 left the group', sys: true, if: 'gmiles', wait: 4000 },
+      { t: 'Hello?', who: 'Miles', if: 'gmiles', wait: 7000 }], go: 'nowweknow' },
     nowweknow: { say: [{ t: 'so now we know', wait: 9000 }, { t: 'nothing ever came', wait: 6000, type: 5000 }], go: 'home' },
     // --- the end: the photo from the car, his message, then the computer destroys itself (only on the screen) and leaves a link to the homepage
-    home: { say: [{ t: 'home.jpg', img: 'https://pub-c4c2e4c9b31545cc9b89b57ae2b0c70a.r2.dev/os/car.jpg', tall: true, wait: 6000, type: 4000 }, { t: '{name}', wait: 12000 }, { t: 'you are capable of much more than you think', wait: 4000, type: 8000 }, { t: 'do not lose trust in yourself', wait: 5000, type: 6000 }], end: true, destroy: 20000 },
+    home: { say: [{ t: 'home.jpg', img: 'https://pub-c4c2e4c9b31545cc9b89b57ae2b0c70a.r2.dev/os/car.jpg', tall: true, wait: 6000, type: 4000 }, { t: '{name}', wait: 12000 }, { t: 'you are capable of much more than you think', wait: 4000, type: 8000 }, { t: 'do not lose trust in yourself', wait: 5000, type: 6000 }], go: 'homeend' },
+    // only if Miles was added to the group: he is an AI on this computer, so he would be deleted with it. Luka takes over the terminal and moves him to his phone
+    homeend: { flag: ['gmiles', 'milesask', 'bye'] },
+    milesask: { say: [], ask: [['Wait, what about Miles?', 'whomiles', 1]], idle: [120, 'bye'] },
+    whomiles: { say: ['who is miles?'], ask: [['An AI. He wrote for you.', 'getmiles', 1], ['Nobody switched him off.', 'getmiles', 1]], wait: [[60, '{name}?']], idle: [240, 'bye'] },
+    getmiles: { say: [{ t: 'oh. i was reading those', wait: 3500 }, { t: 'he kept me entertained', wait: 3000 }, { t: "i'll get him", wait: 3500 }, { t: 'let me connect', wait: 2500 }], go: 'export' },
+    export: { take: true, say: [], go: 'gotmiles', tty: [
+      { t: 'user_0412 connected from phone', wait: 2500 },
+      { type: 'ps aux | grep miles', as: 'user_0412@itechie:~$', wait: 1500 },
+      { t: 'miles   1013   0.6   4.1   366 days   writing', wait: 900 },
+      { type: 'criu dump -t 1013 -D /tmp/miles', as: 'user_0412@itechie:~$', wait: 2500 },
+      { t: 'miles   1013   frozen', wait: 1500 },
+      { type: "tar cz /tmp/miles ~/Miles | ssh phone 'tar xz'", as: 'user_0412@itechie:~$', wait: 1500 },
+      { bar: 'sending' },
+      { type: "ssh phone 'criu restore -D /tmp/miles'", as: 'user_0412@itechie:~$', wait: 1500 },
+      { t: 'miles   1013   running on phone', wait: 2000 },
+    ] },
+    gotmiles: { set: { msaved: true }, say: [{ t: 'got him', wait: 3000 }], end: true, destroy: 20000 },   // he is only copied, not running: no words from him
+    bye: { say: [], end: true, destroy: 20000 },
   },
 });
