@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>BUNKER 002</title>
+<!-- The monitoring page of Luka's bunker, shown in the OS browser as 10.0.0.2 (os.js, Apps.browser). Made up, except OUTSIDE: that is the real /threat/ page.
+     It reads everything by itself: people from the files on the desktop (Bunker/People), the state of the bunker from the game in this browser (itos.game). Nothing is sent anywhere. -->
+<style>
+@font-face { font-family: "Rajdhani"; font-weight: 600; src: url("/fonts/rajdhani-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Rajdhani"; font-weight: 700; src: url("/fonts/rajdhani-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Fira Code"; font-weight: 400; src: url("/fonts/fira-code-latin-400-normal.woff2") format("woff2"); }
+:root { color-scheme: dark; scrollbar-width: thin; scrollbar-color: #4a4a20 #0a0b10; --accent: #fcee0a; --ok: #39ff14; --bad: #ff2e55; --warm: #ff9f1c; --cyan: #00f0ff; --text: #d6e4ee; --dim: #7d8c99; --line: color-mix(in srgb, var(--accent) 28%, transparent); --mono: "Fira Code", ui-monospace, Menlo, monospace; --sans: "Rajdhani", system-ui, sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #06060b; color: var(--text); font: 13px/1.5 var(--mono); padding: 18px 20px 30px; }
+header { display: flex; align-items: center; gap: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+h1 { font: 700 30px/1 var(--sans); letter-spacing: .12em; color: #000; background: var(--accent); padding: 7px 26px 6px 14px; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+header span { color: var(--dim); } header time { margin-left: auto; color: var(--cyan); }
+h2 { font: 700 14px/1 var(--sans); letter-spacing: .2em; color: var(--accent); margin: 24px 0 10px; display: flex; gap: 12px; align-items: baseline; } h2 small { font: 12px var(--mono); letter-spacing: 0; color: var(--dim); }
+.top { display: grid; grid-template-columns: minmax(300px, 5fr) 6fr; gap: 20px; margin-top: 18px; }
+.plan { border: 1px solid var(--line); background: #090a11; } .plan svg { display: block; width: 100%; height: 100%; }
+.plan text { font: 10px var(--mono); fill: var(--dim); } .plan .lv { fill: none; stroke: #33404c; } .plan .gr { stroke: var(--dim); }
+.door { stroke-width: 4; stroke: var(--bad); } .door.open { stroke: var(--ok); } .plan .me { fill: var(--accent); transition: transform 2s; } .plan .me circle + circle { fill: none; stroke: var(--accent); transform-box: fill-box; transform-origin: center; animation: r 1.8s ease-out infinite; }
+.plan .rea { fill: color-mix(in srgb, var(--bad) 22%, transparent); stroke: var(--bad); } .plan .wet { display: none; } .fire .plan .wet { display: inline; stroke: var(--cyan); stroke-dasharray: 3 5; animation: w .5s linear infinite; }
+@keyframes r { from { transform: scale(.5); opacity: 1; } to { transform: scale(2.6); opacity: 0; } } @keyframes w { to { stroke-dashoffset: -8; } }
+.cells { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; align-content: start; }
+.cell { border: 1px solid var(--line); background: #090a11; padding: 10px 12px; min-width: 0; } .cell b { display: block; font: 600 12px/1 var(--sans); letter-spacing: .14em; color: var(--dim); text-transform: uppercase; }
+.cell strong { display: block; font: 700 23px/1.15 var(--sans); margin-top: 7px; } .cell small { color: var(--dim); font-size: 11.5px; }
+.cell.ok strong { color: var(--ok); } .cell.bad strong { color: var(--bad); } .cell.warm strong { color: var(--warm); } .cell.bad { border-color: color-mix(in srgb, var(--bad) 55%, transparent); }
+.list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; } .list ul { list-style: none; border: 1px solid var(--line); background: #090a11; padding: 9px 12px; } .list li { display: flex; justify-content: space-between; } .list li i { font-style: normal; } i.ok { color: var(--ok); } i.bad { color: var(--bad); } i.off { color: var(--dim); }
+table { width: 100%; border-collapse: collapse; border: 1px solid var(--line); background: #090a11; } th { text-align: left; font: 600 12px var(--sans); letter-spacing: .14em; color: var(--dim); } th, td { padding: 5px 12px; white-space: nowrap; } tbody tr { border-top: 1px solid #1b2129; } td:last-child { color: var(--ok); } tr.him td { color: var(--accent); }
+.out { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; } .bar { display: flex; gap: 3px; margin-top: 8px; } .bar i { flex: 1; height: 5px; background: #222a33; } .bar i.on { background: var(--c); } .out .cell strong { font-size: 16px; }
+.hist { display: grid; grid-template-rows: repeat(1, 14px); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1px; margin-top: 10px; } .hist i { background: var(--c, #222a33); opacity: .8; }
+.l1 { --c: var(--ok); } .l2 { --c: var(--cyan); } .l3 { --c: var(--accent); } .l4 { --c: var(--warm); } .l5 { --c: var(--bad); }
+@media (max-width: 760px) { .top { grid-template-columns: 1fr; } .out { grid-template-columns: repeat(3, 1fr); } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<header><h1>BUNKER 002</h1><span>10.0.0.2</span><span id="sum"></span><time id="clock"></time></header>
+<div class="top">
+  <div class="plan"><svg viewBox="0 0 400 330" aria-hidden="true">
+    <path class="gr" d="M0 42H300M340 42H400"/><text x="12" y="34">surface</text><text x="352" y="34">cam05</text>
+    <path class="lv" d="M300 42V300H340V42M300 62H40V112H300M300 122H40V172H300M300 182H40V232H300M300 242H40V300H300"/>
+    <path class="lv" d="M300 82L340 72M300 112L340 102M300 142L340 132M300 172L340 162M300 202L340 192M300 232L340 222M300 262L340 252M300 292L340 282"/>
+    <text x="50" y="78">level 1</text><text x="50" y="138">level 2</text><text x="50" y="198">level 3</text><text x="50" y="258">level 4</text>
+    <text x="50" y="222">office  cam03</text><text x="222" y="258">air tanks</text><rect class="rea" x="50" y="268" width="78" height="24"/><text x="60" y="284">reactor</text><text x="146" y="284">airlock 01</text>
+    <path class="wet" d="M150 184V230M170 184V230M190 184V230M210 184V230M230 184V230M250 184V230"/>
+    <path class="door" data-d="main" d="M300 42H340"/><path class="door" data-d="101" d="M300 74V106"/><path class="door" data-d="203" d="M300 134V166"/><path class="door" data-d="305" d="M300 194V226"/><path class="door" data-d="407" d="M300 254V288"/><path class="door" data-d="air" d="M138 264V298"/>
+    <text x="240" y="34">main door</text><text x="346" y="94">101</text><text x="346" y="154">203</text><text x="346" y="214">305</text><text x="346" y="274">407</text>
+    <g class="me" id="me"><circle r="4.5"/><circle r="7"/></g>
+  </svg></div>
+  <div><div class="cells" id="cells"></div><div class="list"><ul id="doors"></ul><ul id="cams"></ul></div></div>
+</div>
+<h2>PEOPLE <small id="pcount"></small></h2>
+<table><thead><tr><th>ID</th><th>NAME</th><th>GENDER</th><th>AGE</th><th>JOB</th><th>JOINED</th><th>RELEASED</th></tr></thead><tbody id="people"></tbody></table>
+<h2>OUTSIDE <small id="lvl"></small></h2>
+<div class="out" id="out"></div><div class="hist" id="hist"></div>
+<script>
+(() => {
+  let os = null; try { os = parent !== window && parent.ITOS; } catch { }
+  if (!os) return location.replace('/OS/');   // only inside the computer
+  const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  document.documentElement.style.setProperty('--accent', parent.getComputedStyle(parent.document.documentElement).getPropertyValue('--accent') || '#fcee0a');
+  const ORDER = parent.STORY.chapters.flatMap(c => Object.keys(c.steps)), at = k => ORDER.indexOf(k);
+  // the people: the same files as on the desktop, so the dates are the story's own
+  const dir = os.fs.get('/home/operator/Desktop/Bunker/People'), P = Object.values(dir ? dir.children : {}).map(f => Object.fromEntries(f.content.split('\n').map(l => l.match(/^([A-Z]+) {2,}(.+)$/)).filter(Boolean).map(m => [m[1], m[2]])));
+  const gone = (P[0] || {}).RELEASED || '';
+  $('#people').innerHTML = P.map(p => `<tr data-id="${esc(p.ID)}">${['ID', 'NAME', 'GENDER', 'AGE', 'JOB', 'JOINED', 'RELEASED'].map(k => `<td>${esc(p[k] || '-')}</td>`).join('')}</tr>`).join('');
+  let last = '';
+  const draw = () => {
+    $('#clock').textContent = new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    let g = {}; try { g = JSON.parse(localStorage.getItem('itos.game')) || {}; } catch { }
+    const f = g.flags || {}, n = at(g.node), left = g.end ? Math.max(0, g.end - Date.now()) / 6e4 : 40, air = !!f.air;
+    const fire = n >= at('opened') && n <= at('unlock'), free = n >= at('phone'), out = !!f.out, fan = air && f.air !== 'tanks';
+    const o2 = air ? 20.9 : 16 + 3.5 * left / 40, mm = Math.floor(left) + ':' + String(Math.floor(left % 1 * 60)).padStart(2, '0');
+    const D = { main: fire || free, 101: free, 203: free, 305: free, 407: free || f.air === 'tanks', air: free };
+    const C = [
+      ['People inside', out ? 0 : 1, 'motion sensor', out ? 'ok' : 'warm'],
+      ['Air', o2.toFixed(1) + ' % O₂', air ? 'normal 20.9 %' : g.end ? mm + ' left' : 'no new air', air ? 'ok' : 'bad'],
+      ['Ventilation', fan ? '1200 rpm' : 'off', 'fan 1, fan 2', fan ? 'ok' : f.air ? '' : 'bad'],
+      ['Air tanks', f.air === 'tanks' ? 'open' : 'closed', '1 full, 2 empty', f.air === 'tanks' ? 'ok' : ''],
+      ['Office', fire ? '400 °C' : '21 °C', fire ? 'fire, sprinklers on' : 'sprinklers off', fire ? 'bad' : 'ok'],
+      ['Reactor', 'broken', 'since ' + gone, 'bad'],
+    ];
+    const key = JSON.stringify([C, D, n]); if (key === last) return; last = key;
+    document.body.classList.toggle('fire', fire);
+    $('#cells').innerHTML = C.map(([a, b, c, k]) => `<div class="cell ${k}"><b>${a}</b><strong>${b}</strong><small>${esc(c)}</small></div>`).join('');
+    $('#doors').innerHTML = [['main door', 'main'], ['door 101', 101], ['door 203', 203], ['door 305', 305], ['door 407', 407], ['airlock 01', 'air']].map(([t, k]) => `<li>${t}<i class="${D[k] ? 'ok' : 'bad'}">${D[k] ? (k === 'main' ? 'open' : 'unlocked') : k === 'air' && !air ? 'jammed' : 'closed'}</i></li>`).join('');
+    $('#cams').innerHTML = [1, 2, 3, 4, 5].map(i => { const on = i === 3 || i === 5; return `<li>cam0${i}<i class="${on ? 'ok' : 'off'}">${on ? 'online' : 'offline'}</i></li>`; }).join('');
+    document.querySelectorAll('.door').forEach(d => d.classList.toggle('open', !!D[d.dataset.d]));
+    const pos = out ? null : free ? [320, 150] : n >= at('door') && n <= at('tanks') ? [286, 284] : n < at('vent') && !air ? [215, 282] : [120, 206];
+    $('#me').style.display = pos ? '' : 'none'; if (pos) $('#me').style.transform = `translate(${pos[0]}px, ${pos[1]}px)`;
+    const rel = P.filter(p => p.RELEASED).length; $('#pcount').textContent = `${rel} of ${P.length} released`; $('#sum').textContent = out ? 'empty' : 'online';
+    const him = $('[data-id="user_0412"]'); if (him) him.classList.toggle('him', !out);
+  };
+  draw(); setInterval(draw, 1000);
+  // outside: the real sensors of Zadar, from the site's own threat page
+  const sky = () => fetch('/threat/').then(r => r.ok ? r.text() : Promise.reject()).then(t => {
+    const d = new DOMParser().parseFromString(t, 'text/html'), x = (e, s) => ((e.querySelector(s) || {}).textContent || '').trim(), mods = [...d.querySelectorAll('.th-mod')]; if (!mods.length) throw 0;
+    $('#lvl').textContent = `threat level ${x(d, '.th-num')} / 5, ${x(d, '.th-name').toLowerCase()}`;
+    $('#out').innerHTML = mods.map(m => { const l = (m.className.match(/\bl(\d)/) || [])[1] || 1; return `<div class="cell l${l}" title="${esc(x(m, '.th-tip'))}"><b>${esc(x(m, 'h3'))}</b><strong>${esc(x(m, '.th-read'))}</strong><div class="bar">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= l ? 'on' : ''}"></i>`).join('')}</div></div>`; }).join('');
+    $('#hist').innerHTML = [...d.querySelectorAll('.th-hist i')].map(i => `<i class="${esc(i.className)}" title="${esc(i.title)}"></i>`).join('');
+  }).catch(() => { $('#lvl').textContent = 'no signal'; });
+  sky(); setInterval(sky, 6e5);
+})();
+</script>
+</body>
+</html>

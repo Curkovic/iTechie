@@ -242,9 +242,9 @@
         el.style.left = Math.min(a.width - 80, Math.max(80 - el.offsetWidth, ox + ev.clientX - sx)) + 'px';
         el.style.top = Math.min(a.height - 34, Math.max(0, oy + ev.clientY - sy)) + 'px';
       };
-      const up = () => { bar.removeEventListener('pointermove', move); bar.removeEventListener('pointerup', up); };
+      const up = () => { bar.removeEventListener('pointermove', move); ENDS.forEach(k => bar.removeEventListener(k, up)); if (bar.hasPointerCapture(e.pointerId)) bar.releasePointerCapture(e.pointerId); }, ENDS = ['pointerup', 'pointercancel', 'lostpointercapture'];
       bar.addEventListener('pointermove', move);
-      bar.addEventListener('pointerup', up);
+      ENDS.forEach(k => bar.addEventListener(k, up));
     });
 
     focusWin(win);
@@ -453,10 +453,11 @@
   /* ---------- Browser (real iTechie pages, same site) ---------- */
   const BOOKMARKS = [['Home', '/'], ['News', '/news/'], ['Events', '/events/'], ['Weather', '/weather/'], ['City', '/city/'], ['Night Sky', '/sky/'],
     ['Launches', '/launches/'], ['Column', '/rogue/'], ['Incidents', '/incidents/'], ['Picks', '/picks/'], ['Posts', '/posts/'], ['Quiz', '/quiz/'], ['Arcade', '/games/']];
-  Apps.browser = (startUrl = '/', opt = {}) => {
+  const START_PAGE = STORY ? '10.0.0.2' : '/';   // what the browser opens first, and its home button: the bunker
+  Apps.browser = (startUrl = START_PAGE, opt = {}) => {
     const HOST = opt.end ? 'itechie.end' : opt.local ? 'itechie.local' : 'itechie.eu';
     // same game/page already open? bring that window to the front instead of opening a duplicate (the plain Web button still opens a new one)
-    const key = startUrl !== '/' ? HOST + startUrl : null;
+    const key = startUrl !== '/' && startUrl !== START_PAGE ? HOST + startUrl : null;
     const open = key && [...WM.wins.values()].find(w => w.startKey === key);
     if (open) { focusWin(open); return open; }
     const win = createWindow({ title: 'Web', icon: 'globe', w: 1000, h: 640 });
@@ -465,7 +466,7 @@
       <div class="bar"><button class="btn" data-a="back" title="Back">◀</button><button class="btn" data-a="fwd" title="Forward">▶</button>
       <button class="btn" data-a="reload" title="Reload">⟳</button><button class="btn" data-a="home" title="Home">⌂</button>
       <span class="lock">⛨</span><input class="path" spellcheck="false" autocomplete="off"><button class="btn" data-a="go">Go</button></div>
-      <div class="bookmarks">${BOOKMARKS.map(([t, u]) => `<button data-href="${u}">${t}</button>`).join('')}</div>
+      ${STORY ? '' : `<div class="bookmarks">${BOOKMARKS.map(([t, u]) => `<button data-href="${u}">${t}</button>`).join('')}</div>`}
       <div class="vp-wrap"><div class="loadbar"></div><iframe title="iTechie.eu" referrerpolicy="same-origin"></iframe></div></div>`;
     const fr = $('iframe', win.body), urlIn = $('.path', win.body), lb = $('.loadbar', win.body);
     const parse = raw => {
@@ -475,7 +476,20 @@
       if (!s.startsWith('/')) s = '/' + s;
       return { path: s };
     };
+    // the bunker network of the game: 10.0.0.2 is a page of its own (OS/bunker/), on the direct link between the two computers, so it works from the start; the other bunkers need OrbitVPN. The name works once it is in hosts.txt
+    const NET = '/OS/bunker/'; let net = '';
+    const lan = raw => {
+      const m = STORY && String(raw || '').trim().match(/^(?:https?:\/\/)?(10\.0\.0\.(\d+)|bunker(\d{3}))\/?$/i); if (!m) return false;
+      const host = m[1].toLowerCase(), named = !!m[3], known = !named || (getNode('/etc/hosts.txt')?.content || '').split('\n').some(l => /^\s*10\.0\.0\.2\s/.test(l) && l.trim().split(/\s+/).slice(1).includes(host));
+      const no = !known ? host + ': unknown host' : named || m[2] === '2' ? '' : !VPN.on ? `no route to ${host}. OrbitVPN is not connected` : host + ': no answer';
+      net = host; urlIn.value = host + '/'; lb.classList.remove('go'); void lb.offsetWidth; lb.classList.add('go');
+      if (no) { win.setTitle(host + ' — Web'); fr.srcdoc = `<body style="margin:0;height:100vh;display:grid;place-items:center;background:#06060b;color:#7d8c99;font:15px monospace">${esc(no)}</body>`; }
+      else { fr.removeAttribute('srcdoc'); fr.src = NET; }
+      return true;
+    };
+    const onVpn = () => { if (net && net !== '10.0.0.2' && net !== 'bunker002') lan(net); }; addEventListener('itos-vpn', onVpn); win.cleanups.push(() => removeEventListener('itos-vpn', onVpn));
     function go(raw) {
+      if (lan(raw)) return; net = ''; fr.removeAttribute('srcdoc');
       const u = parse(raw);
       if (u.ext) { window.open(u.ext, '_blank', 'noopener'); return toast('Web', 'Opened outside the terminal: ' + u.ext); }
       if (/^\/OS(\/|$)/i.test(u.path)) return toast('Web', 'You are already on this machine.');
@@ -485,6 +499,8 @@
     fr.addEventListener('load', () => {
       try {
         const loc = fr.contentWindow.location, doc = fr.contentDocument;
+        if (loc.protocol === 'about:' || (STORY && loc.pathname === NET)) { doc.addEventListener('pointerdown', () => focusWin(win), true); if (loc.pathname === NET) { net = net || '10.0.0.2'; urlIn.value = net + '/'; win.setTitle('BUNKER 002 — Web'); } return; }
+        net = '';
         if (/^\/OS(\/|$)/i.test(loc.pathname)) { fr.contentWindow.history.back(); return toast('Web', 'You are already on this machine.'); }
         doc.addEventListener('pointerdown', () => focusWin(win), true);   // clicks inside the page never reach the window itself
         urlIn.value = HOST + loc.pathname + loc.search + loc.hash;
@@ -499,13 +515,13 @@
         if (a === 'back') fr.contentWindow.history.back();
         else if (a === 'fwd') fr.contentWindow.history.forward();
         else if (a === 'reload') fr.contentWindow.location.reload();
-        else if (a === 'home') go('/');
+        else if (a === 'home') go(START_PAGE);
         else if (a === 'go') go(urlIn.value);
       } catch (err) { }
     });
     urlIn.addEventListener('keydown', e => { if (e.key === 'Enter') go(urlIn.value); });
     urlIn.addEventListener('focus', () => urlIn.select());
-    $('.bookmarks', win.body).addEventListener('click', e => { const b = e.target.closest('[data-href]'); if (b) go(b.dataset.href); });
+    if (!STORY) $('.bookmarks', win.body).addEventListener('click', e => { const b = e.target.closest('[data-href]'); if (b) go(b.dataset.href); });
     go(startUrl);
     return win;
   };
@@ -897,7 +913,7 @@
   const APPS = [
     { id: 'files', name: 'Files', icon: 'folder', run: () => Apps.files() },
     { id: 'terminal', name: 'Terminal', icon: 'term', run: () => Apps.terminal() },
-    { id: 'browser', name: 'Web', icon: 'globe', run: () => Apps.browser('/') },
+    { id: 'browser', name: 'Web', icon: 'globe', run: () => Apps.browser() },
     { id: 'galeb', name: 'Galeb', icon: 'gull', run: () => Apps.pulse() },
     { id: 'kino', name: 'Kino', icon: 'film', run: () => Apps.kino() },
     { id: 'writer', name: 'Writer', icon: 'doc', run: () => Apps.writer() },
@@ -910,8 +926,9 @@
     { id: 'settings', name: 'Settings', icon: 'gear', run: () => Apps.settings() },
     { id: 'trash', name: 'Trash', icon: 'trash', run: () => Apps.files(HOME + '/Trash') },
   ];
+  const START_ONLY = STORY ? ['galeb', 'kino', 'calendar', 'stars', 'sky'] : [], ONDESK = APPS.filter(a => !START_ONLY.includes(a.id));   // not needed in the game: only in the start menu, so the desktop stays calm
   // every desktop app is also a real launcher file in ~/Desktop, so Files and `ls ~/Desktop` match what the desktop shows
-  (dk => dk && dk.type === 'dir' && APPS.forEach(a => {
+  (dk => dk && dk.type === 'dir' && ONDESK.forEach(a => {
     const web = String(a.run).match(/browser\('([^']+)'/);
     dk.children[a.name + '.desktop'] = { type: 'file', app: a.id, icon: a.icon,
       content: `[Desktop Entry]\nType=Application\nName=${a.name}\nExec=${web ? 'web ' + web[1] : a.id}\nIcon=${a.icon}\nTerminal=false\n` };
@@ -1373,13 +1390,13 @@ const me = ++spoken, step = k => {
   Apps.relay = (who) => {
     const was = [...WM.wins.values()].find(w => w.relay);   // one Relay only: bring it to the front
     if (was) { was.el.classList.remove('min'); was.task.classList.remove('minimized'); focusWin(was); return was; }
-    // game invites on top: a friend in a Rizik lobby and Mom spamming her quiz score (date-seeded so it changes daily)
-    const dd = new Date().getDate(), topic = ['Croatia', 'Space', 'History', 'Survival', 'Science'][dd % 5];
+    // game invites on top: a friend in a Rizik lobby and Mom spamming her quiz score. Both were last here the day Luka was left alone: one year before the visitor starts (the story's own date)
+    const gone = '2025-12-26', dd = moved_(gone).getDate(), old = dates(`{d:${gone}:s}`), topic = ['Croatia', 'Space', 'History', 'Survival', 'Science'][dd % 5];
     const INVITES = [
-      { who: '420guy_zd2004', seen: 'online · in a lobby', live: true, msgs: [], busy: "420guy_zd2004 is in a game. Join to chat.",
+      { who: '420guy_zd2004', seen: old, old, msgs: [],
         card: { title: '🎲 420guy_zd2004 invited you to a game', text: 'RIZIK // Hrvatska · 1 of 4 seats taken · Normal', btn: 'Join game', url: '/rizik/' },
         after: "yo bro join, i'm Zagreb, you can be Zadar 😎" },
-      { who: 'Mom', seen: 'online', live: true, msgs: ['Hi sweetie 😘 look what I did!!'], busy: 'Mom is sharing this with everyone. Try again later.',
+      { who: 'Mom', seen: old, old, msgs: ['Hi sweetie 😘 look what I did!!'],
         card: { title: '🧠 iTechie Quiz', text: `Mom scored ${6 + dd % 4}/10 on the "${topic}" quiz! 🎉🎉 Can YOU beat her? Play now and check your score! 👉👉`, btn: 'PLAY NOW', url: '/quiz/', foot: 'Invite sent to all 57 contacts' }, after: '🙏😇✨' },
       // parcel SMS: pick-up deadline is always tomorrow
       { who: 'HR_Posta', seen: 'today', msgs: [(t => `Paket24 dostavio je paket LE553020909HR u paketomat City Galleria, POLACISCE 4 Zadar. Preuzmi ga prije ${String(t.getDate()).padStart(2, '0')}.${String(t.getMonth() + 1).padStart(2, '0')}.${t.getFullYear()} s kodom 544731 uz naplatu 0.00eur`)(new Date(Date.now() + 864e5))],
@@ -1463,8 +1480,8 @@ const me = ++spoken, step = k => {
       const open = on(c) && miles === 'online', more = isM(c) ? extra : [];
       win.body.innerHTML = `<div class="relay"><nav>${list.map((x, i) => `<button data-i="${i}" class="${i === cur ? 'on' : ''}"><i class="${on(x) ? 'on' : ''}"></i><b>${x.game && !x.group ? STAR : ''}${esc(x.who)}</b><small>${esc(st(x))}</small></button>`).join('')}</nav>
         <section><header><b>${esc(c.who)}</b><small>${esc(isM(c) || c.live ? st(c) : 'offline · last seen ' + c.seen)}</small></header><div class="rl-log">${msgs.map((m, i) =>
-          `<div class="rl-msg"><p>${esc(m)}</p><time>${new Date(base - (n - 1 - i) * 47 * 60e3).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>`).join('')}${c.card ? `<div class="rl-msg rl-card"><b>${esc(c.card.title)}</b><p>${esc(c.card.text)}</p>
-          <button class="btn rl-join" data-join="${esc(c.card.url)}">${esc(c.card.btn)}</button>${c.card.foot ? `<small>${esc(c.card.foot)}</small>` : ''}<time>${hm(Date.now() - 6 * 60e3)}</time></div>` : ''}${c.after ? `<div class="rl-msg"><p>${esc(c.after)}</p><time>${hm(Date.now() - 5 * 60e3)}</time></div>` : ''}${more.map(m =>
+          `<div class="rl-msg"><p>${esc(m)}</p><time>${c.old || new Date(base - (n - 1 - i) * 47 * 60e3).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>`).join('')}${c.card ? `<div class="rl-msg rl-card"><b>${esc(c.card.title)}</b><p>${esc(c.card.text)}</p>
+          <button class="btn rl-join" data-join="${esc(c.card.url)}">${esc(c.card.btn)}</button>${c.card.foot ? `<small>${esc(c.card.foot)}</small>` : ''}<time>${c.old || hm(Date.now() - 6 * 60e3)}</time></div>` : ''}${c.after ? `<div class="rl-msg"><p>${esc(c.after)}</p><time>${c.old || hm(Date.now() - 5 * 60e3)}</time></div>` : ''}${more.map(m =>
           `<div class="rl-msg${m.me ? ' me' : ''}"><p>${esc(m.text)}</p><time>${hm(m.t)}</time></div>`).join('')}</div>
         <footer>${open ? `<input maxlength="300" placeholder="Message ${esc(c.who)}…"><button class="btn" data-send>Send</button>`
           : `<input disabled placeholder="${esc(c.busy || c.who + " is offline. Messages can't be delivered.")}"><button class="btn" disabled>Send</button>`}</footer></section></div>`;
@@ -1493,7 +1510,7 @@ const me = ++spoken, step = k => {
   }
   function renderIcons() {
     const desk = getNode(HOME + '/Desktop'), files = desk && desk.type === 'dir' ? listDir(desk).filter(([, c]) => !c.app) : [];   // launchers = the app column
-    const apps = APPS.map(a => { const b = appBadge(a.id); return `<button class="icon" data-app="${a.id}"><span class="glyph">${I[a.icon]}</span>${b ? `<i class="ic-badge">${b}</i>` : ''}<span>${a.name}</span></button>`; }).join('');
+    const apps = ONDESK.map(a => { const b = appBadge(a.id); return `<button class="icon" data-app="${a.id}"><span class="glyph">${I[a.icon]}</span>${b ? `<i class="ic-badge">${b}</i>` : ''}<span>${a.name}</span></button>`; }).join('');
     if (small()) { $('#icons').innerHTML = apps + files.map(f => fileIcon(f)).join(''); $('#mess').innerHTML = ''; return; }
     $('#icons').innerHTML = apps;
     const W = innerWidth || 1, x0 = Math.min(60, ($('#icons').getBoundingClientRect().right + 14) / W * 100), x1 = Math.max(x0 + 10, 100 - (260 + 100) / W * 100);
@@ -1520,6 +1537,7 @@ const me = ++spoken, step = k => {
     box.addEventListener('dblclick', e => { const el = e.target.closest('.icon'); if (el && !moved) activateIcon(el); });
     box.addEventListener('keydown', e => { const el = e.target.closest('.icon'); if (el && e.key === 'Enter') activateIcon(el); });
   });
+  $('#desktop').addEventListener('click', e => { if (!e.target.closest('#icons .icon, #mess .icon')) document.querySelectorAll('#icons .icon.sel, #mess .icon.sel').forEach(x => x.classList.remove('sel')); });   // the empty desktop lets clicks through the two icon layers, so it has to listen itself
   // drag desktop files around; positions are remembered in this browser
   $('#mess').addEventListener('pointerdown', e => {
     const el = e.target.closest('.icon'); if (!el || e.button === 2) return;
@@ -1619,7 +1637,7 @@ const me = ++spoken, step = k => {
   };
 
   /* ---------- dock (pinned apps in the taskbar) + tray ---------- */
-  const DOCK = [['mail', 'Mail', () => Apps.mail()], ['folder', 'Files', () => Apps.files()], ['term', 'Terminal', () => Apps.terminal()], ['globe', 'Web', () => Apps.browser('/')]];
+  const DOCK = [['mail', 'Mail', () => Apps.mail()], ['folder', 'Files', () => Apps.files()], ['term', 'Terminal', () => Apps.terminal()], ['globe', 'Web', () => Apps.browser()]];
   function renderDock() {
     const n = unreadCount();
     $('#dock').innerHTML = DOCK.map(([ic, t], i) => `<button class="dk" data-d="${i}" title="${t}">${I[ic]}${ic === 'mail' && n ? `<i>${n}</i>` : ''}</button>`).join('');

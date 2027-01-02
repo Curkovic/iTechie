@@ -62,7 +62,6 @@ NEVER trust the cache. bump the version.`),
           'New Folder': d({}),
           'passwords.txt': f('nice try.\nuse a password manager. like a normal person.\n\n(this file is a reminder to myself. it has been here since 2023.)'),
           '~$aft_column_notes.docx': f('LOCK FILE: owned by operator. Writer did not close cleanly.'),
-          'Untitled-1.png': f(skyline(5, '#0d1014', '#1f4a66', '#ff003c')),
           'Shortcut to Shortcut to Files.url': f('/'),
           'New Folder (2)': d({ 'empty_on_purpose.txt': f('it is not empty. now it is.') }),
         }),
@@ -154,14 +153,6 @@ ZADAR
   water notices   check STATUS.txt (Vodovod)`),
         }),
         Pictures: d({
-          'zadar_night.svg': f(skyline(11, '#060a1a', '#5a2140', '#00f0ff')),
-          'riva_dusk.svg': f(skyline(29, '#1b1640', '#ff8a3d', '#fcee0a')),
-          Screenshots: d({
-            'Screenshot 2026-11-02 at 01.12.svg': f(skyline(91, '#0d1014', '#16212b', '#00f0ff')),
-            'Screenshot 2026-11-02 at 01.13.svg': f(skyline(92, '#0d1014', '#16212b', '#00f0ff')),
-            'Screenshot 2026-11-19 at 22.07.svg': f(skyline(93, '#0d1014', '#1b1640', '#fcee0a')),
-            'Screenshot 2026-11-30 at 03.58.svg': f(skyline(94, '#0d1014', '#3a0010', '#ff003c')),
-          }),
           Vacation: d({   // the images from /memo/ (AI-generated), shown straight from the site
             'IMG_0412_corgi_vs_seagull.jpeg': f('/memo/1ca.jpeg'),
             'IMG_0418_beach_nap_DO_NOT_POST.jpeg': f('/memo/3ca.jpeg'),

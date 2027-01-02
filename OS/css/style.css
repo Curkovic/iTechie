@@ -852,7 +852,8 @@ body.saver #desktop::before { content: ""; position: absolute; inset: 0; backgro
 
 /* own pointers, stronger than the general rule */
 .win-body .term, .win-body .term * { cursor: text; } .win-body .s-news .card, .win-body .s-news .card *, .win-body .mail li, .win-body .mail li *, .win-body .vp [data-href], .win-body .vp [data-href] *, .win-body .ovpn-list li, .win-body .ovpn-list li * { cursor: pointer; }
-.win-body .mail li.empty { cursor: default; } .win-body button span, .win-body a span, .win-body button p, .win-body a p, .win-body button div, .win-body a div { cursor: pointer; } #gone { cursor: none; } #gone.over { cursor: auto; } .titlebar, .titlebar .title, .titlebar .t-icon { cursor: move; } .notepad textarea[readonly] { cursor: default; }
+.win-body .mail li.empty { cursor: default; } .win-body button span, .win-body a span, .win-body button p, .win-body a p, .win-body button div, .win-body a div { cursor: pointer; } #gone { cursor: none; } #gone.over { cursor: auto; } .titlebar, .titlebar .title, .titlebar .t-icon, #icons .icon, #icons .icon *, #mess .icon, #mess .icon * { cursor: default; }   /* a real desktop shows the arrow there: no other pointer that could get stuck */
+ .notepad textarea[readonly] { cursor: default; }
 
 /* the start of the game: the map looks for somebody in the bunkers (takeover in os.js) */
 #take { position: fixed; inset: 0; z-index: 9900; background: #000; overflow: hidden; cursor: default; font-family: var(--mono); color: #cfd6dd; transition: opacity .6s; }
@@ -874,3 +875,11 @@ body.saver #desktop::before { content: ""; position: absolute; inset: 0; backgro
 @keyframes tk-alarm { 50% { opacity: .45; } }
 @keyframes tk-ring { from { transform: scale(.3); opacity: 1; } to { transform: scale(2.6); opacity: 0; } } @keyframes tk-big { from { transform: scale(.3); opacity: 1; } to { transform: scale(5); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #take h1, #take .ring { animation: none !important; } }
+
+/* desktop icons: hovering says how to open them, small and inside the icon's own frame */
+@media not all and (pointer: coarse) {
+  #mess .icon { padding-bottom: 22px; }
+  #icons .icon:hover::after, #mess .icon:hover::after { content: "double click"; position: absolute; left: 0; right: 0; bottom: 5px; text-align: center; white-space: nowrap; pointer-events: none;
+    font: 400 10px/1.2 var(--mono); letter-spacing: 0; text-transform: none; color: #b9c0c7; animation: ic-tip .12s .15s both; }
+}
+@keyframes ic-tip { from { opacity: 0; } }
