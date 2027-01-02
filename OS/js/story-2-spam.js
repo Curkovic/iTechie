@@ -5,7 +5,7 @@ window.STORY.chapters.push({
     'my_girl.heic': { type: 'file', content: 'ftypheic mif1 8f3c21d07e' },   // nothing on this computer opens it, only he sees it
   } } } } } } } },
   // in the Mail app from this step on; the letter is old, so it is there from the start
-  mail: [{ step: 'start', id: 'letter', box: 'spam', from: 'Ana', addr: 'ana@home.end', to: 'user_0412', fwd: 'user_0412@bunker.end', when: '2026-01-14T23:41', subj: 'just in case',
+  mail: [{ step: 'start', id: 'letter', box: 'spam', from: 'Ana', addr: 'ana@home.end', to: 'user_0412', fwd: 'user_0412@10.0.0.2', when: '2026-01-14T23:41', subj: 'just in case',
     body: `Luka,
 
 I know you won't read this. I'm writing just in case.

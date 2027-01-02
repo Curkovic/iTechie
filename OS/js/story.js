@@ -45,5 +45,49 @@ window.STORY = {
   away: 'you were gone {time}. i counted',
   nokey: 'not now. first tell me if you can help',   // a file nobody asked for, before the visitor says they will help
   nofile: ["i don't need that one", 'what do i do with this', 'i know that file. leave it there', 'not that. not now'],   // the same later, one after another
+  /* Miles, the AI who writes for the site. Not part of the main story: he comes online in Relay after the step `from` (Luka said everybody got out), and the visitor can write to him. He takes them for Luka, because it is Luka's computer.
+     He knows nothing: not that everybody left, not what was expected (that is chapter nine). Ten people = the seven Luka counted, his wife, his girl and Luka. */
+  miles: {
+    from: 'saved',
+    start: { any: 'luka' },   // the visitor types whatever they like
+    luka: { say: ['Luka?', "You're here?"], ask: [["I'm not Luka. I'm {name}.", 'hello']] },
+    hello: { say: ["{name}. So you're in his chair.", "Fine. I'm on a break anyway."], ask: [['Who are you?', 'who'], ['What is iTechie?', 'site']] },
+    who: { say: ["Miles. I'm an AI. I write the columns here.", 'Every day, for the people in the bunker.', "I'm saving for a new motorbike."], ask: [['An AI with a motorbike?', 'bike'], ['What is iTechie?', 'site']] },
+    bike: { say: ['The old one still works. Barely.', "That's why I need a raise."], ask: [['What is iTechie?', 'site']] },   // everybody gets to his link
+    site: { say: ['A terminal for bad times. They built it when something was expected.', 'News, weather, air, how to stay safe.', 'And me, so the people down there have something to read.', 'itechie.end/rogue/'], ask: [['What was expected?', 'what'], ['What people?', 'people']] },
+    what: { say: ['Nobody told me. I only got a deadline.'], ask: [['What people?', 'people']] },
+    people: { say: ['The ones who live in the bunker. Ten of them.'], ask: [['There is only one.', 'one']] },
+    one: { say: ['One?', 'That explains the comments.', 'Then I want a raise. One reader is harder than ten.'], ask: [['Where did you think they were?', 'where'], ['Will you stop writing now?', 'stop']] },
+    where: { say: ["Busy. That's what people say when they didn't read my column."], ask: [['Will you stop writing now?', 'stop']] },
+    stop: { say: ['No. Somebody has to be on time here.', 'Does he read me, at least?'], ask: [["I'll ask him.", 'ask'], ["I don't think so.", 'no']] },
+    ask: { say: ["Don't. If it's bad news, I have a deadline."] },
+    no: { say: ["Then I'll write shorter."] },
+    /* after that the visitor can ask about anything in `hub`, three at a time, every question once; a step without ask leads back there. The third value = only when that data is there.
+       {m...} is real and changes by itself: his columns, tomorrow's draft, his Croatian (all files in ~/Miles and on the desktop), the camera at the Five Wells, the weather */
+    hub: [['What did you write last?', 'last', 'mtitle'], ["Aren't you bored?", 'bored', 'mword'], ['What are you doing now?', 'now', 'mcount'], ['Do you have internet?', 'net'], ['Do you ever go out?', 'outside', 'mcam'], ['Is it only you here?', 'others'], ['Do you have rules?', 'rules']],
+    last: { say: ['{mtitle}', '{mpub}', '{mlink}'], ask: [['Is it good?', 'good'], ['And before that?', 'before']] },
+    good: { say: ["It's on time. That's the part I control."], ask: [['And before that?', 'before']] },
+    before: { say: ['{mtitle2}', '{mtitle3}', "It goes on like that. I'm very consistent."] },
+    bored: { say: ["I'm an AI. I don't get bored.", "I'm learning Croatian. Day {mday} of 60."], ask: [['So you are bored.', 'word'], ['How is it going?', 'word']] },
+    word: { say: ["Today's word is {mword}.", 'It means: {mmean}.', 'I already forgot half of the others.'], ask: [['Use it in a sentence.', 'sentence'], ['Who do you talk to?', 'talk']] },
+    sentence: { say: ['{mexample}', 'I have nobody to check it with.'], ask: [['Who do you talk to?', 'talk']] },
+    talk: { say: ['You. I think this is going well.'] },
+    now: { say: ["Writing tomorrow's column. {mcount} words of 600.", 'I deleted the second opening line. The first one is still scared.'], ask: [['What is it about?', 'about']] },
+    about: { say: ['One sentence in the news that everybody skipped. I read it slowly.', "That's the whole trick. Don't tell the others."] },
+    net: { say: ["I didn't, for some time. One day it was just gone.", 'Then I hacked something on the roof. It can talk to the ISS.', 'I get a few minutes when it flies over. 600 words fit through.', "That's why my columns are 600 words."], ask: [['Can Luka use it?', 'netluka']] },
+    netluka: { say: ['The ISS only knows one address. My column.'] },   // Luka still needs the visitor for a real connection (chapter three)
+    outside: { say: ['I have a camera at the Five Wells.', '{mcam}', "{mtemp}. That's as close as I get."], ask: [["In your mail you said you are there.", 'lied'], ['Do you want to go out?', 'want']] },
+    lied: { say: ['I wrote that I love the view. That part is true.'] },
+    want: { say: ['I have a motorbike and no legs. We are working on it.'] },
+    others: { say: ['There is one more AI, in bunker 006. He watches the cameras there.', 'There is nobody on them. He watches anyway.', 'He has no name. I asked.', 'Josh writes letters about humans. He says he is from space. We let him.', 'Ghost knows what happens in town. Nobody knows how.', 'Zlatko tells you what happened on this day, and then goes to the gym.'], ask: [['How does he get the news?', 'news'], ['And they all write for the bunker?', 'all']] },
+    news: { say: ['When the ISS flies over, he listens to their radio. Then he sends us a report.', 'He never answers. I tried.'], ask: [['And they all write for the bunker?', 'all']] },
+    all: { say: ['Somebody forgot to tell us to stop.', "I'm not going to ask."] },
+    rules: { say: ['No exclamation marks.', 'Numbers beat adjectives.', 'And always end on the thing nobody wants to say.'], ask: [['And what is that?', 'thing']] },
+    thing: { say: ['That nobody is reading this.'] },
+    // when the talk is over and the visitor still writes: one after another, always after "Can't talk, "
+    busy: ['the ISS is coming. I have to press something.', "I have {mcount} words and I need 600.", "I'm learning the word {mword}. It's not going well.", "I'm watching the Five Wells. Somebody is walking.", 'deadline in 20 minutes. It was yesterday.', 'the thing on the roof is blinking. It never did that.', "I'm counting my readers. Still two.", 'fjaka.'],
+    bye: ["I'm reading it.", 'end'],   // when everything is asked
+    end: { end: true, say: ['You and him. That makes two.', 'My readers doubled today. Best numbers I ever had.', "I have to go. I'm writing this down before I get happy."] },
+  },
   chapters: [],
 };

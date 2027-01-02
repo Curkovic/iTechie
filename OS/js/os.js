@@ -1190,7 +1190,9 @@
   let QUIT = false;   // shutting down closes the windows, that is not the visitor closing Relay
   const GAME = STORY && (() => {
     const STEPS = Object.assign({}, ...STORY.chapters.map(c => c.steps)), CH = STORY.chapters[0];
-    let old = store.get('itos.game', {}); if (old.v !== STORY.version || !STEPS[old.node] || /[?&]new\b/.test(location.search)) old = {};
+    // a new game = the computer as it was found: icons in their places, mail and chats unread, no typed commands. The visitor's own notes, colors and volume stay
+    const forget = () => ['itos.pos', 'itos.apos', 'itos.mailread', 'itos.relayread', 'itos.history'].forEach(store.del);
+    let old = store.get('itos.game', {}); if (old.v !== STORY.version || !STEPS[old.node] || /[?&]new\b/.test(location.search)) old = {}; if (/[?&]new\b/.test(location.search)) forget();
     const s = Object.assign({ v: STORY.version, log: [], node: STORY.start, i: 0, h: 0, trust: 0, flags: {}, name: '', end: 0, wake: 0, done: false, closed: false, seen: Date.now(), began: BEGAN }, old), ORDER = Object.keys(STEPS);
     if (s.done && (STEPS[s.node].ask || STEPS[s.node].go)) { s.done = false; s.wake = 0; }   // saved before this step got answers
     if (s.done && !s.wake && STEPS[s.node].sleep) s.wake = s.seen + STEPS[s.node].sleep[0] * 6e4;
@@ -1354,7 +1356,8 @@ const me = ++spoken, step = k => {
           enter(f[path] || f['*']);
         });
       },
-      reset() { QUIT = true; stop(); clearInterval(clock); on = false; view = null; store.set('itos.rw', {}); store.set('itos.game', {}); },
+      past: k => ORDER.indexOf(s.node) >= ORDER.indexOf(k), keep: () => save(),
+      reset() { QUIT = true; stop(); clearInterval(clock); on = false; view = null; store.set('itos.rw', {}); store.set('itos.game', {}); forget(); },
       iss, box: () => node().box, nobox: () => !!node().nobox,
       canFwd: () => !s.done && !!node().fwd,
       forward() { if (!this.canFwd()) return false; stop(); enter(node().fwd); return true; },   // the letter, sent from Mail; also while they are typing
@@ -1405,9 +1408,11 @@ const me = ++spoken, step = k => {
     ];
     const FAV = GAME && { who: STORY.who, game: true, msgs: [], get live() { return GAME.online(); }, get seen() { return GAME.online() ? [GAME.typing() && !GAME.group() ? 'typing…' : 'online', GAME.left()].filter(Boolean).join(' · ') : 'just now'; } };
     const GRP = GAME && { who: 'group 0412', game: true, group: true, msgs: [], live: true, seen: STORY.who + ', someone, you' };
-    const list = [...(FAV ? [FAV] : []), ...(GRP && GAME.s.flags.group ? [GRP] : []), ...(KINO.sms ? [KINO.sms] : []), ...INVITES, ...(LIVE.chat || [])], win = createWindow({ title: 'Relay', icon: 'chat', w: 760, h: 540 }); win.relay = true;
+    // in the game Miles is right under Luka, and the daily damage report comes from an AI in bunker 006 that nobody switched off: no name, he watches the cameras there, hears the news on the radio of the ISS when it flies over, and never answers
+    const CHAT = (LIVE.chat || []).map(c => STORY && c.who === 'Grok' ? { ...c, who: 'no name', from: 'bunker 006', gap: 3, msgs: c.msgs.length ? ['iss overhead. listening', c.msgs[c.msgs.length - 1], 'iss gone'] : [] } : c);
+    const list = [...(FAV ? [FAV] : []), ...(GRP && GAME.s.flags.group ? [GRP] : []), ...CHAT.filter(c => STORY && c.who === 'Miles'), ...(KINO.sms ? [KINO.sms] : []), ...INVITES, ...CHAT.filter(c => !STORY || c.who !== 'Miles')], win = createWindow({ title: 'Relay', icon: 'chat', w: 760, h: 540 }); win.relay = true;
     const onSms = () => {
-      const old = list.findIndex(c => c.who === 'KINO'), at = FAV ? 1 : 0;
+      const old = list.findIndex(c => c.who === 'KINO'), at = FAV ? list.findIndex(c => c.who === 'Miles') + 1 || 1 : 0;
       if (old >= 0) list[old] = KINO.sms; else { list.splice(at, 0, KINO.sms); if (cur >= at) cur++; }
       const box = $('.relay', win.body), typed = ($('.rl-ans input:not([disabled])', win.body) || {}).value; if (box) delete box.dataset.game;   // the game chat redraws its list only when told to
       render(); const i = $('.rl-ans input:not([disabled])', win.body); if (i && typed) i.value = typed;
@@ -1418,13 +1423,34 @@ const me = ++spoken, step = k => {
     const MILES_BUSY = ["I'm at my friend's place, we're playing GTA VI.", "I'm on the motorbike. The old one, obviously.", "the bura took my umbrella, I'm chasing it.",
       "I'm at the Sea Organ recording \"ambience\" for a column.", "I'm in the queue at the post office. Day three.", "my mum is on the other line. She wins.",
       "I'm at the market haggling over figs.", "deadline in 20 minutes. It was yesterday.", "I'm on the ferry, signal is goi…", "fjaka."];
-    let miles = 'online', extra = [];
+    // in the game he is away until Luka said that everybody got out, then he answers questions (STORY.miles), kept with the rest of the game
+    const M = STORY && STORY.miles, mg = M && (GAME.s.miles = GAME.s.miles || { at: 'start', log: [], q: [] });
+    let miles = M && !GAME.past(M.from) ? 'away' : 'online', extra = mg ? mg.log : [];
+    if (mg && mg.q.length) { mg.q.forEach(t => extra.push({ text: t, t: Date.now() })); mg.q = []; }   // the window was closed while he was typing
+    const mOn = () => miles !== 'offline' && miles !== 'away', mAsk = () => { if (!M || miles !== 'online') return []; const n = M[mg.at] || M.start; if (n.ask) return n.ask; if (n.any || n.end) return []; const h = M.hub.filter(o => !(mg.done || []).includes(o[1]) && (!o[2] || mData()[o[2]])); return h.length ? h.slice(0, 3) : [M.bye]; };
+    const mTell = () => {   // his lines, one after another
+      if (!WM.wins.has(win.id)) return; if (!mg.q.length) { miles = 'online'; GAME.keep(); return render(); }
+      miles = 'typing'; if (isMiles()) render(); else mNav();
+      setTimeout(() => { if (!WM.wins.has(win.id)) return; extra.push({ text: mg.q.shift(), t: Date.now() }); if (!mg.q.length) miles = 'online'; GAME.keep(); if (isMiles()) render(); else mNav(); if (mg.q.length) setTimeout(mTell, 300); }, 1100 + mg.q[0].length * 28);
+    };
+    const isMiles = () => list[cur] && list[cur].who === 'Miles', mNav = () => { const b = [...win.body.querySelectorAll('nav [data-i]')].find(x => list[+x.dataset.i].who === 'Miles'); if (b) { b.querySelector('i').className = mOn() ? 'on' : ''; b.querySelector('small').textContent = miles === 'typing' ? 'typing…' : mOn() ? 'online' : 'offline · ' + (miles === 'away' ? list[+b.dataset.i].seen : 'just now'); } };
+    // what is real about Miles today: his newest columns, tomorrow's draft, his Croatian, the camera and the weather
+    const mData = () => {
+      const txt = p => (getNode(HOME + p) || {}).content || '', T = x => x.toLowerCase().replace(/(^|[\s\-])\S/g, c => c.toUpperCase()), m = LIVE.mail || {}, hr = txt('/Desktop/miles_croatian.txt'), day = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const cols = Object.values((getNode(HOME + '/Miles/published') || {}).children || {}).map(n => n.content.split('\n')).map(l => [T(l[0]), Date.parse((l.find(x => /· \d/.test(x)) || '').split('· ').pop())]).filter(c => c[1]).sort((a, b) => b[1] - a[1]).map(c => c[0] + ', ' + new Date(c[1]).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }));
+      const w = hr.match(/TODAY:\s+(.+?)\s+\/[^\n]*\n\s+([^\n]+)\n\s+("[^\n]+")/) || [];
+      return { mtitle: m.head, mpub: m.date && Date.parse(m.date) === Date.parse(day) ? 'Published today. 600 words, mostly.' : 'Published on ' + m.date + '. 600 words, mostly.', mlink: 'itechie.end' + (m.url || '/rogue/'), mtitle2: cols[1], mtitle3: cols[2],
+        mday: (hr.match(/day (\d+)\/60/) || [])[1], mword: w[1], mmean: w[2], mexample: w[3], mcount: (txt('/Miles/drafts/tomorrow.txt').match(/word count: (\d+)/) || [])[1], mcam: (LIVE.cam || {}).text, mtemp: (META.temp || '').split(' · ')[0] };
+    };
+    const mFill = t => t.replace(/\{name\}/g, GAME.s.name || 'Operator').replace(/\{(m\w+)\}/g, (_, k) => mData()[k] || ''), mGo = (text, k) => { extra.push({ me: true, text, t: Date.now() }); mg.at = k; mg.q = M[k].say.map(mFill).filter(Boolean); (mg.done = mg.done || []).push(k); GAME.keep(); mTell(); };
+    const mBusy = () => { const d = mData(), L = M.busy.filter(t => (t.match(/\{(m\w+)\}/g) || []).every(k => d[k.slice(1, -1)])); mg.ex = (mg.ex || 0) + 1; return mFill(L[(mg.ex - 1) % L.length]); };
+    const mAnswer = i => { const o = mAsk()[i]; if (o) mGo(mFill(o[0]), o[1]); };
     const hm = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const send = () => {
       const inp = $('.relay footer input', win.body), text = inp && inp.value.trim();
-      if (!text || miles !== 'online') return;
+      if (!text || miles !== 'online') return; if (mg && M[mg.at].any) return mGo(text, M[mg.at].any);
       extra.push({ me: true, text, t: Date.now() }); miles = 'typing'; render();
-      setTimeout(() => { extra.push({ text: "Can't talk, " + MILES_BUSY[Math.floor(Math.random() * MILES_BUSY.length)], t: Date.now() }); miles = 'offline'; render(); }, 1200 + Math.random() * 1200);
+      setTimeout(() => { extra.push({ text: "Can't talk, " + (M ? mBusy() : MILES_BUSY[Math.floor(Math.random() * MILES_BUSY.length)]), t: Date.now() }); miles = M ? 'online' : 'offline'; if (M) GAME.keep(); if (!M || isMiles()) render(); }, 1200 + Math.random() * 1200);
     };
     // the game's chat: messages are added one by one, so nothing jumps while they type
     const CP = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11"/><path d="M15 9V4H4v11h5"/></svg>', OK = '<svg viewBox="0 0 24 24"><path d="M5 13l5 5L19 7"/></svg>';
@@ -1433,8 +1459,8 @@ const me = ++spoken, step = k => {
     const renderGame = () => {
       const C = list[cur], G = !!C.group, mode = G ? 'group' : 'luka', box = $('.relay', win.body), here = box && box.dataset.game === mode, L = GAME.s.log.filter(m => !!m.g === G);
       if (!here) {
-        const st = x => x.live ? x.seen : x.who === 'Miles' ? (miles === 'offline' ? 'offline · just now' : 'online') : 'offline · ' + x.seen;
-        win.body.innerHTML = `<div class="relay" data-game="${mode}"><nav>${list.map((x, i) => `<button data-i="${i}" class="${i === cur ? 'on' : ''}"><i class="${x.live || (x.who === 'Miles' && miles !== 'offline') ? 'on' : ''}"></i><b>${x.game && !x.group ? STAR : ''}${esc(x.who)}</b><small>${esc(st(x))}</small></button>`).join('')}</nav>
+        const st = x => x.live ? x.seen : x.who === 'Miles' && miles !== 'away' ? (miles === 'offline' ? 'offline · just now' : miles === 'typing' ? 'typing…' : 'online') : 'offline · ' + (x.from || x.seen);
+        win.body.innerHTML = `<div class="relay" data-game="${mode}"><nav>${list.map((x, i) => `<button data-i="${i}" class="${i === cur ? 'on' : ''}"><i class="${x.live || (x.who === 'Miles' && mOn()) ? 'on' : ''}"></i><b>${x.game && !x.group ? STAR : ''}${esc(x.who)}</b><small>${esc(st(x))}</small></button>`).join('')}</nav>
           <section data-drop="1"><header><b>${G ? '' : STAR}${esc(C.who)}</b><small class="rl-st"></small></header><div class="rl-log">${L.map((m, i) => gmsg(m, i)).join('')}<div class="rl-type" hidden><i></i><i></i><i></i></div></div><footer class="rl-ans"></footer></section></div>`;
         shown = L.length;
       }
@@ -1451,7 +1477,8 @@ const me = ++spoken, step = k => {
     };
     const gsend = () => { const i = $('.rl-ans input', win.body), t = i && i.value.trim(); if (t && GAME.files()) { i.value = ''; GAME.say(t); } };
     if (GAME) {
-      const see = () => { if (GAME.s.flags.group && !list.includes(GRP)) { list.splice(1, 0, GRP); if (cur >= 1) cur++; const b = $('.relay', win.body); if (b) delete b.dataset.game; render(); }
+      const see = () => { if (miles === 'away' && GAME.past(M.from)) { miles = 'online'; if (isMiles()) render(); else mNav(); }   // Luka said that everybody is out
+        if (GAME.s.flags.group && !list.includes(GRP)) { list.splice(1, 0, GRP); if (cur >= 1) cur++; const b = $('.relay', win.body); if (b) delete b.dataset.game; render(); }
         const gi = list.indexOf(GRP), blink = () => {   // the group blinks in the list until it is opened
           const gb = gi >= 0 && $(`nav [data-i="${gi}"]`, win.body); if (!gb) return;
           const n = GAME.s.log.filter(m => m.g && !m.me).length; if (cur === gi) GAME.s.gseen = n;
@@ -1476,20 +1503,20 @@ const me = ++spoken, step = k => {
       const msgs = c.who === 'Grok' && c.msgs.length   // Grok's newest report, wrapped as a little chat
         ? ['Hey! I finished research I will publish this!', c.msgs[c.msgs.length - 1], 'Let me know if it is ok....', 'Never mind it is live!'] : c.msgs;
       const n = msgs.length, base = c.t || Date.now() - 3600e3 * (2 + cur);
-      const isM = x => x.who === 'Miles', on = x => x.live || (isM(x) && miles !== 'offline');
-      const st = x => x.live ? x.seen : !isM(x) ? 'offline · ' + x.seen : miles === 'online' ? 'online' : miles === 'typing' ? 'typing…' : 'offline · just now';
-      const open = on(c) && miles === 'online', more = isM(c) ? extra : [];
+      const isM = x => x.who === 'Miles', on = x => x.live || (isM(x) && mOn());
+      const st = x => x.live ? x.seen : !isM(x) || miles === 'away' ? 'offline · ' + (x.from || x.seen) : miles === 'online' ? 'online' : miles === 'typing' ? 'typing…' : 'offline · just now';
+      const open = on(c) && miles === 'online', more = isM(c) ? extra : [], wait_ = M && isM(c) && miles === 'typing';   // he types like Luka: three dots, nothing below
       win.body.innerHTML = `<div class="relay"><nav>${list.map((x, i) => `<button data-i="${i}" class="${i === cur ? 'on' : ''}"><i class="${on(x) ? 'on' : ''}"></i><b>${x.game && !x.group ? STAR : ''}${esc(x.who)}</b><small>${esc(st(x))}</small></button>`).join('')}</nav>
-        <section><header><b>${esc(c.who)}</b><small>${esc(isM(c) || c.live ? st(c) : 'offline · last seen ' + c.seen)}</small></header><div class="rl-log">${msgs.map((m, i) =>
-          `<div class="rl-msg"><p>${esc(m)}</p><time>${c.old || new Date(base - (n - 1 - i) * 47 * 60e3).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>`).join('')}${c.card ? `<div class="rl-msg rl-card"><b>${esc(c.card.title)}</b><p>${esc(c.card.text)}</p>
+        <section><header><b>${esc(c.who)}</b><small>${esc(isM(c) || c.live ? st(c) : (c.from ? 'outside source · ' + c.from + ' · ' : '') + 'offline · last seen ' + c.seen)}</small></header><div class="rl-log">${msgs.map((m, i) =>
+          `<div class="rl-msg"><p>${esc(m)}</p><time>${c.old || new Date(base - (n - 1 - i) * (c.gap || 47) * 60e3).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</time></div>`).join('')}${c.card ? `<div class="rl-msg rl-card"><b>${esc(c.card.title)}</b><p>${esc(c.card.text)}</p>
           <button class="btn rl-join" data-join="${esc(c.card.url)}">${esc(c.card.btn)}</button>${c.card.foot ? `<small>${esc(c.card.foot)}</small>` : ''}<time>${c.old || hm(Date.now() - 6 * 60e3)}</time></div>` : ''}${c.after ? `<div class="rl-msg"><p>${esc(c.after)}</p><time>${c.old || hm(Date.now() - 5 * 60e3)}</time></div>` : ''}${more.map(m =>
-          `<div class="rl-msg${m.me ? ' me' : ''}"><p>${esc(m.text)}</p><time>${hm(m.t)}</time></div>`).join('')}</div>
-        <footer>${open ? `<input maxlength="300" placeholder="Message ${esc(c.who)}…"><button class="btn" data-send>Send</button>`
+          `<div class="rl-msg${m.me ? ' me' : ''}${M && m === more[more.length - 1] && Date.now() - m.t < 400 ? ' rl-new' : ''}"><p>${m.me ? esc(m.text) : esc(m.text).replace(/itechie\.end(\/[\w\/-]*(?:\.html)?)/g, '<a href="$1" data-end="$1">$&</a>')}</p><time>${hm(m.t)}</time></div>`).join('')}${wait_ ? '<div class="rl-type"><i></i><i></i><i></i></div>' : ''}</div>
+        <footer${wait_ || (isM(c) && mAsk().length) ? ' class="rl-ans"' : ''}>${wait_ ? '' : isM(c) && mAsk().length ? mAsk().map((o, i) => `<button class="btn rl-opt" data-mopt="${i}">${esc(mFill(o[0]))}</button>`).join('') : open ? `<input maxlength="300" placeholder="Message ${esc(c.who)}…"><button class="btn" data-send>Send</button>`
           : `<input disabled placeholder="${esc(c.busy || c.who + " is offline. Messages can't be delivered.")}"><button class="btn" disabled>Send</button>`}</footer></section></div>`;
-      if (open) $('.relay footer input', win.body).focus();
+      if (open && !(isM(c) && mAsk().length)) $('.relay footer input', win.body).focus();
       const lg = $('.rl-log', win.body); lg.scrollTop = lg.scrollHeight;
     };
-    win.body.addEventListener('click', e => { if (e.target.closest('[data-send]')) return send(); const j = e.target.closest('[data-join]'); if (j) return Apps.browser(j.dataset.join); const b = e.target.closest('nav [data-i]'); if (b) { cur = +b.dataset.i; render(); } });
+    win.body.addEventListener('click', e => { const q = e.target.closest('[data-mopt]'); if (q) return mAnswer(+q.dataset.mopt); if (e.target.closest('[data-send]')) return send(); const j = e.target.closest('[data-join]'); if (j) return Apps.browser(j.dataset.join); const b = e.target.closest('nav [data-i]'); if (b) { cur = +b.dataset.i; render(); } });
     win.body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.relay footer input')) { e.stopPropagation(); send(); } });
     render();
     return win;
@@ -1620,7 +1647,8 @@ const me = ++spoken, step = k => {
     if (m && !STORY) list.push({ id: 'reply-' + m.head, box: 'sent', from: 'Mate', addr: 'operator@itechie.eu', to: 'Miles', when: d(1.2), subj: 'Re: can I publish this?',
       body: `I won't read it. I guess it is alright.\n\n— M\n\n> new column is done: "${m.head}".` });
     const grok = (LIVE.chat || []).find(c => c.who === 'Grok');
-    if (grok && grok.msgs.length) list.push({ id: 'damage', box: 'inbox', from: 'Grok', addr: 'damage-report@relay.itechie', to: ME, when: d(3),
+    if (STORY && grok && grok.msgs.length) list.push({ id: 'damage', box: 'inbox', from: 'no name', addr: 'cameras@10.0.0.6', to: ME, when: d(3), subj: 'report · ' + now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), body: `iss overhead. listening\n\n${grok.msgs[grok.msgs.length - 1]}\n\niss gone. next report tomorrow` });
+    if (!STORY && grok && grok.msgs.length) list.push({ id: 'damage', box: 'inbox', from: 'Grok', addr: 'damage-report@relay.itechie', to: ME, when: d(3),
       subj: 'Humanity Damage Report · ' + now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), body: `Hi ${ME},\n\nhere is today's Humanity Damage Report. I finished the research this morning:\n\n${grok.msgs[grok.msgs.length - 1]}\n\nIt's already live on the site, so no need to approve it. ${(() => { const x = (LIVE.vpn || []).filter(l => /falcon|starship/i.test(l.n) && l.t > Date.now() && l.t - Date.now() < 3 * 864e5).sort((a, b) => a.t - b.t)[0]; if (!x) return 'Same time tomorrow.'; const at = new Date(x.t), when = at.toLocaleDateString('en-GB', { weekday: 'long' }) + ' at ' + at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); return `Heads-up: the next one might be late. Elon is showing me the ${x.n.split('|').pop().trim()} launch on ${when}, so I'll publish after that.`; })()}\n\nBest,\nGrok\n\n— delivered daily, whether you read it or not` });
     if (META.power) list.push({ id: 'grid', box: 'spam', from: 'Power Distribution · Zadar Area', addr: 'noreply@hep.hr', to: ME, when: d(5), subj: 'Notice: planned power outage in your area',
       body: `Dear customer,\n\nWe would like to inform you that, due to planned works and maintenance of the electricity distribution network, there will be a temporary interruption of power supply in your area:\n\n${META.power}\n\nDuring the works, please keep in mind:\n  - electrical installations must be treated as live at all times, as power may be restored without further notice;\n  - switch off sensitive appliances (computers, servers, routers) before the interruption begins;\n  - keep refrigerators and freezers closed as much as possible.\n\nIn case of unfavourable weather conditions, the works may be postponed. The current list of planned interruptions is published on our website.\n\nWe apologise for any inconvenience and thank you for your understanding.\n\nKind regards,\nCustomer Service\nPower Distribution · Zadar Area\n\nThis is an automated message. Please do not reply to this e-mail.` });
@@ -1650,6 +1678,7 @@ const me = ++spoken, step = k => {
           : c.fwd && GAME && GAME.canFwd() ? '<div class="ml-act"><button class="btn" disabled>Reply</button><button class="btn" data-fwd>Forward</button></div>'
           : '<div class="ml-act"><button class="btn" disabled>Reply</button><button class="btn" disabled>Forward</button><span>guest session: sending is disabled</span></div>'}`
           : '<p class="ml-empty">Select a message.</p>'}</article></div>`;
+      if (fwd) { const ar = $('.mail article', win.body); ar.scrollTop = ar.scrollHeight; }   // Forward and Send are under the letter
     };
     win.body.addEventListener('click', e => {
       const b = e.target.closest('[data-box]'), li = e.target.closest('li[data-id]'), at = e.target.closest('[data-att]'), wl = e.target.closest('[data-web]');
