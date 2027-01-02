@@ -99,6 +99,6 @@ window.STORY.chapters.push({
     wedding: { nobox: true, say: [], file: { '/home/operator/Pictures/wedding.jpg': 'seeus', '*': 'notus' },
       wait: [[60, 'Files, then Pictures. wedding.jpg'], [150, 'pull it into this window'], [420, '{name}?']] },
     notus: { say: ["that's not us", 'wedding.jpg, in Pictures'], go: 'wedding' },
-    seeus: { say: [{ t: 'she was laughing at me', wait: 9000, type: 8000 }, { t: 'i said yes before they even asked me', wait: 6000 }, { t: 'she told that story to everybody', wait: 5000 }, { t: 'leave me in that file. please', wait: 12000 }], go: 'retry' },
+    seeus: { say: [{ t: 'she was laughing at me', wait: 9000, type: 8000 }, { t: 'i said yes before they even asked me', wait: 6000 }, { t: 'she told that story to everybody', wait: 5000 }, { t: 'we were supposed to go to {trip} today', wait: 9000, type: 6000, need: 'trip' }, { t: 'leave me in that file. please', wait: 12000 }], go: 'retry' },
   },
 });

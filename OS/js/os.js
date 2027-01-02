@@ -1213,7 +1213,8 @@
     };
     const fx = f => { if (f === 'dim') { const d = $('#desktop'); d.classList.add('st-dim'); setTimeout(() => d.classList.remove('st-dim'), 1500); } };
     const hhmm = t => new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
-    const fill = t => dates(t).replace(/\{(name|now|end|weather|sunset|iss|date|world|crew|astro|caller|doppler|unix|incn|incfirst|inclong|inclast|inctext|rock|launch|launchtime|launchmsg|launchin|code)\}/g, (m, k) => k === 'name' ? s.name : k === 'code' ? s.code : k === 'rock' ? META.rock || 'no notable asteroid passes near Earth this week' : k.startsWith('launch') ? launch(k) : k.startsWith('inc') ? (i => k === 'incn' ? i.n : k === 'inclast' ? i.last : k === 'inctext' ? i.text || 'no text' : k === 'incfirst' ? i.first : new Date(i.first + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))(META.inc || { n: 36, first: '2026-11-21', last: '2026-12-26' }) : k === 'unix' ? Math.floor(Date.now() / 1e3) : k === 'crew' ? (META.oniss ? META.oniss + ' people are' : 'there are people') : k === 'doppler' ? doppler() : k === 'caller' ? META.caller || 'iss' : k === 'astro' ? META.astro || 'iss' : k === 'world' ? (w => w ? w[0].toLowerCase() + w.slice(1).replace(/\.$/, '') : 'football, famous people and the weather')(META.world) : k === 'date' ? new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : k === 'iss' ? (iss() ? iss() + ' km away' : 'far away') : k === 'weather' ? String(META.temp || 'quiet').replace(' ', ', ') : k === 'sunset' ? (d => `The sun ${Date.now() < d ? 'sets' : 'went down'} at ${hhmm(d)}`)(sunTimes(new Date()).set) : hhmm(k === 'now' ? Date.now() : s.end));
+    META.trip = (LIVE.flight || {}).to;   // the city on the boarding pass in Mail: the real plane last seen over Zadar
+    const fill = t => dates(t).replace(/\{(name|now|end|weather|sunset|iss|date|world|crew|astro|caller|doppler|unix|incn|incfirst|inclong|inclast|inctext|rock|launch|launchtime|launchmsg|launchin|code|trip)\}/g, (m, k) => k === 'name' ? s.name : k === 'trip' ? META.trip : k === 'code' ? s.code : k === 'rock' ? META.rock || 'no notable asteroid passes near Earth this week' : k.startsWith('launch') ? launch(k) : k.startsWith('inc') ? (i => k === 'incn' ? i.n : k === 'inclast' ? i.last : k === 'inctext' ? i.text || 'no text' : k === 'incfirst' ? i.first : new Date(i.first + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))(META.inc || { n: 36, first: '2026-11-21', last: '2026-12-26' }) : k === 'unix' ? Math.floor(Date.now() / 1e3) : k === 'crew' ? (META.oniss ? META.oniss + ' people are' : 'there are people') : k === 'doppler' ? doppler() : k === 'caller' ? META.caller || 'iss' : k === 'astro' ? META.astro || 'iss' : k === 'world' ? (w => w ? w[0].toLowerCase() + w.slice(1).replace(/\.$/, '') : 'football, famous people and the weather')(META.world) : k === 'date' ? new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : k === 'iss' ? (iss() ? iss() + ' km away' : 'far away') : k === 'weather' ? String(META.temp || 'quiet').replace(' ', ', ') : k === 'sunset' ? (d => `The sun ${Date.now() < d ? 'sets' : 'went down'} at ${hhmm(d)}`)(sunTimes(new Date()).set) : hhmm(k === 'now' ? Date.now() : s.end));
     const range = (T = Date.now()) => {   // km from Zadar to the ISS, in a straight line
       const o = META.iss; if (!o) return 0;
       const D = Math.PI / 180, dt = T / 1e3 - o[0], n = o[6] * 2 * Math.PI / 86400, a = Math.cbrt(398600.44 / n / n), e = o[3], i = o[1] * D, f = 1.5 * 0.00108263 * (6378.137 / a) ** 2 * n;
@@ -1349,7 +1350,7 @@ const me = ++spoken, step = k => {
       file(path) {
         act(() => {
           const f = node().file, pic = /\.(jpe?g|png|webp)$/i.test(path) && String((getNode(path) || {}).content || '').trim(); push(/^https:/.test(pic) ? { me: true, text: baseName(path), img: pic } : { me: true, file: baseName(path) });   // a photo shows as a photo
-          if (!f) { busy = true; return type(STORY.nokey, () => { busy = false; tell(); hint(); }); }
+          if (!f) { busy = true; const L = STORY.nofile, k = s.files || 0, early_ = ORDER.indexOf(s.node) < ORDER.indexOf('give'); if (!early_) s.files = k + 1; return type(early_ ? STORY.nokey : L[k % L.length], () => { busy = false; tell(); hint(); }); }
           enter(f[path] || f['*']);
         });
       },
@@ -1495,6 +1496,7 @@ const me = ++spoken, step = k => {
   };
 
   /* ================= DESKTOP ================= */
+  document.getElementById('desktop').classList.toggle('story', !!STORY);
   document.getElementById('desktop').insertAdjacentHTML('afterbegin', '<div id="mess"></div><div id="wx" title="Open the weather page"></div><div id="ctx" hidden></div><div id="wifi" hidden></div>');
   const small = () => innerWidth <= 700;
   const fileIcon = ([name, n], style = '') => `<button class="icon" data-file="${esc(name)}"${style}>${glyph(name, n)}<span>${esc(name)}</span></button>`;
@@ -1512,14 +1514,26 @@ const me = ++spoken, step = k => {
     const desk = getNode(HOME + '/Desktop'), files = desk && desk.type === 'dir' ? listDir(desk).filter(([, c]) => !c.app) : [];   // launchers = the app column
     const apps = ONDESK.map(a => { const b = appBadge(a.id); return `<button class="icon" data-app="${a.id}"><span class="glyph">${I[a.icon]}</span>${b ? `<i class="ic-badge">${b}</i>` : ''}<span>${a.name}</span></button>`; }).join('');
     if (small()) { $('#icons').innerHTML = apps + files.map(f => fileIcon(f)).join(''); $('#mess').innerHTML = ''; return; }
-    $('#icons').innerHTML = apps;
+    $('#icons').innerHTML = apps; if (STORY) placeApps();
     const W = innerWidth || 1, x0 = Math.min(60, ($('#icons').getBoundingClientRect().right + 14) / W * 100), x1 = Math.max(x0 + 10, 100 - (260 + 100) / W * 100);
     const pos = { ...(STORY && STORY.chapters[0].icons), ...store.get('itos.pos', {}) }, taken = files.map(f => pos[f[0]]).filter(p => p && p[0] >= x0);   // moved by hand: those places are gone
     $('#mess').innerHTML = files.map(f => { let p = pos[f[0]]; if (!p || p[0] < x0) { p = spot(f[0], taken, x0, x1); taken.push(p); } return fileIcon(f, ` style="left:${p[0]}%;top:${p[1]}%"`); }).join('');
     const m = META, wx = $('#wx');
     wx.innerHTML = `<b>${esc((m.temp || '?').split(' ')[0])}</b><span>${esc((m.temp || '').split(' ').slice(1).join(' ') || 'Zadar')}</span>
-      <small>${esc(m.day || '')}</small><small>${m.wind ? 'wind ' + esc(m.wind) : ''}</small><small>${m.air ? 'air ' + esc(m.air) : ''}</small><em>ZADAR · ${esc(m.updated ? m.updated.split(', ').pop() : '')}</em>`;
+      ${STORY ? `<em>ZADAR</em><small id="wxb">${wxBunker()}</small>` : `<small>${esc(m.day || '')}</small><small>${m.wind ? 'wind ' + esc(m.wind) : ''}</small><small>${m.air ? 'air ' + esc(m.air) : ''}</small><em>ZADAR · ${esc(m.updated ? m.updated.split(', ').pop() : '')}</em>`}`; wx.classList.toggle('mini', !!STORY);   // the rest is one click away, on the weather page
   }
+  // app icons start in their columns; one that was moved keeps its cell empty and is shifted to where the visitor put it (% of the desktop), so the others stay
+  function placeApps() {
+    const ap = store.get('itos.apos', {}), b = $('#mess').getBoundingClientRect();
+    document.querySelectorAll('#icons .icon').forEach(el => { const p = ap[el.dataset.app]; if (!p) return; el.style.transform = ''; const q = el.getBoundingClientRect(); el.style.transform = `translate(${b.left + b.width * p[0] / 100 - q.left}px,${b.top + b.height * p[1] / 100 - q.top}px)`; });
+  }
+  // the bunker in one line for the weather widget, from the game; the same numbers as on its page (OS/bunker/)
+  function bunkerNow() {
+    let g = {}; try { g = JSON.parse(localStorage.getItem('itos.game')) || {}; } catch { }
+    const f = g.flags || {}, left = g.end ? Math.max(0, g.end - Date.now()) / 6e4 : 40;
+    return { inside: f.out ? 0 : 1, o2: f.air ? 20.9 : 16 + 3.5 * left / 40 };
+  }
+  function wxBunker() { const b = bunkerNow(); return `bunker 002 · ${b.inside} inside · air ${b.o2.toFixed(1)} %`; }
   function activateIcon(el) {
     if (el.dataset.app) APPS.find(a => a.id === el.dataset.app).run();
     else openPath(HOME + '/Desktop/' + el.dataset.file);
@@ -1541,24 +1555,40 @@ const me = ++spoken, step = k => {
   // drag desktop files around; positions are remembered in this browser
   $('#mess').addEventListener('pointerdown', e => {
     const el = e.target.closest('.icon'); if (!el || e.button === 2) return;
-    const dk = $('#desktop').getBoundingClientRect(), sx = e.clientX, sy = e.clientY, ox = el.offsetLeft, oy = el.offsetTop, l0 = el.style.left, t0 = el.style.top, path = HOME + '/Desktop/' + el.dataset.file, file = (getNode(path) || {}).type === 'file'; let gh = null;
+    const dk = $('#mess').getBoundingClientRect(), r0 = el.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, ox = el.offsetLeft, oy = el.offsetTop, l0 = el.style.left, t0 = el.style.top, path = HOME + '/Desktop/' + el.dataset.file, file = (getNode(path) || {}).type === 'file'; let gh = null;
     const over = ev => { const x = file && ev.clientX != null && document.elementFromPoint(ev.clientX, ev.clientY), z = x && x.closest('[data-drop]'); document.querySelectorAll('.dropping').forEach(q => q !== z && q.classList.remove('dropping')); if (z) z.classList.add('dropping'); return z; };   // a chat under the pointer takes the file
     moved = false;
     const mv = ev => {
       if (!moved && Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 6) return;
-      moved = true; if (file && !gh) { gh = el.cloneNode(true); gh.className = 'icon dragging'; document.body.append(gh); }   // stays above the windows
-      if (gh) { gh.style.left = ev.clientX - 36 + 'px'; gh.style.top = ev.clientY - 24 + 'px'; } over(ev);
+      moved = true; if (file && !gh) { gh = el.cloneNode(true); gh.className = 'icon dragging'; document.body.append(gh); el.style.visibility = 'hidden'; }   // stays above the windows
+      if (gh) { gh.style.left = r0.left + ev.clientX - sx + 'px'; gh.style.top = r0.top + ev.clientY - sy + 'px'; } over(ev);
       el.style.left = Math.max(0, Math.min(92, (ox + ev.clientX - sx) / dk.width * 100)) + '%';
       el.style.top = Math.max(0, Math.min(84, (oy + ev.clientY - sy) / dk.height * 100)) + '%';
     };
     const up = ev => {
-      removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
-      if (gh) gh.remove(); const z = moved && over(ev); document.querySelectorAll('.dropping').forEach(q => q.classList.remove('dropping'));
+      removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      if (gh) { gh.remove(); el.style.visibility = ''; } const z = moved && over(ev); document.querySelectorAll('.dropping').forEach(q => q.classList.remove('dropping'));
       if (z) { el.style.left = l0; el.style.top = t0; setTimeout(() => { moved = false; }, 50); return z.dispatchEvent(new CustomEvent('itos-file', { detail: path, bubbles: true })); }
       if (moved) { const pos = store.get('itos.pos', {}); pos[el.dataset.file] = [parseFloat(el.style.left), parseFloat(el.style.top)]; store.set('itos.pos', pos); setTimeout(() => { moved = false; }, 50); }
     };
-    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   });
+  if (STORY) $('#icons').addEventListener('pointerdown', e => {   // the apps too, like the files
+    const el = e.target.closest('.icon'); if (!el || e.button === 2 || small()) return;
+    const b = $('#mess').getBoundingClientRect(), r0 = el.getBoundingClientRect(), sx = e.clientX, sy = e.clientY, id = el.dataset.app; let p = null;
+    const t0 = (el.style.transform.match(/-?[\d.]+(?=px)/g) || [0, 0]).map(Number); moved = false;
+    const mv = ev => {
+      if (!moved && Math.abs(ev.clientX - sx) + Math.abs(ev.clientY - sy) < 6) return; moved = true;
+      p = [Math.max(0, Math.min(92, (r0.left - b.left + ev.clientX - sx) / b.width * 100)), Math.max(0, Math.min(84, (r0.top - b.top + ev.clientY - sy) / b.height * 100))];
+      el.style.transform = `translate(${t0[0] + b.left + b.width * p[0] / 100 - r0.left}px,${t0[1] + b.top + b.height * p[1] / 100 - r0.top}px)`;
+    };
+    const up = () => {
+      ['pointerup', 'pointercancel'].forEach(k => removeEventListener(k, up)); removeEventListener('pointermove', mv);
+      if (p) { const ap = store.get('itos.apos', {}); ap[id] = p; store.set('itos.apos', ap); setTimeout(() => { moved = false; }, 50); }
+    };
+    addEventListener('pointermove', mv); ['pointerup', 'pointercancel'].forEach(k => addEventListener(k, up));
+  });
+  if (STORY) setInterval(() => { const b = $('#wxb'), t = wxBunker(); if (b && b.textContent !== t) b.textContent = t; }, 2000);
   $('#wx').addEventListener('click', () => Apps.browser('/weather/'));
   fsListeners.add(renderIcons);
   addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz = setTimeout(renderIcons, 200); });
@@ -1567,39 +1597,39 @@ const me = ++spoken, step = k => {
   const MAIL_READ = 'itos.mailread';
   function mails() {
     const m = LIVE.mail, now = new Date(), d = (h) => new Date(now.getTime() - h * 3600e3);
-    const list = [];
-    if (m) list.push({ id: 'miles-' + m.head, box: 'inbox', from: 'Miles', addr: 'miles@itechie.eu', to: 'Mate', when: d(1.5), subj: 'can I publish this?',
-      body: `Mate,\n\nnew column is done: "${m.head}".\nRead it before it goes out? Attached.\n\nI kept it at 600 words. Mostly.\n\n— Miles`, att: m.file });
+    const list = [], ME = STORY ? 'Luka' : 'Mate';   // in the game it is Luka's computer
+    if (m) list.push({ id: 'miles-' + m.head, box: 'inbox', from: 'Miles', addr: 'miles@itechie.eu', to: ME, when: d(1.5), subj: 'can I publish this?',
+      body: `${ME},\n\nnew column is done: "${m.head}".\nRead it before it goes out? Attached.\n\nI kept it at 600 words. Mostly.\n\n— Miles`, att: m.file });
     const cam = LIVE.cam;
-    if (cam && cam.text) list.push({ id: 'miles-cam-' + cam.t, box: 'inbox', from: 'Miles', addr: 'miles@itechie.eu', to: 'Mate', when: new Date(cam.t), subj: 'Five Wells, right now',
+    if (cam && cam.text) list.push({ id: 'miles-cam-' + cam.t, box: 'inbox', from: 'Miles', addr: 'miles@itechie.eu', to: ME, when: new Date(cam.t), subj: 'Five Wells, right now',
       body: `I'm at the town centre, just at the Five Wells. ${cam.text}\n\nLove the view!\n\nWish you were here, catch you later!\n\nMiles` });
     const nt = LIVE.night;
-    if (nt && nt.text) list.push({ id: 'loreta-' + nt.d, box: 'inbox', from: 'Loreta', addr: 'loreta@itechie.eu', to: 'Mate', when: d(0.7), subj: 'let\'s go out?',
-      body: `Hey cousin, I was planning to go out!\n\n${nt.text}\n\nPick one and let's go out! Or we can just stay home and you know.....\n\nRođo` });
+    if (nt && nt.text) list.push({ id: 'loreta-' + nt.d, box: 'inbox', from: 'Loreta', addr: 'loreta@itechie.eu', to: ME, when: d(0.7), subj: 'let\'s go out?',
+      body: `Hey cousin, ${STORY ? "do you still use this mail? I haven't heard from you for some time.\n\nI'm in town and I was planning to go out! Look what I found for today:" : 'I was planning to go out!'}\n\n${STORY ? `"${nt.text.replace(/"/g, "'")}"` : nt.text}\n\nPick one and let's go out! Or we can just stay home and you know.....\n\nRođo` });
     const jo = LIVE.josh;   // Josh (Hello Humans): his newest letter, postcard attached (opens from ~/Pictures/from_Josh)
-    if (jo && jo.title) list.push({ id: 'josh-' + jo.date + jo.title, box: 'inbox', from: 'Josh 👽', addr: 'josh@glimmer.station', to: 'Mate', when: d(0.4), subj: 'Dear human: ' + jo.title,
+    if (jo && jo.title) list.push({ id: 'josh-' + jo.date + jo.title, box: 'inbox', from: 'Josh 👽', addr: 'josh@glimmer.station', to: ME, when: d(0.4), subj: 'Dear human: ' + jo.title,
       body: `Dear human,\n\nnew letter filed from Glimmer Station: "${jo.title}".\n${jo.summary ? '\n' + jo.summary + '\n' : ''}\nIt is up at itechie.eu${jo.url}\n\nI sent a postcard too. The station says hi.\n\n— Josh\nfield researcher, humanity department` , att: jo.att || '', link: jo.url });
     const fl = LIVE.flight;   // the last plane over Zadar: a real flight, a check-in mail with the (fake) boarding pass attached
-    if (fl) list.push({ id: 'flight-' + fl.call, box: 'inbox', from: fl.carrier + ' · Online check-in', addr: 'checkin@boarding.local', to: 'Mate', when: d(2.5),
+    if (fl) list.push({ id: 'flight-' + fl.call, box: 'inbox', from: fl.carrier + ' · Online check-in', addr: 'checkin@boarding.local', to: ME, when: d(2.5),
       subj: `Check-in confirmed · ${fl.call} · ${fl.fi} → ${fl.ti}`,
-      body: `Dear passenger,\n\nthank you for checking in online. Your flight details:\n\n  Flight    ${fl.call}\n  Route     ${fl.from} (${fl.fi}) → ${fl.to} (${fl.ti})\n  Boarding  ${fl.board}\n  Gate      ${fl.gate}\n  Seat      ${fl.seat}\n\nYour boarding pass is attached. Please have it ready on your phone or printed, and be at the gate no later than 30 minutes before departure. Gate information may change; check the departure screens at the airport.\n\nWe wish you a pleasant flight.\n\n${fl.carrier}\nCustomer Service\n\nThis is an automated message. Please do not reply.`, att: fl.file });
+      body: `${STORY ? 'Dear Luka,\n\nyou have been checked in automatically.' : 'Dear passenger,\n\nthank you for checking in online.'} Your flight details:\n\n  Flight    ${fl.call}\n  Route     ${fl.from} (${fl.fi}) → ${fl.to} (${fl.ti})\n  Boarding  ${fl.board}\n  Gate      ${fl.gate}\n  Seat      ${fl.seat}\n\nYour boarding pass is attached. Please have it ready on your phone or printed, and be at the gate no later than 30 minutes before departure. Gate information may change; check the departure screens at the airport.\n\nWe wish you a pleasant flight.\n\n${fl.carrier}\nCustomer Service\n\nThis is an automated message. Please do not reply.`, att: fl.file });
     const zd = LIVE.zd;   // daily newsletter from a local outlet: the city brief, the weather, the big headline
-    if (zd && zd.city) list.push({ id: 'zd-' + zd.date, box: 'inbox', from: 'ZD Danas · Morning Briefing', addr: 'newsletter@zddanas.local', to: 'Mate', when: d(4),
+    if (zd && zd.city) list.push({ id: 'zd-' + zd.date, box: 'inbox', from: 'ZD Danas · Morning Briefing', addr: 'newsletter@zddanas.local', to: ME, when: d(4),
       subj: zd.subj || 'Zadar today: ' + zd.city.split(/[,.;]/)[0].replace(/^\s+/, '').slice(0, 70),
       body: `Good morning, reader.\n\nCITY\n${zd.city}${zd.weather ? `\n\nWEATHER\n${zd.weather}` : ''}${zd.head ? `\n\nHEADLINE\n${zd.head}` : ''}\n\n—\nZD Danas · your city, before coffee.\nYou are receiving this because you once read a newspaper.\nUnsubscribe: not supported.` });
-    if (m) list.push({ id: 'reply-' + m.head, box: 'sent', from: 'Mate', addr: 'operator@itechie.eu', to: 'Miles', when: d(1.2), subj: 'Re: can I publish this?',
+    if (m && !STORY) list.push({ id: 'reply-' + m.head, box: 'sent', from: 'Mate', addr: 'operator@itechie.eu', to: 'Miles', when: d(1.2), subj: 'Re: can I publish this?',
       body: `I won't read it. I guess it is alright.\n\n— M\n\n> new column is done: "${m.head}".` });
     const grok = (LIVE.chat || []).find(c => c.who === 'Grok');
-    if (grok && grok.msgs.length) list.push({ id: 'damage', box: 'inbox', from: 'Grok', addr: 'damage-report@relay.itechie', to: 'Mate', when: d(3),
-      subj: 'Humanity Damage Report · ' + now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), body: `Hi Mate,\n\nhere is today's Humanity Damage Report. I finished the research this morning:\n\n${grok.msgs[grok.msgs.length - 1]}\n\nIt's already live on the site, so no need to approve it. ${(() => { const x = (LIVE.vpn || []).filter(l => /falcon|starship/i.test(l.n) && l.t > Date.now() && l.t - Date.now() < 3 * 864e5).sort((a, b) => a.t - b.t)[0]; if (!x) return 'Same time tomorrow.'; const at = new Date(x.t), when = at.toLocaleDateString('en-GB', { weekday: 'long' }) + ' at ' + at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); return `Heads-up: the next one might be late. Elon is showing me the ${x.n.split('|').pop().trim()} launch on ${when}, so I'll publish after that.`; })()}\n\nBest,\nGrok\n\n— delivered daily, whether you read it or not` });
-    if (META.power) list.push({ id: 'grid', box: 'spam', from: 'Power Distribution · Zadar Area', addr: 'noreply@hep.hr', to: 'Mate', when: d(5), subj: 'Notice: planned power outage in your area',
+    if (grok && grok.msgs.length) list.push({ id: 'damage', box: 'inbox', from: 'Grok', addr: 'damage-report@relay.itechie', to: ME, when: d(3),
+      subj: 'Humanity Damage Report · ' + now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), body: `Hi ${ME},\n\nhere is today's Humanity Damage Report. I finished the research this morning:\n\n${grok.msgs[grok.msgs.length - 1]}\n\nIt's already live on the site, so no need to approve it. ${(() => { const x = (LIVE.vpn || []).filter(l => /falcon|starship/i.test(l.n) && l.t > Date.now() && l.t - Date.now() < 3 * 864e5).sort((a, b) => a.t - b.t)[0]; if (!x) return 'Same time tomorrow.'; const at = new Date(x.t), when = at.toLocaleDateString('en-GB', { weekday: 'long' }) + ' at ' + at.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); return `Heads-up: the next one might be late. Elon is showing me the ${x.n.split('|').pop().trim()} launch on ${when}, so I'll publish after that.`; })()}\n\nBest,\nGrok\n\n— delivered daily, whether you read it or not` });
+    if (META.power) list.push({ id: 'grid', box: 'spam', from: 'Power Distribution · Zadar Area', addr: 'noreply@hep.hr', to: ME, when: d(5), subj: 'Notice: planned power outage in your area',
       body: `Dear customer,\n\nWe would like to inform you that, due to planned works and maintenance of the electricity distribution network, there will be a temporary interruption of power supply in your area:\n\n${META.power}\n\nDuring the works, please keep in mind:\n  - electrical installations must be treated as live at all times, as power may be restored without further notice;\n  - switch off sensitive appliances (computers, servers, routers) before the interruption begins;\n  - keep refrigerators and freezers closed as much as possible.\n\nIn case of unfavourable weather conditions, the works may be postponed. The current list of planned interruptions is published on our website.\n\nWe apologise for any inconvenience and thank you for your understanding.\n\nKind regards,\nCustomer Service\nPower Distribution · Zadar Area\n\nThis is an automated message. Please do not reply to this e-mail.` });
-    if (META.water) list.push({ id: 'water', box: 'inbox', from: 'Water Supply · Zadar', addr: 'obavijesti@vodovod-zadar.hr', to: 'Mate', when: d(7), subj: 'Notice: planned interruption of water supply',
+    if (META.water) list.push({ id: 'water', box: 'inbox', from: 'Water Supply · Zadar', addr: 'obavijesti@vodovod-zadar.hr', to: ME, when: d(7), subj: 'Notice: planned interruption of water supply',
       body: `Dear customer,\n\nWe hereby inform you that, due to necessary works on the water supply network, there will be an interruption of water supply:\n\n${META.water}\n\nWe advise you to provide a sufficient supply of drinking water in advance. After the supply is restored, the water may be temporarily cloudy; let it run for a few minutes before use. Please keep taps closed during the interruption to avoid damage when the pressure returns.\n\nThe duration of the works may change depending on conditions on site. Up-to-date information is available on our website.\n\nWe apologise for any inconvenience and thank you for your patience.\n\nKind regards,\nCustomer Relations\nWater Supply · Zadar\n\nThis message was sent automatically. Please do not reply.` });
-    list.push({ id: 'kino', box: 'inbox', from: 'Kino', addr: 'billing@kino.example', to: 'Mate', when: d(30), subj: 'Your subscription has ended', body: 'We couldn\'t renew your plan. Update your payment details to keep watching.\n\nYour list is waiting: 24 titles.' });
+    list.push({ id: 'kino', box: 'inbox', from: 'Kino', addr: 'billing@kino.example', to: ME, when: d(30), subj: 'Your subscription has ended', body: 'We couldn\'t renew your plan. Update your payment details to keep watching.\n\nYour list is waiting: 24 titles.' });
     list.push({ id: 'blagoslov', box: 'spam', from: 'Župni ured', addr: 'obavijesti@zupa.local', to: 'ukucani', when: d(20), subj: 'OBAVIJEST: blagoslov kuće na Vašoj adresi',
       body: 'Poštovani ukućani,\n\nobavještavamo Vas da će se na Vašoj adresi održavati blagoslov kuće, u vremenu od 8 do 17 sati.\n\nMolimo da budete doma.\n\nTočno vrijeme dolaska nije moguće najaviti. Može biti u 8:05, može biti u 16:55, a može biti i baš onda kad odete do dućana po kruh. Zato Vas lijepo molimo da do dućana ne idete.\n\nPripremite stol, svijeću, čašu vode i raspelo, ako ga imate. Kava nije obavezna, ali se preporučuje. Kolači su dobrodošli, no nismo ih spomenuli.\n\nZvono neka radi. Interfon molimo ne ignorirati kao inače. Ako imate psa, neka bude u drugoj sobi, ili barem neka bude dobre volje.\n\nUkoliko niste kod kuće, pokušat ćemo ponovno. Ne znamo kada.\n\nHvala na razumijevanju i blagoslovljen dan!\n\nŽupni ured\n\n— ova poruka je automatski generirana, molimo ne odgovarajte na nju' });
-    list.push({ id: 'node', box: 'inbox', from: 'node (cron)', addr: 'root@itechie', to: 'Mate', when: d(26), subj: 'build OK', body: `build OK · version ${META.version || '?'} · feeds ${META.feeds || '?'}\nuptime ${META.uptime || '?'}\n\nnothing to do. go outside.` });
+    list.push({ id: 'node', box: 'inbox', from: 'node (cron)', addr: 'root@itechie', to: ME, when: d(26), subj: 'build OK', body: `build OK · version ${META.version || '?'} · feeds ${META.feeds || '?'}\nuptime ${META.uptime || '?'}\n\nnothing to do. go outside.` });
     if (GAME) list.push(...GAME.mail());
     return list.map(x => Object.assign(x, { unread: x.box === 'inbox' && /^(miles|loreta|flight|zd|josh)-/.test(x.id) && !store.get(MAIL_READ, {})[x.id] }));
   }
@@ -1778,7 +1808,7 @@ const me = ++spoken, step = k => {
     menu(x, y, [
       ['New note', newNote], ['Open terminal', () => Apps.terminal()], ['Open files', () => Apps.files()], ['My notes', () => Apps.files(GUEST)], '-',
       ...WALLS.map(([k, t]) => [(S.wall === k ? '● ' : '○ ') + 'Wallpaper: ' + t, () => { S.wall = k; applySettings(); }]), '-',
-      ['Tidy up icons', () => { store.del('itos.pos'); renderIcons(); }], ['Refresh', () => { renderIcons(); toast('Desktop', 'refreshed'); }],
+      ['Tidy up icons', () => { store.del('itos.pos'); store.del('itos.apos'); renderIcons(); }], ['Refresh', () => { renderIcons(); toast('Desktop', 'refreshed'); }],
       ['Settings', () => Apps.settings()], ['About this machine', () => openPath('/system/config.ini')],
     ]);
   }
@@ -1965,11 +1995,11 @@ const me = ++spoken, step = k => {
       }, 260);
       clearInterval(window.__nag); window.__nag = setInterval(() => {
         if (document.hidden || Math.random() < 0.4) return;
-        const N = [['Software Updater', `${12 + Math.floor(Math.random() * 30)} updates are available. Remind me later.`], ['Backup', 'Last backup: 3 days ago. Plug in the backup drive.'], ['UPS', 'Self-test passed.'],
-          ['Downloads', 'movie.mkv.part: download paused (network changed).'], ['Relay', 'Miles is typing… Miles went offline.'], ['Calendar', 'Reminder: renew the domain (in 26 days).'], ['Disk', 'Downloads folder is using 4.1 GB.']];
+        const N = [['Software Updater', `${12 + Math.floor(Math.random() * 30)} updates are available. Remind me later.`], ['Backup', `Last backup: ${STORY ? dates('{d:2025-12-26:s}') : '3 days ago'}. Plug in the backup drive.`], ['UPS', 'Self-test passed.'],
+          ['Downloads', 'movie.mkv.part: download paused (network changed).'], ...(STORY ? [] : [['Relay', 'Miles is typing… Miles went offline.']]), ['Calendar', 'Reminder: renew the domain (in 26 days).'], ['Disk', 'Downloads folder is using 4.1 GB.']];
         const [t, m] = N[Math.floor(Math.random() * N.length)]; toast(t, m);
       }, 95000);
-      const lines = (LIVE.chat || []).flatMap(c => c.msgs.map(m => [c.who, m]));   // a cached AI line instead of a system notice
+      const lines = STORY ? [] : (LIVE.chat || []).flatMap(c => c.msgs.map(m => [c.who, m]));   // a cached AI line instead of a system notice
       if (lines.length) { const [who, m] = lines[Math.floor(Math.random() * lines.length)]; setTimeout(() => toast(who, m, true), 600); }
     }
   }

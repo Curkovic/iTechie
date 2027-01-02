@@ -35,7 +35,7 @@
             {word} in a file = the word of the day from the homepage
             {d:2025-12-26:f} in a text or a file = a date that moves: 2025-12-26 is always one year before the day the visitor starts, all others keep their distance to it.
                                f = Dec 26 2025, l = 26 December 2025, s = 26 Dec 2025, i = 2025-12-26. Mails: the same with when
-            {name} {now} {end} {weather} {sunset} {iss} {date} {world} {crew} {astro} {caller} {doppler} {unix} {incn} {incfirst} {inclong} {inclast} {inctext} {rock} {launch} {launchtime} {launchmsg} {launchin} {code} in any text = the name, the real time, the time when the clock ends, the real weather and sunset in Zadar, how far the ISS is, the real date, what the world is searching for today (World vs Croatia), how many people are on the ISS, the name of one of them, the name of another one, seconds since 1970, the /incidents/ page (how many entries, oldest day, the same in words, newest day, newest text), the asteroid of the week, the next launch (name, when, who sends what, in how long), the pairing code
+            {name} {now} {end} {weather} {sunset} {iss} {date} {world} {crew} {astro} {caller} {doppler} {unix} {incn} {incfirst} {inclong} {inclast} {inctext} {rock} {launch} {launchtime} {launchmsg} {launchin} {code} {trip} in any text = the name, the real time, the time when the clock ends, the real weather and sunset in Zadar, how far the ISS is, the real date, what the world is searching for today (World vs Croatia), how many people are on the ISS, the name of one of them, the name of another one, seconds since 1970, the /incidents/ page (how many entries, oldest day, the same in words, newest day, newest text), the asteroid of the week, the next launch (name, when, who sends what, in how long), the pairing code
             go    = straight on to this step,  end = the story is over for now,  sleep = [minutes, step]: offline that long, then on to that step */
 window.STORY = {
   version: 7,
@@ -43,6 +43,7 @@ window.STORY = {
   who: 'user_0412',
   start: 'start',
   away: 'you were gone {time}. i counted',
-  nokey: 'not now. first tell me if you can help',
+  nokey: 'not now. first tell me if you can help',   // a file nobody asked for, before the visitor says they will help
+  nofile: ["i don't need that one", 'what do i do with this', 'i know that file. leave it there', 'not that. not now'],   // the same later, one after another
   chapters: [],
 };

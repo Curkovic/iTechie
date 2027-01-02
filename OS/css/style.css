@@ -78,6 +78,7 @@ body.flicker #desktop { animation: flicker 6s infinite; }
   color: transparent; -webkit-text-stroke: 1px color-mix(in srgb, var(--accent) 14%, transparent); letter-spacing: .04em; pointer-events: none; }
 #desktop::after { content: '// ZADAR NODE · 44.12N 15.23E'; position: absolute; right: 4vw; bottom: calc(var(--tb) + 3vh);
   font: 12px var(--mono); color: color-mix(in srgb, var(--accent) 40%, transparent); letter-spacing: .25em; pointer-events: none; }
+#desktop.story::after { content: '// BUNKER 002 · ZADAR NODE · 44.12N 15.23E'; }
 
 #icons { position: absolute; top: 14px; left: 14px; bottom: calc(var(--tb) + 10px); display: grid; grid-auto-flow: column;
   grid-template-rows: repeat(auto-fill, 98px); grid-auto-columns: 88px; gap: 6px; z-index: 1; }
@@ -372,6 +373,7 @@ body.flicker #desktop { animation: flicker 6s infinite; }
 #wx small { grid-column: 1 / -1; margin-top: 3px; }
 #wx small:empty { display: none; }
 #wx em { grid-column: 1 / -1; margin-top: 8px; font-style: normal; font-size: 10px; letter-spacing: .2em; color: var(--accent); opacity: .7; }
+#wx.mini { width: auto; align-items: center; } #wx.mini em { grid-column: 2; margin: 2px 0 0; align-self: start; } #wx.mini small { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 11px; white-space: nowrap; }
 #wx:hover { border-color: var(--cyan); }
 /* context menu + wifi panel */
 #ctx, #wifi { position: fixed; z-index: 9000; min-width: 220px; padding: 6px; background: #07080c; border: 1px solid var(--line); box-shadow: 0 12px 40px rgba(0,0,0,.6); }
@@ -590,7 +592,7 @@ body.flicker #desktop { animation: flicker 6s infinite; }
 #boot.denied .beam { background: var(--red); animation: none; top: 50%; opacity: .5; }
 @keyframes sweep { from { top: 8%; } to { top: 92%; } }
 #icons { pointer-events: none; }
-#icons .icon { pointer-events: auto; }
+#icons .icon { pointer-events: auto; } @media (min-width: 701px) { #icons .icon { touch-action: none; } }
 #mess { z-index: 2; }
 
 /* dock (pinned apps) */
@@ -650,6 +652,7 @@ body.flicker #desktop { animation: flicker 6s infinite; }
 .mail li span { grid-column: 1 / -1; color: #c9d1d7; font-size: 14px; } .mail li small { grid-column: 1 / -1; color: #7d8c97; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mail li.unread { box-shadow: inset 3px 0 0 var(--accent); } .mail li.unread b, .mail li.unread span { color: #fff; font-weight: 700; }
 .mail li.empty { color: #7d8c97; cursor: default; }
+.mail pre a { color: var(--cyan); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--cyan) 40%, transparent); text-underline-offset: 3px; } .mail pre a:hover { text-decoration-color: var(--cyan); }
 .mail article { padding: 18px 22px; overflow: auto; }
 .mail article h3 { margin: 0 0 6px; font: 700 20px var(--sans); }
 .ml-hd { color: #9aa7b1; font-size: 13px; } .ml-hd time { float: right; font: 12px var(--mono); }
